@@ -1,0 +1,18 @@
+---
+import Base from "../layouts/Base.astro";
+import RegistryMasthead from "../components/RegistryMasthead.astro";
+import RegistryRecent from "../components/RegistryRecent.astro";
+import RegistryTable from "../components/RegistryTable.astro";
+import { publicIncidents } from "../components/RegistryData";
+import { recentSevereIncidents } from "../components/RegistryModel";
+import "../styles/registry.css";
+
+const severe = recentSevereIncidents(publicIncidents);
+---
+<Base title="brechasrd.com">
+  <div class="registry">
+    <RegistryMasthead />
+    <RegistryRecent incidents={severe} />
+    <RegistryTable incidents={publicIncidents} />
+  </div>
+</Base>

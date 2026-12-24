@@ -1,0 +1,361 @@
+---
+import { STATUS_LABELS } from "../lib/incidents";
+import type { RegistryIncident } from "./RegistryModel";
+import {
+  EMPTY_STATE_BY_VIEW,
+  REGISTRY_VIEWS,
+  formatIncidentDate,
+  getRisk,
+  riskLabel,
+  toClientRecords,
+} from "./RegistryModel";
+
+interface Props {
+  incidents: readonly RegistryIncident[];
+}
+
+const { incidents } = Astro.props;
+const sectors = [...new Set(incidents.map((incident) => incident.sector))].sort(
+  (a, b) => a.localeCompare(b, "es"),
+);
+const types = [...new Set(incidents.map((incident) => incident.type))].sort(
+  (a, b) => a.localeCompare(b, "es"),
+);
+const clientPayload = JSON.stringify(toClientRecords(incidents))
+  .replace(/</g, "\\u003c")
+  .replace(/>/g, "\\u003e")
+  .replace(/&/g, "\\u0026");
+const empty = EMPTY_STATE_BY_VIEW.brechas;
+---
+<section
+  id="registro"
+  class="registry-register"
+  aria-label="Registro de incidentes"
+  tabindex="-1"
+  data-registry
+>
+  <div class="toolbar">
+    <nav class="tabs" aria-label="Vista del registro">
+      {
+        REGISTRY_VIEWS.map((view, index) => (
+          <a
+            href={`/?vista=${view.id}#registro`}
+            data-view={view.id}
+            aria-current={index === 0 ? "true" : undefined}
+          >
+            {view.label}
+          </a>
+        ))
+      }
+    </nav>
+    <form class="search" role="search" method="get" action="/#registro" data-registry-search>
+      <span aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        name="q"
+        aria-label="Buscar en el registro"
+        placeholder="Buscar organización o dato…"
+      />
+    </form>
+  </div>
+  <details data-registry-filters>
+    <summary>Filtros</summary>
+    <div class="filters">
+      <label>Desde<input type="date" name="desde" /></label>
+      <label>Hasta<input type="date" name="hasta" /></label>
+      <label>
+        Sector
+        <select name="sector">
+          <option value="">Todos</option>
+          {sectors.map((sector) => <option value={sector}>{sector}</option>)}
+        </select>
+      </label>
+      <label>
+        Tipo de incidente
+        <select name="tipo">
+          <option value="">Todos</option>
+          {types.map((type) => <option value={type}>{type}</option>)}
+        </select>
+      </label>
+      <label>
+        Verificación
+        <select name="estado">
+          <option value="">Todos</option>
+          <option value="verificado">{STATUS_LABELS.verificado}</option>
+        </select>
+      </label>
+      <noscript><button type="submit">Aplicar filtros</button></noscript>
+    </div>
+  </details>
+  <div class="scroll" tabindex="0" role="region" aria-label="Tabla del registro">
+    <table aria-label="Incidentes publicados">
+      <thead>
+        <tr>
+          <th scope="col" aria-sort="descending">Fecha <span aria-hidden="true">↓</span></th>
+          <th scope="col">Organización</th>
+          <th scope="col">Datos afectados</th>
+          <th scope="col">Riesgo</th>
+        </tr>
+      </thead>
+      <tbody data-registry-rows>
+        {
+          incidents.length > 0 ? (
+            incidents.map((incident) => {
+              const risk = getRisk(incident);
+              return (
+                <tr data-slug={incident.slug}>
+                  <td>
+                    <time datetime={incident.incidentDate}>
+                      {formatIncidentDate(incident.incidentDate)}
+                    </time>
+                  </td>
+                  <td>
+                    <a href={`/brechas/${incident.slug}/`}>{incident.organization}</a>
+                    <span class="row-title">{incident.title}</span>
+                  </td>
+                  <td>{incident.compromisedData.join(", ")}</td>
+                  <td>
+                    <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
+                      {riskLabel(risk)}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
+            <tr>
+              <td colspan="4">
+                <strong>{empty.title}</strong>
+                <br />
+                <span class="muted">{empty.detail}</span>
+              </td>
+            </tr>
+          )
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="visually-hidden" role="status" aria-live="polite" data-registry-status></p>
+  <script type="application/json" id="registry-data" is:inline set:html={clientPayload}></script>
+</section>
+
+<script>
+  import type { PublicIncidentRecord, RegistryView } from "./RegistryModel";
+  import {
+    EMPTY_STATE_BY_VIEW,
+    REGISTRY_VIEWS,
+    filterRegistryIncidents,
+    formatIncidentDate,
+    getRisk,
+    isValidIsoDate,
+    riskLabel,
+  } from "./RegistryModel";
+
+  const root = document.querySelector<HTMLElement>("[data-registry]");
+  if (root) {
+    const dataNode = document.querySelector<HTMLScriptElement>("#registry-data");
+    let records: PublicIncidentRecord[] = [];
+    try {
+      records = JSON.parse(dataNode?.textContent ?? "[]") as PublicIncidentRecord[];
+    } catch {
+      records = [];
+    }
+
+    const rows = root.querySelector<HTMLTableSectionElement>("[data-registry-rows]");
+    const status = root.querySelector<HTMLElement>("[data-registry-status]");
+    const searchForm = root.querySelector<HTMLFormElement>("[data-registry-search]");
+    const filters = root.querySelector<HTMLDetailsElement>("[data-registry-filters]");
+    const qInput = root.querySelector<HTMLInputElement>('input[name="q"]');
+    const fromInput = root.querySelector<HTMLInputElement>('input[name="desde"]');
+    const toInput = root.querySelector<HTMLInputElement>('input[name="hasta"]');
+    const sectorSelect = root.querySelector<HTMLSelectElement>('select[name="sector"]');
+    const typeSelect = root.querySelector<HTMLSelectElement>('select[name="tipo"]');
+    const statusSelect = root.querySelector<HTMLSelectElement>('select[name="estado"]');
+    const tabs = Array.from(root.querySelectorAll<HTMLAnchorElement>(".tabs [data-view]"));
+
+    let view: RegistryView = "brechas";
+
+    const isView = (value: string | null): value is RegistryView =>
+      REGISTRY_VIEWS.some((item) => item.id === value);
+
+    const selectValueIfPresent = (
+      select: HTMLSelectElement | null,
+      value: string | null,
+    ) => {
+      if (!select || !value) return;
+      if (Array.from(select.options).some((option) => option.value === value)) {
+        select.value = value;
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    if (isView(params.get("vista"))) view = params.get("vista") as RegistryView;
+    if (qInput) qInput.value = params.get("q") ?? "";
+    const fromParam = params.get("desde");
+    if (fromInput && isValidIsoDate(fromParam)) fromInput.value = fromParam;
+    const toParam = params.get("hasta");
+    if (toInput && isValidIsoDate(toParam)) toInput.value = toParam;
+    selectValueIfPresent(sectorSelect, params.get("sector"));
+    selectValueIfPresent(typeSelect, params.get("tipo"));
+    selectValueIfPresent(statusSelect, params.get("estado"));
+
+    const currentFilters = () => ({
+      query: qInput?.value ?? "",
+      sector: sectorSelect?.value ?? "",
+      type: typeSelect?.value ?? "",
+      status:
+        statusSelect?.value === "verificado"
+          ? ("verificado" as const)
+          : ("" as const),
+      from: fromInput && isValidIsoDate(fromInput.value) ? fromInput.value : undefined,
+      to: toInput && isValidIsoDate(toInput.value) ? toInput.value : undefined,
+      view,
+    });
+
+    const emptyRow = (title: string, detail: string) => {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 4;
+      const strong = document.createElement("strong");
+      strong.textContent = title;
+      const span = document.createElement("span");
+      span.className = "muted";
+      span.textContent = detail;
+      td.append(strong, document.createElement("br"), span);
+      tr.append(td);
+      return tr;
+    };
+
+    const recordRow = (record: PublicIncidentRecord) => {
+      const tr = document.createElement("tr");
+      tr.dataset.slug = record.slug;
+
+      const dateCell = document.createElement("td");
+      const time = document.createElement("time");
+      time.dateTime = record.incidentDate;
+      time.textContent = formatIncidentDate(record.incidentDate);
+      dateCell.append(time);
+
+      const orgCell = document.createElement("td");
+      const link = document.createElement("a");
+      link.href = `/brechas/${encodeURIComponent(record.slug)}/`;
+      link.textContent = record.organization;
+      const title = document.createElement("span");
+      title.className = "row-title";
+      title.textContent = record.title;
+      orgCell.append(link, title);
+
+      const dataCell = document.createElement("td");
+      dataCell.textContent = record.compromisedData.join(", ");
+
+      const riskCell = document.createElement("td");
+      const risk = getRisk(record);
+      const badge = document.createElement("span");
+      badge.className = "registry-risk";
+      badge.dataset.risk = risk ?? "no-evaluado";
+      badge.textContent = riskLabel(risk);
+      riskCell.append(badge);
+
+      tr.append(dateCell, orgCell, dataCell, riskCell);
+      return tr;
+    };
+
+    const rememberInUrl = () => {
+      const next = new URLSearchParams();
+      if (view !== "brechas") next.set("vista", view);
+      if (qInput?.value.trim()) next.set("q", qInput.value.trim());
+      if (fromInput?.value) next.set("desde", fromInput.value);
+      if (toInput?.value) next.set("hasta", toInput.value);
+      if (sectorSelect?.value) next.set("sector", sectorSelect.value);
+      if (typeSelect?.value) next.set("tipo", typeSelect.value);
+      if (statusSelect?.value) next.set("estado", statusSelect.value);
+      const search = next.toString();
+      try {
+        history.replaceState(
+          null,
+          "",
+          `${location.pathname}${search ? `?${search}` : ""}#registro`,
+        );
+      } catch {
+        /* La URL no es imprescindible para filtrar. */
+      }
+    };
+
+    const apply = () => {
+      if (!rows) return;
+      const filtered = filterRegistryIncidents(records, currentFilters());
+      rows.replaceChildren();
+
+      if (records.length === 0) {
+        const empty = EMPTY_STATE_BY_VIEW[view];
+        rows.append(emptyRow(empty.title, empty.detail));
+      } else if (filtered.length === 0) {
+        rows.append(
+          emptyRow(
+            "Sin resultados",
+            "Ajusta la búsqueda o los filtros para ver otros incidentes publicados.",
+          ),
+        );
+      } else {
+        const fragment = document.createDocumentFragment();
+        for (const record of filtered) fragment.append(recordRow(record));
+        rows.append(fragment);
+      }
+
+      for (const tab of tabs) {
+        if (tab.dataset.view === view) tab.setAttribute("aria-current", "true");
+        else tab.removeAttribute("aria-current");
+      }
+
+      if (status) {
+        status.textContent =
+          filtered.length === 0
+            ? "Sin resultados"
+            : `${filtered.length} ${filtered.length === 1 ? "resultado" : "resultados"}`;
+      }
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener("click", (event) => {
+        event.preventDefault();
+        const next = tab.dataset.view ?? null;
+        if (!isView(next)) return;
+        view = next;
+        apply();
+        rememberInUrl();
+      });
+    }
+
+    searchForm?.addEventListener("submit", (event) => {
+      event.preventDefault();
+      apply();
+      rememberInUrl();
+    });
+
+    qInput?.addEventListener("input", () => {
+      apply();
+      rememberInUrl();
+    });
+
+    for (const control of [fromInput, toInput, sectorSelect, typeSelect, statusSelect]) {
+      control?.addEventListener("change", () => {
+        apply();
+        rememberInUrl();
+      });
+    }
+
+    if (
+      filters &&
+      (qInput?.value ||
+        fromInput?.value ||
+        toInput?.value ||
+        sectorSelect?.value ||
+        typeSelect?.value ||
+        statusSelect?.value)
+    ) {
+      filters.open = true;
+    }
+
+    apply();
+  }
+</script>

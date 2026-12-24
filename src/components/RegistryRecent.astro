@@ -1,0 +1,50 @@
+---
+import type { RegistryIncident } from "./RegistryModel";
+import { formatIncidentDate, getRisk, riskLabel } from "./RegistryModel";
+
+interface Props {
+  incidents: readonly RegistryIncident[];
+}
+
+const { incidents } = Astro.props;
+---
+<section class="highlight" aria-labelledby="graves">
+  <h2 id="graves">Las más graves de los últimos 30 días</h2>
+  {
+    incidents.length > 0 ? (
+      <ul class="severe-list" aria-label="Brechas graves recientes">
+        {incidents.map((incident) => {
+          const risk = getRisk(incident);
+          return (
+            <li>
+              <article class="severe-card">
+                <div class="severe-top">
+                  <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
+                    {riskLabel(risk)}
+                  </span>
+                  <time datetime={incident.incidentDate}>
+                    {formatIncidentDate(incident.incidentDate)}
+                  </time>
+                </div>
+                <h3>
+                  <a href={`/brechas/${incident.slug}/`}>{incident.title}</a>
+                </h3>
+                <p class="severe-org">{incident.organization}</p>
+                <p class="severe-data muted">
+                  {incident.compromisedData.join(", ")}
+                </p>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <div class="empty-highlight">
+        <strong><span class="redact">Sin casos graves verificados</span></strong>
+        <span class="muted">
+          No hay incidentes publicados para mostrar en este período.
+        </span>
+      </div>
+    )
+  }
+</section>

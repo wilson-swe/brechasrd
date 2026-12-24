@@ -1,0 +1,117 @@
+---
+import Base from "../../layouts/Base.astro";
+import { publicIncidents } from "../../components/RegistryData";
+import {
+  formatIncidentDate,
+  getOrganizationKind,
+  getRisk,
+  organizationKindLabel,
+  riskLabel,
+} from "../../components/RegistryModel";
+import { STATUS_LABELS } from "../../lib/incidents";
+import "../../styles/registry.css";
+
+export function getStaticPaths() {
+  return publicIncidents.map((incident) => ({
+    params: { slug: incident.slug },
+    props: { incident },
+  }));
+}
+
+const { incident } = Astro.props;
+const statusLabel = STATUS_LABELS[incident.status];
+const risk = getRisk(incident);
+const kind = getOrganizationKind(incident);
+---
+<Base title={incident.title} description={incident.summary}>
+  <div class="registry registry-detail">
+    <nav class="registry-back" aria-label="Migas de pan">
+      <a href="/#registro">← Volver al registro</a>
+    </nav>
+    <article class="incident">
+      <header class="incident-header">
+        <div class="incident-eyebrow">
+          <span class="registry-status">{statusLabel}</span>
+          <time datetime={incident.incidentDate}>
+            {formatIncidentDate(incident.incidentDate)}
+          </time>
+        </div>
+        <h1><span class="redact">{incident.title}</span></h1>
+        <p class="incident-org">{incident.organization}</p>
+      </header>
+
+      <dl class="incident-meta">
+        <div><dt>Organización</dt><dd>{incident.organization}</dd></div>
+        <div><dt>Clasificación</dt><dd>{organizationKindLabel(kind)}</dd></div>
+        <div>
+          <dt>Fecha del incidente</dt>
+          <dd>
+            <time datetime={incident.incidentDate}>
+              {formatIncidentDate(incident.incidentDate)}
+            </time>
+          </dd>
+        </div>
+        <div>
+          <dt>Fecha de publicación</dt>
+          <dd>
+            <time datetime={incident.publishedDate}>
+              {formatIncidentDate(incident.publishedDate)}
+            </time>
+          </dd>
+        </div>
+        <div><dt>Sector</dt><dd>{incident.sector}</dd></div>
+        <div><dt>Tipo de incidente</dt><dd>{incident.type}</dd></div>
+        <div>
+          <dt>Nivel de riesgo</dt>
+          <dd>
+            <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
+              {riskLabel(risk)}
+            </span>
+          </dd>
+        </div>
+        <div><dt>Estado de verificación</dt><dd>{statusLabel}</dd></div>
+        {
+          incident.affectedPeople !== undefined && (
+            <div>
+              <dt>Personas afectadas</dt>
+              <dd>{incident.affectedPeople.toLocaleString("es-DO")}</dd>
+            </div>
+          )
+        }
+      </dl>
+
+      <section class="incident-section" aria-labelledby="resumen">
+        <h2 id="resumen">Resumen</h2>
+        <p>{incident.summary}</p>
+      </section>
+
+      <section class="incident-section" aria-labelledby="datos-afectados">
+        <h2 id="datos-afectados">Datos afectados</h2>
+        <ul class="incident-data-list">
+          {incident.compromisedData.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section class="incident-section" aria-labelledby="fuentes">
+        <h2 id="fuentes">Fuentes</h2>
+        <ul class="incident-sources">
+          {
+            incident.sources.map((source) => (
+              <li>
+                <a href={source.url} rel="noopener noreferrer">{source.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <footer class="incident-note">
+        <p class="muted">
+          Ficha editorial basada en fuentes públicas verificables. No se publican
+          datos personales filtrados ni enlaces de descarga a bases de datos
+          comprometidas.
+        </p>
+      </footer>
+    </article>
+  </div>
+</Base>
