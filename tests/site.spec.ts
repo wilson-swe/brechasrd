@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('public registry is empty, responsive, dark by default, and supports reduced motion', async ({ page }, info) => {
+test('public registry is responsive, dark by default, and supports reduced motion', async ({ page }, info) => {
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'brechasrd.com', exact: true })).toBeVisible();

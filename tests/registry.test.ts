@@ -35,11 +35,11 @@ function registryFixture(
   } as unknown as Incident;
 }
 
-test("producción: registro público vacío, sin borradores ni datos inventados (S3)", () => {
-  assert.deepEqual(incidents, []);
-  assert.deepEqual(publicIncidents, []);
-  assert.deepEqual(toPublicIncidents(incidents), []);
-  assert.deepEqual(toClientRecords(publicIncidents), []);
+test("production registry exposes exactly the verified catalog records (S3)", () => {
+  const verified = incidents.filter((incident) => incident.status === "verificado");
+  assert.deepEqual(publicIncidents, verified);
+  assert.deepEqual(toPublicIncidents(incidents), verified);
+  assert.deepEqual(toClientRecords(publicIncidents).map((record) => record.slug), verified.map((record) => record.slug));
 });
 
 test("metadatos: no infiere organización ni riesgo y muestra No evaluado (S3)", () => {

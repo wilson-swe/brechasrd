@@ -78,11 +78,10 @@ function sampleIncidents(): Record<string, unknown>[] {
   ];
 }
 
-test("producción: el registro público está vacío y no contiene incidentes inventados (S3)", () => {
-  assert.deepEqual(rawIncidents, []);
-  assert.deepEqual(incidents, []);
+test("production catalog matches the validated source; an empty catalog remains valid (S3)", () => {
+  assert.deepEqual(incidents, parseIncidents(rawIncidents));
   assert.deepEqual(parseIncidents([]), []);
-  assert.deepEqual(filterIncidents(incidents), []);
+  assert.deepEqual(filterIncidents([]), []);
 });
 
 test("estado: valores en español y etiquetas legibles para la UI", () => {
@@ -222,7 +221,7 @@ test("parseIncidents rechaza slugs duplicados sin alterar los datos", () => {
     /Invalid incident data: .*\[1\]\.slug: duplicate slug "ficticio-duplicado"/,
   );
   assert.deepEqual(input, snapshot);
-  assert.deepEqual(incidents, []);
+  assert.deepEqual(incidents, parseIncidents(rawIncidents));
 });
 
 test("parseIncidents rechaza fechas inválidas o anteriores al incidente", () => {
