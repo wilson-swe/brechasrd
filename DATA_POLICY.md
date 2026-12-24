@@ -1,0 +1,88 @@
+# Política de datos de BrechasRD
+
+BrechasRD.com es un registro cívico editorial de incidentes digitales
+documentados en la República Dominicana: phishing, estafas y amenazas
+digitales. Esta política describe qué se publica, cómo se verifica y cómo se
+reutiliza.
+
+## Principios
+
+- No se inventan incidentes, estadísticas ni organizaciones afectadas. Si no
+  existen registros verificados, el sitio muestra un estado vacío profesional.
+- No se publican datos personales filtrados, credenciales, volcados de bases de
+  datos comprometidas ni enlaces de descarga a esos volcados.
+- Las estadísticas se derivan únicamente de registros reales y verificados.
+- Los registros públicos describen el incidente con el mínimo de información
+  necesario y sin exponer a personas afectadas.
+
+## Qué se publica
+
+Cada registro público contiene metadatos de un incidente documentado: fecha,
+sector, tipo de incidente, estado de verificación, descripción pública y
+referencias a evidencia pública verificable.
+
+No se publica:
+
+- Datos personales de víctimas, denunciantes o personas ajenas al incidente.
+- Credenciales, correos, teléfonos, documentos de identidad ni datos de
+  contacto privados.
+- Contenido de bases de datos filtradas, listados de cuentas o enlaces de
+  descarga a material comprometido.
+- Afirmaciones no contrastadas, rumores ni atribuciones sin evidencia.
+
+## Criterios de verificación y publicación
+
+La metodología pública del sitio detalla el proceso completo. Como mínimo, un
+registro solo se publica cuando:
+
+1. Existe evidencia pública y verificable del incidente o de la alerta.
+2. La fecha, el sector, el tipo de incidente y el estado de verificación están
+   respaldados por esa evidencia.
+3. La redacción evita reproducir datos personales o material comprometido.
+4. Se ofrece corrección o derecho de réplica cuando corresponda, y se actualiza
+   el estado de verificación si aparece evidencia nueva.
+5. Un registro puede corregirse, rebajarse a no verificado o retirarse si no
+   cumple estos criterios.
+
+## Cómo reportar un posible incidente
+
+El MVP no recibe reportes, incluso si se configura una URL. La recepción se
+habilitará solo tras cumplir las condiciones de `docs/legal-research.md`.
+
+- Usa únicamente el canal privado configurado para comunicar posibles
+  incidentes.
+- No envíes ni publiques datos personales filtrados, credenciales, volcados ni
+  enlaces a bases de datos comprometidas.
+- No uses issues, pull requests ni discusiones públicas de GitHub para enviar
+  incidentes, evidencia sensible o datos personales.
+- No se ha publicado una dirección de correo de contacto; este repositorio no
+  inventa datos de contacto.
+
+## Correcciones, retiro y privacidad
+
+Las solicitudes de corrección o retiro que impliquen datos personales deben
+canalizarse en privado por el mecanismo de recepción configurado o por los
+mecanismos privados del repositorio de GitHub cuando esté disponible. No
+incluyas datos personales en un issue público.
+
+## Reutilización: código, datos y marca
+
+Las condiciones de reutilización están separadas de forma explícita:
+
+| Material | Condiciones |
+| --- | --- |
+| Código fuente | Licencia MIT. Ver `LICENSE`. |
+| Registros públicos, estadísticas y datasets | No cubiertos por la licencia MIT. No se asume ni concede una licencia abierta de reutilización. |
+| Marca e identidad gráfica (`images/logo huella.png`, `public/huella.svg`, `public/favicon.svg`) | No cubiertos por la licencia MIT. Sin licencia de reutilización asumida. |
+| Materiales de terceros | Se rigen por sus propias condiciones. |
+
+La licencia MIT del código no concede permiso para reutilizar, redistribuir o
+construir bases de datos derivadas de los registros públicos ni para usar la
+identidad gráfica del proyecto. Cualquier reutilización de esos materiales
+requiere autorización expresa de los mantenedores.
+
+## Seguridad
+
+Para vulnerabilidades del código, consulta `SECURITY.md`. Los reportes de
+seguridad tampoco deben incluir datos personales filtrados ni volcados de
+bases de datos comprometidas.
