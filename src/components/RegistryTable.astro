@@ -34,7 +34,8 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
   tabindex="-1"
   data-registry
 >
-  <div class="toolbar">
+  <p data-registry-static-note>Activa JavaScript para buscar y filtrar.</p>
+  <div class="toolbar" hidden data-registry-toolbar>
     <nav class="tabs" aria-label="Vista del registro">
       {
         REGISTRY_VIEWS.map((view, index) => (
@@ -58,7 +59,7 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
       />
     </form>
   </div>
-  <details data-registry-filters>
+  <details hidden data-registry-filters>
     <summary>Filtros</summary>
     <div class="filters">
       <label>Desde<input type="date" name="desde" /></label>
@@ -84,7 +85,6 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
           <option value="verificado">{STATUS_LABELS.verificado}</option>
         </select>
       </label>
-      <noscript><button type="submit">Aplicar filtros</button></noscript>
     </div>
   </details>
   <div class="scroll" tabindex="0" role="region" aria-label="Tabla del registro">
@@ -317,6 +317,7 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
 
     for (const tab of tabs) {
       tab.addEventListener("click", (event) => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         const next = tab.dataset.view ?? null;
         if (!isView(next)) return;
@@ -326,6 +327,9 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
       });
     }
 
+    document.querySelector('[data-registry-toolbar]')?.removeAttribute('hidden');
+    document.querySelector('[data-registry-static-note]')?.setAttribute('hidden', '');
+    filters?.removeAttribute('hidden');
     searchForm?.addEventListener("submit", (event) => {
       event.preventDefault();
       apply();

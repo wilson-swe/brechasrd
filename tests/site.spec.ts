@@ -39,3 +39,21 @@ test('shared fingerprint stays transparent in light and dark across pages', asyn
     }
   }
 });
+
+test('static registry remains readable without exposing inactive controls', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:46182/');
+    await expect(page.getByRole('table')).toBeVisible();
+    await expect(page.getByText('Activa JavaScript para buscar y filtrar.')).toBeVisible();
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+  } finally { await context.close(); }
+});
+
+test('modified registry view click does not replace the current view', async ({ page }) => {
+  await page.goto('/');
+  const view = page.getByRole('link', { name: 'Empresas', exact: true });
+  await expect(view).toBeVisible();
+  expect(await view.dispatchEvent('click', { ctrlKey: true }).then(() => new URL(page.url()).searchParams.get('vista'))).toBeNull();
+});
