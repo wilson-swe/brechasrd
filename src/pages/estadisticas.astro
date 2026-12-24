@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { incidents } from '../lib/incidents';
+const records = incidents.filter(incident => incident.status === 'verificado');
+const byYear = new Map<string, number>();
+for (const record of records) {
+  const year = record.incidentDate.slice(0, 4);
+  byYear.set(year, (byYear.get(year) ?? 0) + 1);
+}
+---
+<Base title="Estadísticas"><article class="prose-page"><h1>Estadísticas</h1><p>Solo contamos las fichas verificadas del registro. Estas cifras no estiman todos los incidentes del país.</p>{records.length ? <ul>{[...byYear].map(([year, count]) => <li>{year}: {count}</li>)}</ul> : <p>No hay registros verificados publicados para calcular estadísticas.</p>}</article></Base>

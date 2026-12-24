@@ -1,0 +1,78 @@
+---
+import '../styles/site.css';
+import BrandMark from '../components/BrandMark.astro';
+interface Props { title: string; description?: string; }
+const { title, description = 'Registro público de brechas de datos e incidentes de ciberseguridad en República Dominicana.' } = Astro.props;
+const pageTitle = title === 'brechasrd.com' ? title : `${title} | brechasrd.com`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/huella-social.png', Astro.site);
+const links = [['/', 'Brechas'], ['/alertas/', 'Alertas'], ['/estadisticas/', 'Estadísticas'], ['/reportar/', 'Reportar'], ['/metodologia/', 'Metodología']];
+import { repository } from '../lib/public-links';
+---
+<!doctype html>
+<html lang="es-DO" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/huella.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_DO" />
+    <meta property="og:site_name" content="brechasrd.com" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content="Huella azul y roja de BrechasRD" />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      try { const t = localStorage.getItem('brechasrd-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <header class="mobile-bar"><a class="brand" href="/" aria-label="BrechasRD, inicio"><BrandMark /> brechasrd.com</a><button id="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden>Menú</button></header>
+    <aside class="site-header" id="navigation">
+      <a class="brand" href="/" aria-label="BrechasRD, inicio"><BrandMark /> brechasrd<span>.com</span></a>
+      <nav aria-label="Principal">
+        {[['Registro', [links[0], links[2]]], ['Seguridad digital', [links[1]]], ['Proyecto', [links[4], links[3]]]].map(([title, entries]) => <section><p>{title}</p>{(entries as string[][]).map(([href, label]) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>)}</section>)}
+        {repository && <a href={repository}>GitHub ↗</a>}
+      </nav>
+      <button id="theme" type="button" hidden aria-pressed="false">Modo oscuro</button>
+    </aside>
+    <main class="shell" id="contenido" tabindex="-1"><slot /></main>
+    <footer class="shell site-footer"><strong>brechasrd.com</strong><p>Registro independiente · República Dominicana</p><a href="/metodologia/">Cómo verificamos</a><a href="/privacidad/">Privacidad</a><a href="/aviso-legal/">Aviso legal</a></footer>
+    <script>
+      const menu = document.querySelector<HTMLButtonElement>('#menu');
+      const nav = document.querySelector('#navigation');
+      if (nav && menu) {
+        nav.setAttribute('data-enhanced', '');
+        menu.hidden = false;
+        menu.addEventListener('click', () => menu.setAttribute('aria-expanded', String(nav.toggleAttribute('data-open'))));
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && nav.hasAttribute('data-open')) {
+            nav.removeAttribute('data-open');
+            menu.setAttribute('aria-expanded', 'false');
+            menu.focus();
+          }
+        });
+      }
+      const button = document.querySelector<HTMLButtonElement>('#theme');
+      const root = document.documentElement;
+      const media = matchMedia('(prefers-color-scheme: dark)');
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : media.matches;
+      if (button) {
+        const sync = () => button.setAttribute('aria-pressed', String(isDark()));
+        button.hidden = false;
+        sync();
+        media.addEventListener('change', sync);
+        button.addEventListener('click', () => {
+          root.dataset.theme = isDark() ? 'light' : 'dark';
+          try { localStorage.setItem('brechasrd-theme', root.dataset.theme); } catch {}
+          sync();
+        });
+      }
+    </script>
+  </body>
+</html>

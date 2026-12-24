@@ -1,0 +1,8 @@
+---
+import huellaSvg from '../../public/huella.svg?raw';
+interface Props { animated?: boolean; }
+const { animated = false } = Astro.props;
+---
+{animated
+  ? <div class="mark" aria-hidden="true" set:html={huellaSvg}></div>
+  : <img src="/huella.svg" width="26" height="32" alt="" />}

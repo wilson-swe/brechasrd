@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://brechasrd.com/sitemap-index.xml
