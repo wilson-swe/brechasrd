@@ -88,7 +88,9 @@ function isValidIsoDate(value: unknown): value is string {
 }
 
 function isValidSourceUrl(value: unknown): value is string {
-  if (!isCleanString(value) || /\s/.test(value) || /^[^?#]*\\/.test(value) || !/^https?:\/\/[^/?#]+/i.test(value)) return false;
+  if (!isCleanString(value) || /\s/.test(value)) return false;
+  // WHATWG normalizes backslashes as slashes in paths; reject them only in the raw authority.
+  if (!/^https?:\/\/[^/?#\\]+(?:[/?#]|$)/i.test(value)) return false;
   let url: URL;
   try {
     url = new URL(value);

@@ -488,5 +488,8 @@ test('sources require an explicit HTTP(S) authority and no embedded credentials'
     assert.throws(() => parseIncidents(withSource(url)), /sources/);
   }
   assert.equal(parseIncidents(withSource('https://example.org/notice'))[0].sources[0].url, 'https://example.org/notice');
-  assert.equal(parseIncidents(withSource(String.raw`https://example.org/search?q=C:\notice`))[0].sources[0].url, String.raw`https://example.org/search?q=C:\notice`);
+  for (const url of [String.raw`https://example.org/a\b`, String.raw`https://example.org/search?q=C:\notice`, String.raw`https://example.org/#a\b`]) {
+    assert.equal(parseIncidents(withSource(url))[0].sources[0].url, url);
+  }
+  assert.throws(() => parseIncidents(withSource(String.raw`https://example.org\other`)), /sources/);
 });
