@@ -1,0 +1,14 @@
+{
+  "title": "BrechasRD · Registro nocturno",
+  "brief": "Composición del registro de referencia con navegación lateral, cabecera editorial centrada y datos dominicanos verificables.",
+  "feature": "odd/tasks/brechasrd-mvp.md",
+  "artboards": [
+    {
+      "file": "01-registro-nocturno.html",
+      "title": "Registro nocturno",
+      "tradeoff": "Conserva la distribución de la referencia y muestra el vacío real sin tarjetas de incidentes ficticios.",
+      "width": 1512,
+      "height": 900
+    }
+  ]
+}
