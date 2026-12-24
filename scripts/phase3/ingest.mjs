@@ -1,5 +1,15 @@
 import { classifyMetadata, normalizeTitle } from "./taxonomy.mjs";
 
+function candidateKey(row) {
+  return `${row.source_id}\u0000${row.item_id}`;
+}
+
+function compareCandidate(left, right) {
+  if (left.source_id !== right.source_id) return left.source_id < right.source_id ? -1 : 1;
+  if (left.item_id !== right.item_id) return left.item_id < right.item_id ? -1 : 1;
+  return 0;
+}
+
 export function ingestBatch(db, source, items) {
   const classified = items.map((item) => ({
     ...item,
@@ -13,9 +23,18 @@ export function ingestBatch(db, source, items) {
   const existingStmt = db.prepare(
     "SELECT 1 AS found FROM drafts WHERE source_id = ? AND item_id = ?",
   );
-  const candidateStmt = db.prepare(
-    "SELECT source_id, item_id, source_url, title, published_at FROM drafts",
-  );
+  const urlCandidateStmt = db.prepare(`
+    SELECT source_id, item_id, source_url, title, published_at
+    FROM drafts
+    WHERE source_url = ?
+    ORDER BY source_id ASC, item_id ASC
+  `);
+  const dateCandidateStmt = db.prepare(`
+    SELECT source_id, item_id, source_url, title, published_at
+    FROM drafts
+    WHERE published_at = ?
+    ORDER BY source_id ASC, item_id ASC
+  `);
   const insertStmt = db.prepare(`
     INSERT OR IGNORE INTO drafts (
       source_id, item_id, source_name, source_url, title, organization,
@@ -35,7 +54,18 @@ export function ingestBatch(db, source, items) {
         duplicates += 1;
         continue;
       }
-      const candidates = candidateStmt.all();
+      const normalizedTitle = normalizeTitle(item.title);
+      const matches = new Map();
+      for (const candidate of urlCandidateStmt.all(item.url)) {
+        matches.set(candidateKey(candidate), { candidate, urlMatch: true });
+      }
+      for (const candidate of dateCandidateStmt.all(item.publishedAt)) {
+        const key = candidateKey(candidate);
+        if (matches.has(key)) continue;
+        if (normalizeTitle(candidate.title) === normalizedTitle) {
+          matches.set(key, { candidate, urlMatch: false });
+        }
+      }
       const run = insertStmt.run(
         source.id,
         item.itemId,
@@ -53,10 +83,13 @@ export function ingestBatch(db, source, items) {
         continue;
       }
       inserted += 1;
-      const normalizedTitle = normalizeTitle(item.title);
-      for (const candidate of candidates) {
+      const ordered = [...matches.values()]
+        .map((entry) => entry.candidate)
+        .sort(compareCandidate);
+      for (const candidate of ordered) {
+        const urlMatch = matches.get(candidateKey(candidate)).urlMatch;
         let reason = null;
-        if (candidate.source_url === item.url) {
+        if (urlMatch) {
           reason = "url_coincidente";
         } else if (
           candidate.published_at === item.publishedAt &&
