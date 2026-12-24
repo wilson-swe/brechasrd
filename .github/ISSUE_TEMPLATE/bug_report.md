@@ -8,7 +8,7 @@ assignees: ''
 
 > No uses este formulario para reportar posibles incidentes ni para enviar
 > datos personales filtrados, credenciales, volcados o enlaces de descarga.
-> Para posibles incidentes, utiliza el canal privado configurado en el sitio.
+> El canal privado para reportar incidentes aún no está habilitado. No los reportes en issues públicos.
 
 ## Descripción
 

@@ -73,7 +73,7 @@ Las condiciones de reutilización están separadas de forma explícita:
 | --- | --- |
 | Código fuente | Licencia MIT. Ver `LICENSE`. |
 | Registros públicos, estadísticas y datasets | No cubiertos por la licencia MIT. No se asume ni concede una licencia abierta de reutilización. |
-| Marca e identidad gráfica (`images/logo huella.png`, `public/huella.svg`, `public/favicon.svg`) | No cubiertos por la licencia MIT. Sin licencia de reutilización asumida. |
+| Marca e identidad gráfica (`images/logo huella.png`, `public/huella.svg`, `public/huella-social.png`) | No cubiertos por la licencia MIT. Sin licencia de reutilización asumida. |
 | Materiales de terceros | Se rigen por sus propias condiciones. |
 
 La licencia MIT del código no concede permiso para reutilizar, redistribuir o

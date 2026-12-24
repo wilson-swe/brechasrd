@@ -53,7 +53,7 @@ Se rechazan claves desconocidas tanto en el incidente como en cada fuente.
 - La raíz debe ser un arreglo (`$: expected an array`).
 - Cada elemento debe ser un objeto; los errores usan la ruta `[índice].campo` (por ejemplo `[0].slug`, `[1].sources[0].url`).
 - Se acumulan todos los problemas y se lanza un único `Error` con el prefijo `Invalid incident data: ` y los problemas separados por `; `.
-- Las URL de fuentes deben ser absolutas `http://` o `https://`. Se rechazan `javascript:`, `data:`, `file:`, `ftp:`, rutas relativas y URLs malformadas o con espacios.
+- Las URL de fuentes deben ser absolutas `http://` o `https://`. Se rechazan `javascript:`, `data:`, `file:`, `ftp:`, rutas relativas y URLs malformadas, con espacios o con credenciales incrustadas.
 - `parseIncidents` no muta la entrada ni el registro exportado; ante un error, `incidents` permanece intacto.
 
 ## Orden y búsqueda/filtros (S4)

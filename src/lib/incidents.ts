@@ -88,7 +88,7 @@ function isValidIsoDate(value: unknown): value is string {
 }
 
 function isValidSourceUrl(value: unknown): value is string {
-  if (!isCleanString(value) || /\s/.test(value)) return false;
+  if (!isCleanString(value) || /[\s\\]/.test(value) || !/^https?:\/\/[^/?#]+/i.test(value)) return false;
   let url: URL;
   try {
     url = new URL(value);
@@ -97,7 +97,7 @@ function isValidSourceUrl(value: unknown): value is string {
   }
   return (
     (url.protocol === "http:" || url.protocol === "https:") &&
-    url.hostname.length > 0
+    url.hostname.length > 0 && !url.username && !url.password
   );
 }
 

@@ -481,3 +481,11 @@ test('optional category and impact must use the registry vocabulary', () => {
   assert.throws(() => parseIncidents([validIncident({ organizationKind: 'otro' })]), /organizationKind/);
   assert.throws(() => parseIncidents([validIncident({ risk: 'crítico' })]), /risk/);
 });
+
+test('sources require an explicit HTTP(S) authority and no embedded credentials', () => {
+  const withSource = (url: string) => [validIncident({ sources: [{ label: 'Aviso', url }] })];
+  for (const url of ['https:example.org/notice', 'https:///example.org/notice', 'https://name:password@example.org/notice']) {
+    assert.throws(() => parseIncidents(withSource(url)), /sources/);
+  }
+  assert.equal(parseIncidents(withSource('https://example.org/notice'))[0].sources[0].url, 'https://example.org/notice');
+});
