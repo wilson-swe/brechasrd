@@ -1,0 +1,126 @@
+# BrechasRD
+
+<p align="center">
+  <img src="../public/huella.svg" width="72" height="90" alt="BrechasRD official fingerprint logo">
+</p>
+
+**Public registry of data breaches and cybersecurity incidents documented in
+the Dominican Republic.**
+
+[Read the Spanish README](../README.md) · [Contribute](../CONTRIBUTING.md) ·
+[Data policy](../DATA_POLICY.md) · [Security](../SECURITY.md)
+
+BrechasRD is an independent civic editorial project focused on phishing,
+scams, data breaches and digital threats affecting the Dominican Republic. It
+publishes only incidents supported by verifiable public sources, avoids
+exposing personal data and keeps registry data clearly separate from the
+source code license.
+
+> **Phase 1 (MVP).** The public registry starts with no incident records. When
+> no verified records exist, the site shows an intentional empty state and
+> never fabricates incidents, statistics or affected organizations. The report
+> intake channel is not enabled in this phase.
+
+## Features
+
+- Public registry with **Brechas**, **Empresas** and **Instituciones** views.
+- Search and filters by date, sector, incident type and verification status.
+- Recent severe incidents block based only on real records.
+- Individual incident pages when published records are available.
+- **Alertas** page for documented digital threats.
+- **Estadísticas** derived only from verified registry records.
+- **Metodología** describing verification, correction and removal criteria.
+- **Reportar** informational page; no submission is enabled in the MVP.
+- Mobile-first responsive interface with dark and light themes, visible focus
+  styles and `prefers-reduced-motion` support.
+- Technical SEO with Open Graph, sitemap, `robots.txt` and defensive headers.
+
+## Screenshots
+
+Screenshots show the current local application with its real empty registry.
+
+| Desktop · dark theme | Mobile · dark theme |
+| --- | --- |
+| ![BrechasRD desktop dark theme](./media/home-desktop-dark.png) | ![BrechasRD mobile dark theme](./media/home-mobile-dark.png) |
+
+Light theme: [desktop screenshot](./media/home-desktop-light.png). A 1280 × 640
+GitHub Social Preview image is available at
+[`./media/social-preview.png`](./media/social-preview.png).
+
+## Architecture and stack
+
+The project is a static [Astro](https://astro.build/) site. There is no
+database or application server in this phase.
+
+| Layer | Implementation |
+| --- | --- |
+| Data | `src/data/incidents.json`, validated with strict schemas in `src/lib/incidents.ts`. |
+| UI | Astro components in `src/components/` and token-based CSS in `src/styles/`. |
+| Output | Static build in `dist/`, intended for Cloudflare Pages. No automatic deployment is configured. |
+| Quality | Unit tests with `node --test` and browser tests with Playwright + axe-core. |
+| CI | GitHub Actions runs type checks, tests, build and E2E with read-only permissions. |
+
+Main technologies: Astro 7, TypeScript (strict), Tailwind CSS 4 through the
+Vite plugin, JSON-schema validation, Playwright, Node.js 24 and GitHub Actions.
+
+## Quick start
+
+Requirements: Node.js 24 (`>=24 <25`) and npm.
+
+```bash
+npm ci
+npm run dev
+```
+
+Verification commands:
+
+```bash
+npm run check
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+### Optional build-time variables
+
+Both variables are optional public URLs. If they are missing, the site does not
+invent a URL or contact channel.
+
+| Variable | Purpose |
+| --- | --- |
+| `PUBLIC_GITHUB_URL` | Public repository URL when available. |
+| `PUBLIC_REPORT_URL` | Reserved for a future phase; report intake remains disabled in the MVP. |
+
+Never store secrets or credentials in these variables.
+
+## CI
+
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on pushes to
+`main`, pull requests and manual dispatch. It uses Node.js 24 and read-only
+permissions, then runs `npm run check`, `npm test`, `npm run build` and
+`npm run test:e2e`. CI only verifies; it does not deploy or publish.
+
+## Contributing
+
+Contributions are welcome, especially accessibility fixes, tests,
+documentation improvements and verifiable public-interest records that follow
+the project's data policy.
+
+- Read [`CONTRIBUTING.md`](../CONTRIBUTING.md) (currently in Spanish) before
+  opening a pull request.
+- Follow [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md).
+- Report vulnerabilities privately as described in [`SECURITY.md`](../SECURITY.md).
+- Never submit potential incidents through public issues or pull requests, and
+  never include leaked personal data, credentials or breached database dumps.
+
+## Data, brand and license
+
+- **Source code:** MIT license. See [`LICENSE`](../LICENSE).
+- **Public records, statistics and datasets:** not covered by MIT; no open
+  reuse license is granted. See [`DATA_POLICY.md`](../DATA_POLICY.md).
+- **Brand and visual identity:** not covered by MIT; no reuse license is
+  assumed.
+
+BrechasRD is an independent editorial registry and is not affiliated with
+Brechas.es, government authorities or mentioned organizations.

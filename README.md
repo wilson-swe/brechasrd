@@ -1,120 +1,190 @@
-# BrechasRD.com
+<p align="center">
+  <img src="public/huella.svg" width="96" height="120" alt="Huella oficial de BrechasRD">
+</p>
 
-Registro cívico editorial de incidentes digitales documentados en la República
-Dominicana: alertas sobre phishing, estafas y amenazas digitales.
+<h1 align="center">brechasrd.com</h1>
 
-Fase 1 (MVP). El repositorio parte sin registros de incidentes; cuando no
-existen registros verificados, el sitio presenta un estado vacío profesional y
-no inventa incidentes, estadísticas ni organizaciones afectadas.
+<p align="center">
+  <strong>Registro público de brechas de datos e incidentes de ciberseguridad en República Dominicana.</strong>
+</p>
 
-## Qué incluye
+<p align="center">
+  <a href="https://github.com/wilson-swe/brechasrd/actions/workflows/ci.yml"><img src="https://github.com/wilson-swe/brechasrd/actions/workflows/ci.yml/badge.svg?branch=main" alt="Estado de CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/c%C3%B3digo-MIT-002d62" alt="Licencia MIT para el código"></a>
+  <img src="https://img.shields.io/badge/Node.js-24-5FA04E" alt="Node.js 24">
+  <img src="https://img.shields.io/badge/Astro-7-BC52EE" alt="Astro 7">
+</p>
 
-- **Alertas** — phishing, estafas y amenazas digitales en RD.
-- **Estadísticas** — información derivada únicamente de registros reales.
-- **Reportar** — acceso al mecanismo privado para comunicar posibles
-  incidentes cuando esté configurado.
-- **Metodología** — criterios de verificación y publicación.
-- **GitHub** — enlace al repositorio cuando esté disponible.
+<p align="center">
+  <a href="docs/README.en.md">English overview</a> · <a href="#instalación-y-desarrollo">Instalación</a> · <a href="#arquitectura">Arquitectura</a> · <a href="CONTRIBUTING.md">Contribuir</a>
+</p>
 
-El sitio es mobile-first, responsive, con modo claro y oscuro, accesibilidad
-WCAG 2.2 AA, SEO técnico, Open Graph, sitemap y `robots.txt`.
+---
 
-## Stack
+## Propósito
 
-- Astro con salida estática (`dist/`).
-- TypeScript en modo estricto.
-- Tailwind CSS.
-- Astro Content Collections o JSON validado mediante esquemas.
-- Objetivo de despliegue: Cloudflare Pages (sitio estático, sin adaptador de
-  servidor en esta fase).
-- GitHub Actions para CI.
-- Licencia MIT para el código.
+**BrechasRD** es un registro cívico editorial que documenta alertas, phishing,
+estafas y amenazas digitales con impacto en la República Dominicana. Publica
+únicamente incidentes sustentados por fuentes públicas verificables, evita
+exponer datos personales y separa con claridad los datos de los registros del
+código del sitio.
 
-## Desarrollo local
+El repositorio corresponde a la **Fase 1 (MVP)**. El registro público parte
+sin incidentes cargados: cuando no existen registros verificados, la interfaz
+muestra un estado vacío profesional y **no inventa incidentes, estadísticas ni
+organizaciones afectadas**. El canal de recepción de reportes tampoco está
+habilitado en esta fase.
 
-Requiere Node.js 24 y npm.
+## Características
 
-```bash
-npm install # o npm ci cuando exista package-lock.json
-npm run check
-npm test
-npm run build
-npx playwright install chromium
-npm run test:e2e
+| Área | Qué ofrece |
+| --- | --- |
+| **Registro** | Portada con pestañas Brechas, Empresas e Instituciones, búsqueda y filtros por fecha, sector, tipo de incidente y estado de verificación. |
+| **Situación reciente** | Bloque de las brechas más graves de los últimos 30 días, alimentado solo por registros reales. |
+| **Fichas** | Página individual por incidente con metadatos, datos afectados y referencias públicas cuando existan registros publicados. |
+| **Alertas** | Espacio para avisos documentados sobre phishing, estafas y amenazas digitales en RD. |
+| **Estadísticas** | Cálculos derivados exclusivamente de fichas verificadas del registro. |
+| **Metodología** | Criterios públicos de verificación, corrección y retiro de registros. |
+| **Reportar** | Página informativa del futuro canal privado; en el MVP no solicita ni transmite información. |
+| **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible y respeto por `prefers-reduced-motion`. |
+| **Accesibilidad y SEO** | Objetivo WCAG 2.2 AA, HTML semántico, Open Graph, sitemap, `robots.txt` y cabeceras defensivas. |
+| **Privacidad** | Sin cuentas de usuario; el tema se guarda localmente. No se publican datos personales filtrados ni enlaces a bases comprometidas. |
+
+## Capturas de pantalla
+
+Las capturas corresponden a la aplicación local actual con el registro vacío
+real, sin incidentes de demostración.
+
+| Portada de escritorio · tema oscuro | Portada móvil · tema oscuro |
+| --- | --- |
+| ![Portada de BrechasRD en escritorio con tema oscuro](docs/media/home-desktop-dark.png) | ![Portada de BrechasRD en móvil con tema oscuro](docs/media/home-mobile-dark.png) |
+
+<details>
+<summary>Ver tema claro</summary>
+
+![Portada de BrechasRD en escritorio con tema claro](docs/media/home-desktop-light.png)
+
+</details>
+
+La imagen de Social Preview preparada para GitHub (1280 × 640 px) está en
+[`docs/media/social-preview.png`](docs/media/social-preview.png).
+
+## Arquitectura
+
+Sitio estático generado por Astro, sin base de datos ni servidor de aplicación
+en esta fase. Los incidentes viven en un JSON versionado que se valida al
+compilar; si no hay registros, la interfaz renderiza los estados vacíos.
+
+```text
+brechasrd/
+├── src/
+│   ├── components/   RegistryMasthead, RegistryTable, RegistryRecent, BrandMark
+│   ├── data/         incidents.json (catálogo público validado)
+│   ├── layouts/      Base.astro (metadatos, navegación, tema)
+│   ├── lib/          incidents.ts (esquema y filtros), public-links.ts
+│   ├── pages/        registro, alertas, estadísticas, metodología, reportar, legales
+│   └── styles/       registry.css y site.css (tokens visuales)
+├── public/           huella.svg, huella-social.png, robots.txt, _headers
+├── tests/            pruebas unitarias de datos/registro y E2E Playwright
+├── docs/             documentación de apoyo y recursos de presentación
+└── .github/          workflow de CI y plantillas de contribución
 ```
 
-| Comando | Propósito |
+| Capa | Responsabilidad |
 | --- | --- |
-| `npm run check` | Comprobación de tipos y del proyecto Astro. |
-| `npm test` | Pruebas unitarias y de validación. |
-| `npm run build` | Build de producción estático en `dist/`. |
-| `npm run test:e2e` | Pruebas Playwright en escritorio y móvil. |
+| **Datos** | `src/data/incidents.json` se valida con esquemas estrictos en `src/lib/incidents.ts`. |
+| **Presentación** | Componentes Astro y estilos con tokens de color, tipografía editorial y modo claro/oscuro. |
+| **Publicación** | Build estático en `dist/`, pensado para Cloudflare Pages. El repositorio no despliega automáticamente. |
+| **Calidad** | Pruebas unitarias con `node --test` y pruebas de navegador con Playwright + axe-core. |
+| **CI** | GitHub Actions ejecuta `check`, pruebas, build y E2E con permisos de solo lectura. |
 
-## Variables de entorno opcionales
+## Tecnologías
 
-El sitio puede recibir dos URLs públicas en tiempo de build. Ambas son
-opcionales; si faltan, no se debe inventar una URL ni un contacto.
+- **Astro 7** con salida estática.
+- **TypeScript** en modo estricto.
+- **Tailwind CSS 4** mediante el plugin de Vite, combinado con los estilos propios del registro.
+- **Datos JSON validados** con esquemas propios, sin servicio externo.
+- **Playwright** y `@axe-core/playwright` para pruebas de extremo a extremo y accesibilidad.
+- **GitHub Actions** para integración continua.
+- **Cloudflare Pages** como objetivo de despliegue estático (sin credenciales ni publicación automática en el repositorio).
+- **Licencia MIT** únicamente para el código fuente.
+
+## Instalación y desarrollo
+
+Requisitos: **Node.js 24** (rango `>=24 <25`) y **npm**.
+
+```bash
+npm ci
+npm run dev
+```
+
+Comprobaciones del proyecto:
+
+```bash
+npm run check     # Astro check y tipos
+npm test          # Pruebas unitarias de validación y registro
+npm run build     # Build de producción en dist/
+npx playwright install chromium
+npm run test:e2e  # Pruebas E2E en escritorio y móvil
+```
+
+También puedes previsualizar el build con `npm run preview`.
+
+### Variables de entorno opcionales
+
+Ambas son URLs públicas de configuración en tiempo de build. Si faltan, el
+sitio no inventa una URL ni un contacto.
 
 | Variable | Uso |
 | --- | --- |
 | `PUBLIC_GITHUB_URL` | URL del repositorio del proyecto cuando esté disponible. |
-| `PUBLIC_REPORT_URL` | Reservada para una fase futura: el MVP no habilita la recepción aunque se configure. |
+| `PUBLIC_REPORT_URL` | Reservada para una fase futura: el MVP no habilita la recepción. |
 
 ```bash
-PUBLIC_GITHUB_URL="<url-del-repositorio>" \
-npm run build
+PUBLIC_GITHUB_URL="https://github.com/wilson-swe/brechasrd" npm run build
 ```
 
-No se deben guardar credenciales ni secretos en estas variables: son URLs
-públicas de configuración.
-
-## Cloudflare Pages
-
-El proyecto genera un sitio estático en `dist/` y no incluye despliegue
-automático ni credenciales.
-
-Configuración prevista en Cloudflare Pages:
-
-- Comando de build: `npm run build`
-- Directorio de salida: `dist`
-- Versión de Node.js: 24
-
-`public/_headers` declara cabeceras defensivas no-CSP que Cloudflare Pages
-aplica al publicar. No se publica ni se despliega nada desde este repositorio o
-su CI sin autorización expresa.
+No guardes secretos, tokens ni credenciales en estas variables.
 
 ## Integración continua
 
-El workflow `.github/workflows/ci.yml` se ejecuta con Node.js 24 y permisos de
-solo lectura. Ejecuta, en orden:
+El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en
+`push` a `main`, en pull requests y de forma manual. Usa Node.js 24, permisos de
+solo lectura y ejecuta en orden:
 
 1. `npm run check`
 2. `npm test`
 3. `npm run build`
 4. `npm run test:e2e`
 
-El CI solo verifica. No publica, no despliega y no utiliza credenciales ni
-secretos.
+El CI solo verifica: no publica, no despliega y no utiliza credenciales ni
+secretos. El proyecto **no** incluye despliegue automático a Cloudflare.
 
-## Licencia y datos
+## Contribuciones
 
-- **Código fuente:** MIT. Ver `LICENSE`.
-- **Registros públicos, estadísticas y datos:** no cubiertos por MIT; no se
-  asume ni concede una licencia de reutilización. Ver `DATA_POLICY.md`.
-- **Marca e identidad gráfica:** no cubiertas por MIT; sin licencia de
-  reutilización asumida.
+Las contribuciones son bienvenidas, especialmente mejoras de accesibilidad,
+pruebas, documentación y datos verificables que cumplan la política del
+proyecto.
 
-El código y los registros públicos están claramente diferenciados en cuanto a
-sus condiciones de reutilización.
+- Lee [`CONTRIBUTING.md`](CONTRIBUTING.md) antes de abrir un pull request.
+- Sigue [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+- Reporta vulnerabilidades en privado según [`SECURITY.md`](SECURITY.md).
+- No envíes posibles incidentes por issues o pull requests públicos.
+- No incluyas datos personales filtrados, credenciales ni volcados de bases de
+  datos comprometidas.
 
-## Comunidad
+Antes de enviar cambios, verifica con `npm run check`, `npm test`,
+`npm run build` y `npm run test:e2e`, y adjunta la evidencia en la descripción.
 
-- `CONTRIBUTING.md` — cómo contribuir y ejecutar las comprobaciones.
-- `CODE_OF_CONDUCT.md` — normas de convivencia y reporte privado.
-- `SECURITY.md` — cómo reportar vulnerabilidades de forma privada.
-- `DATA_POLICY.md` — verificación, publicación, privacidad y reutilización de
-  datos.
+## Datos, marca y licencia
 
-No se publican datos personales filtrados ni enlaces de descarga a bases de
-datos comprometidas. No se envían posibles incidentes por issues o pull
-requests públicos.
+| Material | Condiciones |
+| --- | --- |
+| **Código fuente** | Licencia MIT. Ver [`LICENSE`](LICENSE). |
+| **Registros públicos, estadísticas y datasets** | No cubiertos por MIT; no se concede una licencia abierta de reutilización. Ver [`DATA_POLICY.md`](DATA_POLICY.md). |
+| **Marca e identidad gráfica** | No cubiertas por MIT; sin licencia de reutilización asumida. |
+
+La política completa de verificación, publicación, privacidad y reutilización
+está en [`DATA_POLICY.md`](DATA_POLICY.md). BrechasRD es un registro editorial
+independiente y no está afiliado a Brechas.es, autoridades ni organizaciones
+mencionadas.
