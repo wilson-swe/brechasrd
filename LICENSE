@@ -19,18 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-Scope of this license (code only)
-
-This MIT License applies exclusively to the source code of this repository.
-
-It does not apply to, and grants no rights over:
-
-- Public incident records, datasets, statistics or other editorial data
-  published by the project.
-- Brand assets and identity, including the footprint logo and favicon
-  (`images/logo huella.png`, `public/huella.svg`, `public/favicon.svg`).
-- Third-party materials, which remain under their own terms.
-
-See `DATA_POLICY.md` for the reuse conditions of public records and brand
-assets. No reuse license for data or brand is assumed or granted by this file.
