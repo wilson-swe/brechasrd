@@ -15,13 +15,8 @@ export const EDITORIAL_ACTIONS = Object.freeze([
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TIMESTAMP_PATTERN =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z$/;
-const DRAFT_KEYS = new Set([
-  "draftId",
-  "synthetic",
-  "title",
-  "summary",
-  "organization",
-]);
+const DRAFT_REQUIRED_KEYS = new Set(["draftId", "synthetic", "title", "summary"]);
+const DRAFT_KEYS = new Set([...DRAFT_REQUIRED_KEYS, "organization"]);
 const DRAFT_STATE_KEYS = new Set([
   "draftId",
   "synthetic",
@@ -149,7 +144,8 @@ function normalizeContent(entry, { path, allowStateFields }) {
     throw new Error(`borrador sintético inválido: ${path}`);
   }
   const allowed = allowStateFields ? DRAFT_STATE_KEYS : DRAFT_KEYS;
-  if (!hasExactKeys(entry, allowed, allowStateFields ? allowed : DRAFT_KEYS)) {
+  const required = allowStateFields ? DRAFT_STATE_KEYS : DRAFT_REQUIRED_KEYS;
+  if (!hasExactKeys(entry, allowed, required)) {
     throw new Error(`borrador sintético inválido: ${path}`);
   }
   if (!isValidId(entry.draftId)) {
@@ -227,7 +223,8 @@ function validateEvent(event, index) {
     if (
       fields.length === 0 ||
       event.revisionAfter !== event.revisionBefore + 1 ||
-      event.statusAfter !== "pending_review"
+      event.statusAfter !== "pending_review" ||
+      event.statusBefore === "discarded"
     ) {
       return false;
     }
@@ -238,8 +235,30 @@ function validateEvent(event, index) {
     ) {
       return false;
     }
+    if (event.action === "review") {
+      if (
+        event.statusAfter !== "reviewed" ||
+        (event.statusBefore !== "pending_review" &&
+          event.statusBefore !== "reviewed")
+      ) return false;
+    } else if (event.action === "approve") {
+      if (event.statusBefore !== "reviewed" || event.statusAfter !== "approved") {
+        return false;
+      }
+    } else if (event.statusBefore === "discarded" || event.statusAfter !== "discarded") {
+      return false;
+    }
   }
   return true;
+}
+
+function sameBinding(actual, expected) {
+  if (actual === null || expected === null) return actual === expected;
+  return (
+    actual.revision === expected.revision &&
+    actual.actorId === expected.actorId &&
+    actual.at === expected.at
+  );
 }
 
 function validateDraftState(draft, index, seenIds) {
@@ -277,6 +296,14 @@ function validateDraftState(draft, index, seenIds) {
 }
 
 function isValidState(state) {
+  try {
+    return validateState(state);
+  } catch {
+    return false;
+  }
+}
+
+function validateState(state) {
   if (!isPlainObject(state)) return false;
   if (!hasExactKeys(state, new Set(["schema", "drafts", "audit"]))) {
     return false;
@@ -299,6 +326,57 @@ function isValidState(state) {
     )
   ) {
     return false;
+  }
+  const replay = new Map(
+    state.drafts.map((draft) => [
+      draft.draftId,
+      { revision: 1, status: "pending_review", review: null, approval: null },
+    ]),
+  );
+  for (const event of state.audit) {
+    const current = replay.get(event.draftId);
+    if (
+      current.revision !== event.revisionBefore ||
+      current.status !== event.statusBefore
+    ) return false;
+    if (event.action === "review") {
+      current.status = "reviewed";
+      current.review = {
+        revision: current.revision,
+        actorId: event.actor.id,
+        at: event.at,
+      };
+      current.approval = null;
+    } else if (event.action === "edit") {
+      current.revision += 1;
+      current.status = "pending_review";
+      current.review = null;
+      current.approval = null;
+    } else if (event.action === "approve") {
+      current.status = "approved";
+      current.approval = {
+        revision: current.revision,
+        actorId: event.actor.id,
+        at: event.at,
+      };
+    } else {
+      current.status = "discarded";
+      current.review = null;
+      current.approval = null;
+    }
+    if (
+      current.revision !== event.revisionAfter ||
+      current.status !== event.statusAfter
+    ) return false;
+  }
+  for (const draft of state.drafts) {
+    const current = replay.get(draft.draftId);
+    if (
+      current.revision !== draft.revision ||
+      current.status !== draft.status ||
+      !sameBinding(current.review, draft.review) ||
+      !sameBinding(current.approval, draft.approval)
+    ) return false;
   }
   return true;
 }

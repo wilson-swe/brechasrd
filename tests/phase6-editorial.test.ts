@@ -81,6 +81,10 @@ function snapshot(value: unknown) {
   return JSON.stringify(value);
 }
 
+function cloneState(state: unknown) {
+  return JSON.parse(snapshot(state));
+}
+
 function assertRejected(
   result: any,
   code: string,
@@ -548,6 +552,91 @@ test("el historial conserva eventos ordenados y rechaza actor real, campos extra
   const malformedState = applyEditorialAction({ schema: EDITORIAL_SCHEMA }, reviewAction());
   assert.equal(malformedState.ok, false);
   assert.equal(malformedState.error.code, "INVALID_STATE");
+});
+
+test("organization es opcional en createEditorialState y se normaliza a null sin mutar la entrada", () => {
+  const { organization, ...withoutOrganization } = draft();
+  const input = [withoutOrganization];
+  const before = snapshot(input);
+  const state = createEditorialState(input);
+  assert.equal(state.drafts[0].organization, null);
+  assert.equal(snapshot(input), before);
+  assert.equal(Object.isFrozen(state.drafts[0]), true);
+
+  const explicitNull = createEditorialState([draft({ organization: null })]);
+  assert.equal(explicitNull.drafts[0].organization, null);
+});
+
+test("estados mal formados devuelven INVALID_STATE sin lanzar ni mutar estado o auditoría", () => {
+  const base = initialState();
+  const cases = [
+    { schema: EDITORIAL_SCHEMA, drafts: [{ draftId: "aviso-sintetico-001" }], audit: [] },
+    { schema: EDITORIAL_SCHEMA, drafts: [null], audit: [] },
+    { schema: EDITORIAL_SCHEMA, drafts: [{ ...base.drafts[0], extra: true }], audit: [] },
+    { schema: EDITORIAL_SCHEMA, drafts: [{ ...base.drafts[0], title: 42 }], audit: [] },
+  ];
+  for (const state of cases) {
+    const before = snapshot(state);
+    const auditBefore = state.audit;
+    const result = applyEditorialAction(state, reviewAction());
+    assert.deepEqual(result, {
+      ok: false,
+      error: { code: "INVALID_STATE", message: "estado editorial inválido" },
+    });
+    assert.equal(snapshot(state), before);
+    assert.equal(state.audit, auditBefore);
+  }
+});
+
+test("la auditoría rechaza transiciones imposibles y discrepancias con el borrador actual", () => {
+  const rejected = (state: any) => {
+    const before = snapshot(state);
+    const result = applyEditorialAction(state, reviewAction());
+    assert.deepEqual(result, {
+      ok: false,
+      error: { code: "INVALID_STATE", message: "estado editorial inválido" },
+    });
+    assert.equal(snapshot(state), before);
+  };
+  const reviewed = applyEditorialAction(initialState(), reviewAction());
+  const approved = applyEditorialAction(reviewed.state, approveAction());
+
+  const impossible = cloneState(reviewed.state);
+  impossible.audit[0].statusBefore = "pending_review";
+  impossible.audit[0].statusAfter = "pending_review";
+  impossible.drafts[0].status = "pending_review";
+  impossible.drafts[0].review = null;
+  rejected(impossible);
+
+  const reviewedPending = cloneState(reviewed.state);
+  reviewedPending.drafts[0].status = "pending_review";
+  reviewedPending.drafts[0].review = null;
+  rejected(reviewedPending);
+
+  const missingReview = cloneState(approved.state);
+  missingReview.audit = [cloneState(approved.state.audit[1])];
+  missingReview.audit[0].sequence = 1;
+  rejected(missingReview);
+
+  const discardedThenApproved = cloneState(approved.state);
+  discardedThenApproved.audit = [
+    cloneState(approved.state.audit[0]),
+    {
+      sequence: 2,
+      action: "discard",
+      draftId: "aviso-sintetico-001",
+      actor: { ...ACTOR },
+      at: "2026-02-01T10:08:00Z",
+      revisionBefore: 1,
+      revisionAfter: 1,
+      statusBefore: "reviewed",
+      statusAfter: "discarded",
+      changedFields: [],
+    },
+    cloneState(approved.state.audit[1]),
+  ];
+  discardedThenApproved.audit[2].sequence = 3;
+  rejected(discardedThenApproved);
 });
 
 test("una transición sobre un borrador conserva intactos los demás borradores y el estado previo", () => {
