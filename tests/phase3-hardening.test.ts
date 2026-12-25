@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
+  linkSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -10,6 +14,7 @@ import {
   rmSync,
   statSync,
   symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,8 +25,137 @@ import test from "node:test";
 
 const CLI = fileURLToPath(new URL("../scripts/phase3/cli.mjs", import.meta.url));
 const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
+const PRIVATE_STATE = pathToFileURL(
+  fileURLToPath(new URL("../scripts/phase3/private-state.mjs", import.meta.url)),
+).href;
 const CONTENTION =
   "phase3: contención de escritura en la base privada: otro proceso mantiene la base ocupada; reintente cuando la escritura haya terminado\n";
+const TEST_SNAPSHOT_NAME = "drafts.snapshot.test.sqlite";
+
+function sha256(value: Buffer): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function seededSyntheticDb(t: { after: (fn: () => void) => void }): string {
+  const dir = privateDir(t);
+  assert.equal(run(["init", "--dir", dir]).status, 0);
+  const input = writeFixture(t, fixture([item()]));
+  const ingested = run(["ingest", "--dir", dir, "--input", input]);
+  assert.equal(ingested.status, 0, ingested.stderr);
+  return dir;
+}
+
+function hasSyntheticWalHeader(filePath: string): boolean {
+  let bytes: Buffer;
+  try {
+    bytes = readFileSync(filePath);
+  } catch {
+    return false;
+  }
+  if (
+    bytes.length < 20 ||
+    bytes.subarray(0, 16).toString("latin1") !== "SQLite format 3\u0000"
+  ) {
+    return false;
+  }
+  return bytes[18] === 2 || bytes[19] === 2;
+}
+
+function isSyntheticSnapshotValid(filePath: string): boolean {
+  if (hasSyntheticWalHeader(filePath)) return false;
+  for (const suffix of ["-wal", "-shm", "-journal"]) {
+    if (existsSync(`${filePath}${suffix}`)) return false;
+  }
+  let db: DatabaseSync | undefined;
+  try {
+    db = new DatabaseSync(filePath, { readOnly: true });
+    const integrity = (
+      db.prepare("PRAGMA integrity_check").all() as Array<{ integrity_check: string }>
+    ).map((row) => row.integrity_check);
+    if (integrity.length !== 1 || integrity[0] !== "ok") return false;
+    const schema = db
+      .prepare("SELECT value FROM meta WHERE key = 'schema'")
+      .get() as { value?: string } | undefined;
+    if (schema?.value !== "phase3-drafts-v1") return false;
+    const tables = (
+      db
+        .prepare(
+          "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+        )
+        .all() as Array<{ name: string }>
+    ).map((row) => row.name);
+    return JSON.stringify(tables) === JSON.stringify(["drafts", "match_hints", "meta"]);
+  } catch {
+    return false;
+  } finally {
+    db?.close();
+  }
+}
+
+// Test-only experiment: synthetic directories/files are created exclusively by each test.
+function testOnlySyntheticSnapshot(sourceDir: string, snapshotDir: string): void {
+  const sourcePath = join(sourceDir, "drafts.sqlite");
+  if (!isSyntheticSnapshotValid(sourcePath)) throw new Error("synthetic source invalid");
+  const snapshotPath = join(snapshotDir, TEST_SNAPSHOT_NAME);
+  if (existsSync(snapshotPath)) throw new Error("synthetic snapshot exists");
+  const tempPath = join(
+    snapshotDir,
+    `.synthetic-snapshot-${process.pid}-${randomBytes(6).toString("hex")}.tmp`,
+  );
+  try {
+    const db = new DatabaseSync(sourcePath, { readOnly: true });
+    try {
+      db.prepare("VACUUM INTO ?").run(tempPath);
+    } finally {
+      db.close();
+    }
+    chmodSync(tempPath, 0o600);
+    if (!isSyntheticSnapshotValid(tempPath)) throw new Error("synthetic snapshot invalid");
+    linkSync(tempPath, snapshotPath);
+  } finally {
+    if (existsSync(tempPath)) unlinkSync(tempPath);
+  }
+}
+
+function testOnlySyntheticRestore(snapshotDir: string, targetDir: string): void {
+  const snapshotPath = join(snapshotDir, TEST_SNAPSHOT_NAME);
+  let snapshotStat;
+  try {
+    snapshotStat = lstatSync(snapshotPath);
+  } catch {
+    throw new Error("synthetic snapshot missing");
+  }
+  if (
+    snapshotStat.isSymbolicLink() ||
+    !snapshotStat.isFile() ||
+    snapshotStat.nlink !== 1 ||
+    (snapshotStat.mode & 0o777) !== 0o600 ||
+    !isSyntheticSnapshotValid(snapshotPath)
+  ) {
+    throw new Error("synthetic snapshot invalid");
+  }
+  const targetPath = join(targetDir, "drafts.sqlite");
+  for (const candidate of [
+    targetPath,
+    `${targetPath}-wal`,
+    `${targetPath}-shm`,
+    `${targetPath}-journal`,
+  ]) {
+    if (existsSync(candidate)) throw new Error("synthetic target exists");
+  }
+  const tempPath = join(
+    targetDir,
+    `.synthetic-restore-${process.pid}-${randomBytes(6).toString("hex")}.tmp`,
+  );
+  try {
+    copyFileSync(snapshotPath, tempPath);
+    chmodSync(tempPath, 0o600);
+    if (!isSyntheticSnapshotValid(tempPath)) throw new Error("synthetic restored copy invalid");
+    linkSync(tempPath, targetPath);
+  } finally {
+    if (existsSync(tempPath)) unlinkSync(tempPath);
+  }
+}
 
 function tempDir(t: { after: (fn: () => void) => void }, prefix = "brechasrd-phase3-"): string {
   const dir = mkdtempSync(join(tmpdir(), prefix));
@@ -709,4 +843,210 @@ test("list informa contención acotada si la base tiene un bloqueo exclusivo", (
       assert.equal(listed.stdout, "");
     });
   });
+});
+
+test("no expone API pública de snapshot/restore ni acepta comandos CLI de estado real", async (t) => {
+  const privateState = (await import(PRIVATE_STATE)) as Record<string, unknown>;
+  assert.deepEqual(Object.keys(privateState).sort(), [
+    "CONTENTION_MESSAGE",
+    "Phase3Error",
+    "initializePrivateDb",
+    "validatePrivateDir",
+    "withPrivateDb",
+  ]);
+  for (const command of ["snapshot", "restore", "backup"]) {
+    const dir = privateDir(t);
+    const result = run([command, "--dir", dir]);
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, "");
+    assert.equal(
+      result.stderr,
+      `phase3: comando inválido: ${command}\nUsa --help para ver las opciones.\n`,
+    );
+    assert.deepEqual(readdirSync(dir), []);
+  }
+});
+
+test("experimento sintético aislado de snapshot y restore preserva filas, fuente y protecciones sin datos públicos", (t) => {
+  const sourceDir = seededSyntheticDb(t);
+  const snapshotDir = privateDir(t);
+  const targetDir = privateDir(t);
+  const sourcePath = join(sourceDir, "drafts.sqlite");
+  const sourceHash = sha256(readFileSync(sourcePath));
+  const rowsBefore = list(sourceDir);
+  const catalogBefore = sha256(readFileSync(join(REPO_ROOT, "src/data/incidents.json")));
+  const publicBefore = readdirSync(join(REPO_ROOT, "public")).sort();
+
+  testOnlySyntheticSnapshot(sourceDir, snapshotDir);
+  const snapshotPath = join(snapshotDir, TEST_SNAPSHOT_NAME);
+  const snapshotHash = sha256(readFileSync(snapshotPath));
+  assert.equal(statSync(snapshotPath).mode & 0o777, 0o600);
+  assert.deepEqual(readdirSync(snapshotDir), [TEST_SNAPSHOT_NAME]);
+  assert.equal(sha256(readFileSync(sourcePath)), sourceHash);
+  assert.deepEqual(readdirSync(sourceDir), ["drafts.sqlite"]);
+  const snapshotHeader = readFileSync(snapshotPath);
+  assert.equal(snapshotHeader.subarray(0, 16).toString("latin1"), "SQLite format 3\u0000");
+  assert.equal(snapshotHeader[18], 1);
+  assert.equal(snapshotHeader[19], 1);
+
+  const snapshotDb = new DatabaseSync(snapshotPath, { readOnly: true });
+  try {
+    assert.deepEqual(
+      (snapshotDb.prepare("PRAGMA integrity_check").all() as Array<{ integrity_check: string }>).map(
+        (row) => row.integrity_check,
+      ),
+      ["ok"],
+    );
+    const draftCount = (
+      snapshotDb.prepare("SELECT COUNT(*) AS count FROM drafts").get() as { count: number }
+    ).count;
+    assert.equal(draftCount, rowsBefore.length);
+  } finally {
+    snapshotDb.close();
+  }
+
+  testOnlySyntheticRestore(snapshotDir, targetDir);
+  const targetPath = join(targetDir, "drafts.sqlite");
+  assert.deepEqual(readdirSync(targetDir), ["drafts.sqlite"]);
+  assert.equal(statSync(targetPath).mode & 0o777, 0o600);
+  assert.equal(sha256(readFileSync(targetPath)), snapshotHash);
+  assert.equal(sha256(readFileSync(snapshotPath)), snapshotHash);
+  assert.deepEqual(list(targetDir), rowsBefore);
+  assert.equal(sha256(readFileSync(join(REPO_ROOT, "src/data/incidents.json"))), catalogBefore);
+  assert.deepEqual(readdirSync(join(REPO_ROOT, "public")).sort(), publicBefore);
+});
+
+test("experimento sintético de snapshot rechaza WAL, bases ajenas o corruptas y sobrescritura sin dejar parciales", (t) => {
+  const walSource = privateDir(t);
+  const walPath = join(walSource, "drafts.sqlite");
+  const walDb = new DatabaseSync(walPath);
+  walDb.exec("PRAGMA journal_mode = WAL");
+  walDb.exec("CREATE TABLE user_data (id INTEGER PRIMARY KEY, secret TEXT)");
+  walDb.prepare("INSERT INTO user_data (secret) VALUES ('dato-de-usuario')").run();
+  walDb.close();
+  chmodSync(walPath, 0o600);
+  const walFiles = readdirSync(walSource);
+  const walHash = sha256(readFileSync(walPath));
+  const walSnapshotDir = privateDir(t);
+  assert.throws(() => testOnlySyntheticSnapshot(walSource, walSnapshotDir), /synthetic source invalid/);
+  assert.equal(sha256(readFileSync(walPath)), walHash);
+  assert.deepEqual(readdirSync(walSource), walFiles);
+  assert.deepEqual(readdirSync(walSnapshotDir), []);
+
+  for (const mode of ["foreign", "corrupt"] as const) {
+    const source = privateDir(t);
+    const sourcePath = join(source, "drafts.sqlite");
+    if (mode === "foreign") {
+      const db = new DatabaseSync(sourcePath);
+      db.exec("CREATE TABLE user_data (id INTEGER PRIMARY KEY, secret TEXT)");
+      db.prepare("INSERT INTO user_data (secret) VALUES ('dato-de-usuario')").run();
+      db.close();
+    } else {
+      writeFileSync(sourcePath, "no es una base sqlite\n", { mode: 0o600 });
+    }
+    chmodSync(sourcePath, 0o600);
+    const sourceHash = sha256(readFileSync(sourcePath));
+    const snapshotDir = privateDir(t);
+    assert.throws(() => testOnlySyntheticSnapshot(source, snapshotDir), /synthetic source invalid/);
+    assert.equal(sha256(readFileSync(sourcePath)), sourceHash);
+    assert.deepEqual(readdirSync(source), ["drafts.sqlite"]);
+    assert.deepEqual(readdirSync(snapshotDir), []);
+  }
+
+  const sourceDir = seededSyntheticDb(t);
+  const sourceHash = sha256(readFileSync(join(sourceDir, "drafts.sqlite")));
+  const existingSnapshotDir = privateDir(t);
+  const existingPath = join(existingSnapshotDir, TEST_SNAPSHOT_NAME);
+  writeFileSync(existingPath, "instantanea existente\n", { mode: 0o600 });
+  chmodSync(existingPath, 0o600);
+  const existingHash = sha256(readFileSync(existingPath));
+  assert.throws(() => testOnlySyntheticSnapshot(sourceDir, existingSnapshotDir), /synthetic snapshot exists/);
+  assert.equal(sha256(readFileSync(existingPath)), existingHash);
+  assert.equal(sha256(readFileSync(join(sourceDir, "drafts.sqlite"))), sourceHash);
+  assert.deepEqual(readdirSync(existingSnapshotDir), [TEST_SNAPSHOT_NAME]);
+});
+
+test("experimento sintético de restore rechaza instantáneas WAL, ajenas, corruptas o inseguras y sobrescritura sin tocar origen ni destino", (t) => {
+  const validSnapshotDir = privateDir(t);
+  const seedSource = seededSyntheticDb(t);
+  testOnlySyntheticSnapshot(seedSource, validSnapshotDir);
+  const validSnapshotPath = join(validSnapshotDir, TEST_SNAPSHOT_NAME);
+  const validHash = sha256(readFileSync(validSnapshotPath));
+
+  const invalidCases: Array<(snapshotPath: string) => void> = [
+    (path) => writeFileSync(path, "no es una base sqlite\n", { mode: 0o600 }),
+    (path) => {
+      const db = new DatabaseSync(path);
+      db.exec("CREATE TABLE user_data (id INTEGER PRIMARY KEY, secret TEXT)");
+      db.prepare("INSERT INTO user_data (secret) VALUES ('dato-de-usuario')").run();
+      db.close();
+    },
+    (path) => {
+      const db = new DatabaseSync(path);
+      db.exec("PRAGMA journal_mode = WAL");
+      db.exec("CREATE TABLE user_data (id INTEGER PRIMARY KEY, secret TEXT)");
+      db.close();
+    },
+    (path) => {
+      copyFileSync(validSnapshotPath, path);
+      const bytes = readFileSync(path);
+      bytes.fill(0, Math.min(bytes.length - 1, 100));
+      writeFileSync(path, bytes, { mode: 0o600 });
+    },
+  ];
+  for (const makeInvalid of invalidCases) {
+    const snapshotDir = privateDir(t);
+    const snapshotPath = join(snapshotDir, TEST_SNAPSHOT_NAME);
+    makeInvalid(snapshotPath);
+    chmodSync(snapshotPath, 0o600);
+    const snapshotHash = sha256(readFileSync(snapshotPath));
+    const targetDir = privateDir(t);
+    assert.throws(() => testOnlySyntheticRestore(snapshotDir, targetDir), /synthetic snapshot invalid/);
+    assert.equal(sha256(readFileSync(snapshotPath)), snapshotHash);
+    assert.deepEqual(readdirSync(snapshotDir), [TEST_SNAPSHOT_NAME]);
+    assert.deepEqual(readdirSync(targetDir), []);
+  }
+
+  const wideDir = privateDir(t);
+  const widePath = join(wideDir, TEST_SNAPSHOT_NAME);
+  copyFileSync(validSnapshotPath, widePath);
+  chmodSync(widePath, 0o644);
+  const wideHash = sha256(readFileSync(widePath));
+  const wideTarget = privateDir(t);
+  assert.throws(() => testOnlySyntheticRestore(wideDir, wideTarget), /synthetic snapshot invalid/);
+  assert.equal(sha256(readFileSync(widePath)), wideHash);
+  assert.deepEqual(readdirSync(wideTarget), []);
+
+  const linkedDir = privateDir(t);
+  symlinkSync(validSnapshotPath, join(linkedDir, TEST_SNAPSHOT_NAME));
+  const linkedTarget = privateDir(t);
+  assert.throws(() => testOnlySyntheticRestore(linkedDir, linkedTarget), /synthetic snapshot invalid/);
+  assert.equal(sha256(readFileSync(validSnapshotPath)), validHash);
+  assert.deepEqual(readdirSync(linkedTarget), []);
+
+  const hardlinkBaseDir = privateDir(t);
+  const hardlinkBasePath = join(hardlinkBaseDir, "base.sqlite");
+  copyFileSync(validSnapshotPath, hardlinkBasePath);
+  chmodSync(hardlinkBasePath, 0o600);
+  const hardlinkDir = privateDir(t);
+  linkSync(hardlinkBasePath, join(hardlinkDir, TEST_SNAPSHOT_NAME));
+  const hardlinkTarget = privateDir(t);
+  assert.throws(() => testOnlySyntheticRestore(hardlinkDir, hardlinkTarget), /synthetic snapshot invalid/);
+  assert.deepEqual(readdirSync(hardlinkTarget), []);
+
+  const existingTarget = seededSyntheticDb(t);
+  const existingTargetPath = join(existingTarget, "drafts.sqlite");
+  const existingTargetHash = sha256(readFileSync(existingTargetPath));
+  assert.throws(() => testOnlySyntheticRestore(validSnapshotDir, existingTarget), /synthetic target exists/);
+  assert.equal(sha256(readFileSync(existingTargetPath)), existingTargetHash);
+  assert.equal(sha256(readFileSync(validSnapshotPath)), validHash);
+  assert.deepEqual(readdirSync(existingTarget), ["drafts.sqlite"]);
+
+  const sidecarTarget = privateDir(t);
+  writeFileSync(join(sidecarTarget, "drafts.sqlite-wal"), "wal ajeno\n", { mode: 0o600 });
+  chmodSync(join(sidecarTarget, "drafts.sqlite-wal"), 0o600);
+  assert.throws(() => testOnlySyntheticRestore(validSnapshotDir, sidecarTarget), /synthetic target exists/);
+  assert.equal(readFileSync(join(sidecarTarget, "drafts.sqlite-wal"), "utf8"), "wal ajeno\n");
+  assert.equal(existsSync(join(sidecarTarget, "drafts.sqlite")), false);
+  assert.equal(sha256(readFileSync(validSnapshotPath)), validHash);
 });

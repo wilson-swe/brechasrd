@@ -157,9 +157,14 @@ migración es viable:
 
 Antes de autorizar cualquier migración o apertura de recepción real se debe
 ejecutar y registrar esta verificación en un entorno local aislado, sin cuentas
-externas ni datos reales. No se ha ejecutado en esta unidad y no existe aún un
-comando de exportación del motor Fase 3; implementarlo es trabajo futuro fuera
-de este documento.
+externas ni datos reales. No se ha ejecutado ninguna de estas verificaciones
+para migración o producción, no existe aún un comando de exportación del motor
+Fase 3 y no hay migración a D1. El único antecedente es el experimento
+sintético aislado de `VACUUM INTO` en `tests/phase3-hardening.test.ts`
+(descrito en [`docs/phase3-engine.md`](phase3-engine.md)), que no es un backup
+de producción ni un flujo de restauración crash-safe validado y no cubre los
+pasos siguientes; implementar la exportación es trabajo futuro fuera de este
+documento.
 
 1. **Línea base:** partir de un snapshot sintético identificable de la base
    local, con hash y copia en directorio privado temporal con permisos
@@ -258,9 +263,17 @@ artefactos.
 
 No existe producción privada ni backups de datos reales en esta unidad. Las
 copias públicas actuales son el historial de Git y el artefacto `dist/`
-reproducible del commit validado. Cuando existan datos privados, el responsable
-de operación debe aprobar frecuencia y retención antes de recibir el primer dato
-real.
+reproducible del commit validado. El candidato actual solo añade pruebas
+sintéticas aisladas del mecanismo SQLite `VACUUM INTO` en
+`tests/phase3-hardening.test.ts` (ver [`docs/phase3-engine.md`](phase3-engine.md)):
+no existe API ni CLI de backup o restore en el motor, no hay backup de
+producción, no se ha migrado a D1 y no hay un flujo de restauración crash-safe
+validado. El backup y la restauración reales siguen pendientes. Cuando existan
+datos privados, el responsable de operación debe aprobar frecuencia y retención
+antes de recibir el primer dato real.
+
+Coste operativo del backup/restore local: **0 USD en nube**, sin proveedor
+externo, sin activar servicios ni compras; solo consume disco y tiempo local.
 
 | Objeto | Backup mínimo propuesto | Restauración | Evidencia exigida |
 | --- | --- | --- | --- |
@@ -268,6 +281,10 @@ real.
 | Estado privado local | Copia verificada y cifrada del directorio privado antes de cambios o datos reales; nunca dentro del repo. | Restaurar en directorio privado limpio con permisos correctos y comprobar invariantes. | Hash, prueba de restauración y resultado sin mutaciones parciales. |
 | D1 privada (futura) | Exportación periódica y antes de cada migración/cambio, cifrada, con acceso restringido y retención aprobada; Time Travel puede complementar, no sustituir, la exportación verificada. | Importar en una base limpia, validar esquema/datos y conmutar solo tras aprobación; conservar el backup previo. | Exportación, hash, prueba de restauración, recuentos/invariantes y responsable. |
 | Secretos y configuración | Registro de versión/configuración en el gestor de secretos y procedimiento de rotación. | Restaurar versión autorizada o rotar credenciales; verificar acceso. | Fecha, responsable, alcance y prueba de acceso/revocación. |
+
+Ninguna fila está verificada y el experimento sintético de `VACUUM INTO` no
+satisface estas compuertas: no cubre cifrado, retención, interrupciones del
+sistema, backups de datos reales ni una restauración crash-safe validada.
 
 Reglas de rollback:
 
@@ -313,7 +330,7 @@ Reglas de rollback:
 
 | Escenario | Supuesto de uso | Estimación orientativa | Cuándo se agota o cambia |
 | --- | --- | --- | --- |
-| A. Solo repositorio y operación local | Sin recursos Cloudflare activos; pruebas y motor local con datos sintéticos. | **0 USD/mes** de infraestructura Cloudflare. | No aplica cuota Cloudflare; el tiempo operativo y el dominio no están incluidos. |
+| A. Solo repositorio y operación local | Sin recursos Cloudflare activos; pruebas y motor local con datos sintéticos, incluido el mecanismo local de snapshot/restore probado solo en pruebas. | **0 USD/mes** de infraestructura Cloudflare; backup/restore local sin proveedor externo, **0 USD en nube**. | No aplica cuota Cloudflare; el tiempo operativo, el disco y el dominio no están incluidos. |
 | B. Público en Pages + privado en Free (futuro autorizado) | Pages estático con carga directa, sin Functions; Worker privado con poco tráfico y D1 pequeña; cron moderado y sin picos. | **0 USD/mes** si se mantiene dentro de las cuotas gratuitas. | Alcanzar solicitudes/día, CPU, filas leídas/escritas, almacenamiento o límites de cron; picos, bucles de reintento o crecimiento de borradores. |
 | C. Necesidad de plan de pago (futuro) | Se supera el plan gratuito o se necesita una función de pago. | Referencia pública: desde **5 USD/mes** de Workers Paid, más posibles excesos de D1/almacenamiento/observabilidad. | Requiere presupuesto, confirmación de facturación y aprobación humana antes de cambiar de plan. |
 | D. Alternativa fuera de Cloudflare (no planificada) | Otro proveedor gestionado o base más grande. | No estimado; requiere análisis de coste, privacidad y contrato. | No se inicia sin decisión expresa. |
@@ -370,7 +387,7 @@ fecha de caducidad y aprobación; no se considera lista por defecto.
 | 4 | Preflight público, CI y artefacto exacto validados en el commit a publicar. | Responsable técnico | CI en verde del commit exacto, salida `release-check: OK`, hash del `dist/` y revisión de que se carga el artefacto validado según [`prelaunch.md`](prelaunch.md). | [ ] Pendiente |
 | 5 | Revisión de acceso privado completada con denegación, autorización y revocación probadas. | Responsable de seguridad/accesos | Políticas de Access, roles, MFA, prueba de usuario no autorizado, prueba de revocación, validación en Worker y revisión de logs/retención. | [ ] Pendiente |
 | 6 | Migración/restauración offline de D1 (si se activa almacenamiento privado remoto) demostrada con datos sintéticos y casos de fallo. | Responsable técnico + revisor independiente | Snapshot, exportación, restauración, hashes, invariantes, prueba de fallo sin mutación parcial y decisión de compatibilidad; sin datos reales. | [ ] Pendiente |
-| 7 | Backups y restauración de cada plano definidos, cifrados, con retención aprobada y prueba registrada. | Responsable de operación + privacidad | Ubicación separada, cifrado, control de acceso, retención, prueba de restauración y responsable de custodia. | [ ] Pendiente |
+| 7 | Backups y restauración de cada plano definidos, cifrados, con retención aprobada y prueba registrada; el experimento sintético de `VACUUM INTO` no cuenta como backup de producción. | Responsable de operación + privacidad | Ubicación separada, cifrado, control de acceso, retención, prueba de restauración y responsable de custodia. | [ ] Pendiente |
 | 8 | Rollback público y privado ensayado o verificado con procedimiento y evidencia; sin migraciones destructivas sin retorno. | Responsable técnico + operador | Prueba de rollback del Worker/esquema y del artefacto público, criterios de parada, responsable y hora. | [ ] Pendiente |
 | 9 | Costes, plan y cuotas confirmados en el panel; alertas y umbrales de agotamiento asignados. | Propietario de cuenta/facturación | Plan vigente, límites confirmados, estimación revisada, alertas configuradas, umbrales 70/85/95 y procedimiento de no upgrade automático. | [ ] Pendiente |
 | 10 | Canales privados y gubernamentales de reportes, contacto, retención, derechos y supresión aprobados; `/reportar/` sigue informativa. | Responsable legal/privacidad + editor | Aviso previo, contacto atendido, procedimiento de derechos, supresión probada en copia de prueba y confirmación de recepción deshabilitada hasta aprobar. | [ ] Pendiente |
