@@ -16,6 +16,91 @@ test('public registry is responsive, dark by default, and supports reduced motio
   expect(report.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }))).toEqual([]);
 });
 
+test('keyboard theme control updates aria-pressed, applies the color scheme, and persists across reloads', async ({ page }) => {
+  await page.goto('/');
+  const root = page.locator('html');
+  const theme = page.locator('#theme');
+  const menu = page.locator('#menu');
+  await expect(theme).not.toHaveAttribute('hidden', '');
+
+  let openedMenu = false;
+  for (let step = 0; step < 30; step++) {
+    await page.keyboard.press('Tab');
+    const activeId = await page.evaluate(() => document.activeElement?.id ?? '');
+    if (activeId === 'menu' && !openedMenu) {
+      await page.keyboard.press('Enter');
+      await expect(menu).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible();
+      openedMenu = true;
+    }
+    if (activeId === 'theme') break;
+  }
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe('theme');
+
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(theme).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
+
+  await page.keyboard.press('Enter');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(theme).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => localStorage.getItem('brechasrd-theme'))).toBe('light');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
+
+  await page.keyboard.press('Space');
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect(theme).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => localStorage.getItem('brechasrd-theme'))).toBe('dark');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark');
+
+  await page.keyboard.press('Enter');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await page.reload();
+  await expect(theme).not.toHaveAttribute('hidden', '');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(theme).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => localStorage.getItem('brechasrd-theme'))).toBe('light');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
+});
+
+test('normal motion animates present registry elements and reduced motion removes those animations', async ({ page }) => {
+  const readMotion = () => page.evaluate(() => {
+    const path = document.querySelector('.registry .mark svg g path');
+    const redact = document.querySelector('.registry .empty-highlight .redact');
+    if (!(path instanceof SVGPathElement)) throw new Error('Registry mark path is missing');
+    if (!(redact instanceof HTMLElement)) throw new Error('Empty-state redact element is missing');
+    const pathStyle = getComputedStyle(path);
+    const redactAfter = getComputedStyle(redact, '::after');
+    return {
+      pathAnimationName: pathStyle.animationName,
+      pathAnimationDuration: pathStyle.animationDuration,
+      redactAnimationName: redactAfter.animationName,
+      redactAnimationDuration: redactAfter.animationDuration,
+      redactDisplay: redactAfter.display,
+    };
+  });
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await expect(page.getByText('Sin casos graves verificados', { exact: true })).toBeVisible();
+  expect(await readMotion()).toEqual({
+    pathAnimationName: 'registry-draw',
+    pathAnimationDuration: '0.85s',
+    redactAnimationName: 'registry-reveal',
+    redactAnimationDuration: '0.6s',
+    redactDisplay: 'block',
+  });
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await readMotion()).toEqual({
+    pathAnimationName: 'none',
+    pathAnimationDuration: '0s',
+    redactAnimationName: 'none',
+    redactAnimationDuration: '0s',
+    redactDisplay: 'none',
+  });
+});
+
 test('reporting page is informative and has no active intake', async ({ page }) => {
   await page.goto('/reportar/');
   await expect(page.getByText('Canal de recepción aún no disponible.', { exact: false })).toBeVisible();
