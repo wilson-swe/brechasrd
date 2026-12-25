@@ -198,6 +198,23 @@ Reglas estrictas:
   crear esquema ni escribir.
 - No se escribe nada fuera del directorio privado.
 
+## Backups y restauración: alcance actual
+
+- No existe API ni CLI de backup, snapshot o restore en el motor:
+  `scripts/phase3/private-state.mjs` no exporta funciones de snapshot/restore y
+  los comandos `snapshot`, `restore` y `backup` se rechazan como inválidos. No
+  hay soporte para exportar estado real.
+- `tests/phase3-hardening.test.ts` contiene solo pruebas sintéticas aisladas del
+  mecanismo `VACUUM INTO ?` de SQLite en directorios temporales `mkdtemp`:
+  snapshot en solo lectura de una base `phase3-drafts-v1` sintética, restore en
+  un destino privado nuevo y rechazo de origen o instantánea WAL, ajena,
+  corrupta, con sobrescritura, symlink, enlace duro o lado WAL del destino, sin
+  dejar parciales ni modificar origen o destino.
+- Ese experimento no es un backup de producción ni un flujo de restauración
+  crash-safe validado, no migra a D1 y no se ha probado con datos reales ni con
+  interrupciones del sistema. El backup y restore reales siguen pendientes según
+  [`docs/production-operations.md`](production-operations.md).
+
 ## Pruebas
 
 Pruebas públicas del CLI con fixtures aisladas en el directorio temporal del
