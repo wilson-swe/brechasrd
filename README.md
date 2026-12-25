@@ -48,6 +48,7 @@ habilitado en esta fase.
 | **Reportar** | Página informativa del futuro canal privado; en el MVP no solicita ni transmite información. |
 | **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible y respeto por `prefers-reduced-motion`. |
 | **Accesibilidad y SEO** | Objetivo WCAG 2.2 AA, HTML semántico, Open Graph, sitemap, `robots.txt` y cabeceras defensivas. |
+| **RSS** | Canal público en [`/rss.xml`](https://brechasrd.com/rss.xml) generado solo con fichas verificadas del catálogo. |
 | **Privacidad** | Sin cuentas de usuario; el tema se guarda localmente. No se publican datos personales filtrados ni enlaces a bases comprometidas. |
 
 ## Capturas de pantalla
