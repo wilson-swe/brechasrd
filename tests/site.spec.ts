@@ -142,3 +142,62 @@ test('modified registry view click does not replace the current view', async ({ 
   await expect(view).toBeVisible();
   expect(await view.dispatchEvent('click', { ctrlKey: true }).then(() => new URL(page.url()).searchParams.get('vista'))).toBeNull();
 });
+
+const publicHtmlRoutes = [
+  { path: '/alertas/', title: 'Alertas | brechasrd.com', heading: 'Alertas' },
+  { path: '/aviso-legal/', title: 'Aviso legal | brechasrd.com', heading: 'Aviso legal' },
+  { path: '/estadisticas/', title: 'Estadísticas | brechasrd.com', heading: 'Estadísticas' },
+  { path: '/metodologia/', title: 'Metodología | brechasrd.com', heading: 'Metodología' },
+  { path: '/privacidad/', title: 'Privacidad | brechasrd.com', heading: 'Privacidad' },
+  { path: '/reportar/', title: 'Reportar un incidente | brechasrd.com', heading: 'Reportar un incidente' },
+];
+
+for (const route of publicHtmlRoutes) {
+  test(`${route.path} has a meaningful title, main content, and no axe violations`, async ({ page }) => {
+    await page.goto(route.path);
+    await expect(page).toHaveTitle(route.title);
+    const main = page.getByRole('main');
+    await expect(main).toBeVisible();
+    await expect(main.getByRole('heading', { level: 1, name: route.heading, exact: true })).toBeVisible();
+
+    const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(report.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }))).toEqual([]);
+  });
+}
+
+test('shared skip link activates with keyboard and moves focus to the main content', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Saltar al contenido', exact: true });
+  const main = page.getByRole('main');
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeVisible();
+  await expect(main).not.toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#contenido$/);
+  await expect(main).toBeFocused();
+});
+
+test('mobile menu Escape closes the navigation and returns focus to its trigger', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile navigation trigger is only available in the mobile layout');
+  await page.goto('/');
+  const menu = page.locator('#menu');
+  const navigation = page.getByRole('navigation', { name: 'Principal' });
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+
+  await menu.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(navigation).toBeVisible();
+
+  const navLink = navigation.getByRole('link', { name: 'Alertas', exact: true });
+  await navLink.focus();
+  await expect(navLink).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(navigation).toBeHidden();
+  await expect(menu).toBeFocused();
+});
