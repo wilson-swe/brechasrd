@@ -63,11 +63,11 @@ const INCIDENT_KEYS = new Set([
 
 const SOURCE_KEYS = new Set(["label", "url"]);
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isCleanString(value: unknown): value is string {
+export function isCleanString(value: unknown): value is string {
   return (
     typeof value === "string" &&
     value.length > 0 &&
@@ -75,7 +75,7 @@ function isCleanString(value: unknown): value is string {
   );
 }
 
-function isValidIsoDate(value: unknown): value is string {
+export function isValidIsoDate(value: unknown): value is string {
   if (typeof value !== "string" || !ISO_DATE_PATTERN.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   if (month < 1 || month > 12 || day < 1 || day > 31) return false;
@@ -87,7 +87,7 @@ function isValidIsoDate(value: unknown): value is string {
   );
 }
 
-function isValidSourceUrl(value: unknown): value is string {
+export function isValidSourceUrl(value: unknown): value is string {
   if (!isCleanString(value) || /\s/.test(value)) return false;
   // WHATWG normalizes backslashes as slashes in paths; reject them only in the raw authority.
   if (!/^https?:\/\/[^/?#\\]+(?:[/?#]|$)/i.test(value)) return false;

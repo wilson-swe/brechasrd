@@ -13,6 +13,7 @@
     "test": "node --test tests/*.test.ts",
     "build": "astro build",
     "preview": "astro preview",
+    "ingest": "node scripts/ingest.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
