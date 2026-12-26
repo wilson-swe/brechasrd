@@ -47,7 +47,7 @@ El canal de recepción de reportes no está habilitado en esta fase.
 | **Estadísticas** | Cálculos derivados exclusivamente de fichas verificadas del registro. |
 | **Metodología** | Criterios públicos de verificación, corrección y retiro de registros. |
 | **Reportar** | Página informativa del futuro canal privado; en el MVP no solicita ni transmite información. |
-| **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible, transiciones animadas y respeto por `prefers-reduced-motion`. |
+| **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible, transiciones animadas y respeto por `prefers-reduced-motion`. En móvil, el menú se cierra con Escape, al tocar fuera o al mover el foco fuera de él. |
 | **Accesibilidad y SEO** | Objetivo WCAG 2.2 AA, HTML semántico, Open Graph, sitemap, `robots.txt` y cabeceras defensivas. |
 | **RSS** | Canal público en [`/rss.xml`](https://brechasrd.com/rss.xml) generado solo con fichas verificadas del catálogo. |
 | **Privacidad** | Sin cuentas de usuario; el tema se guarda localmente. No se publican datos personales filtrados ni enlaces a bases comprometidas. |
