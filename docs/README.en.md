@@ -16,8 +16,10 @@ publishes only incidents supported by verifiable public sources, avoids
 exposing personal data and keeps registry data clearly separate from the
 source code license.
 
-> **Phase 1 (MVP).** The public registry starts with no incident records. When
-> no verified records exist, the site shows an intentional empty state and
+> **Phase 1 (MVP), published at [brechasrd.com](https://brechasrd.com).** The
+> public registry currently contains nine verified incident records; the
+> evidence is documented in [`incident-verification.md`](./incident-verification.md).
+> If no verified records exist, the site shows an intentional empty state and
 > never fabricates incidents, statistics or affected organizations. The report
 > intake channel is not enabled in this phase.
 
@@ -31,13 +33,19 @@ source code license.
 - **Estadísticas** derived only from verified registry records.
 - **Metodología** describing verification, correction and removal criteria.
 - **Reportar** informational page; no submission is enabled in the MVP.
-- Mobile-first responsive interface with dark and light themes, visible focus
-  styles and `prefers-reduced-motion` support.
-- Technical SEO with Open Graph, sitemap, `robots.txt` and defensive headers.
+- Mobile-first responsive interface with dark and light themes, accessible
+  shadcn/ui controls built as React islands, animated state transitions and
+  `prefers-reduced-motion` support.
+- Editorial footer with site navigation, country links and an accessible brand
+  intro shown once per session.
+- Public RSS feed at [`/rss.xml`](https://brechasrd.com/rss.xml), sitemap,
+  Open Graph metadata, `robots.txt` and defensive headers.
+- Private editorial workflow for source discovery and review, plus offline
+  synthetic labs; neither publishes or deploys automatically.
 
 ## Screenshots
 
-Screenshots show the current local application with its real empty registry.
+Screenshots show the current interface with the verified registry and footer.
 
 | Desktop · dark theme | Mobile · dark theme |
 | --- | --- |
@@ -60,8 +68,9 @@ database or application server in this phase.
 | Quality | Unit tests with `node --test` and browser tests with Playwright + axe-core. |
 | CI | GitHub Actions runs type checks, tests, build and E2E with read-only permissions. |
 
-Main technologies: Astro 7, TypeScript (strict), Tailwind CSS 4 through the
-Vite plugin, JSON-schema validation, Playwright, Node.js 24 and GitHub Actions.
+Main technologies: Astro 7, React 19 islands with shadcn/ui components,
+TypeScript (strict), Tailwind CSS 4 through the Vite plugin, JSON-schema
+validation, Playwright, Node.js 24, Cloudflare Pages and GitHub Actions.
 
 ## Quick start
 
@@ -111,6 +120,8 @@ the project's data policy.
   opening a pull request.
 - Follow [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md).
 - Report vulnerabilities privately as described in [`SECURITY.md`](../SECURITY.md).
+- For corrections, privacy or editorial contact, email
+  [contacto@brechasrd.com](mailto:contacto@brechasrd.com).
 - Never submit potential incidents through public issues or pull requests, and
   never include leaked personal data, credentials or breached database dumps.
 
