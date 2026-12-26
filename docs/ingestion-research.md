@@ -149,9 +149,14 @@ Módulos y archivos:
     (`MAX_FEED_BYTES`). Nunca guarda `description` ni cuerpos.
   - `selectBreachLeads(items, sourceId, keywords?)` filtra por palabras clave
     sin distinguir tildes ni mayúsculas (`BREACH_KEYWORDS`: filtracion, brecha,
-    ciberataque, ransomware, secuestro de informacion, acceso no autorizado,
-    incidente de seguridad, phishing, hackeo, fuga de datos, datos personales
-    expuestos).
+    ciberataque, ataque cibernetico, ataque informatico, ransomware, secuestro
+    de informacion, acceso no autorizado, acceso indebido, incidente de
+    seguridad, incidente cibernetico, phishing, hackeo, hackers, fuga de datos,
+    robo de datos, robo de informacion, robo de identidad, suplantacion de
+    identidad, datos personales expuestos, datos filtrados, informacion
+    comprometida, vulnerabilidad, vulnerabilidad critica, malware, spyware,
+    troyano, estafa digital, fraude digital, ciberdelincuencia, cibercrimen,
+    denegacion de servicio, ddos).
   - `parseLeads(input)` valida la cola privada con claves permitidas:
     `sourceId`, `externalId`, `title`, `url`, `publishedDate`; rechaza claves
     desconocidas y URLs/datos inválidos.
@@ -172,7 +177,8 @@ Módulos y archivos:
     cola `.ingest/leads.json`.
   - Si falta `.ingest/sources.json` falla con un mensaje claro sin consultar
     ninguna URL.
-  - Solo consulta fuentes activas dentro del límite diario.
+  - Solo consulta fuentes activas con `ingestible !== false` dentro del límite
+    diario; las fuentes manuales como `editorial-research` se omiten.
   - Persiste cola y estado de forma atómica con permisos `0600`.
   - Imprime solo contadores y errores saneados; nunca imprime títulos ni
     contenido.
@@ -183,8 +189,14 @@ Módulos y archivos:
   requieren revisión editorial y las aprobaciones/publicación siguen pasando
   por `src/lib/sources.ts` y `src/lib/ingestion.ts` (descritos en
   `docs/authorized-ingestion.md`).
-- Pruebas: `tests/discovery.test.ts` (incluido en `npm test`), con fixtures
-  ficticios sobre `example.org` y sin red.
+- `scripts/add-lead.ts` y `npm run lead -- --source=editorial-research
+  --title="..." --url="https://..." [--published=YYYY-MM-DD]`: agrega una pista
+  manual validada a `.ingest/leads.json` (solo fuentes activas con
+  `ingestible: false`), sin red y con escritura atómica `0600`. Los enlaces o
+  hallazgos confirmados por un asistente mientras el mantenedor está presente
+  pueden entrar por esta vía.
+- Pruebas: `tests/discovery.test.ts` y `tests/add-lead.test.ts` (incluidos en
+  `npm test`), con fixtures ficticios sobre `example.org` y sin red.
 
 ## Decisión de fuentes (26 de diciembre de 2026)
 
@@ -193,6 +205,10 @@ y contenido real de cada feed.
 
 **Aprobadas (solo descubrimiento privado de leads):**
 
+- `editorial-research` — Investigación editorial BrechasRD. Marcada con
+  `ingestible: false`: no se consulta automáticamente; agrupa pistas
+  investigadas manualmente o con asistencia de un agente cuando el mantenedor
+  está presente.
 - `cncs-rd` — Centro Nacional de Ciberseguridad, `https://cncs.gob.do/feed/`.
   RSS público 200, `robots.txt` ausente (404) y `/terminos-de-uso/` sin
   cláusulas publicadas. Concesión: campos `organization`, `incidentDate`,

@@ -28,6 +28,7 @@ const SOURCE_KEYS = new Set([
   "maxRequestsPerDay",
   "reviewedAt",
   "reReviewAt",
+  "ingestible",
 ]);
 
 export interface SourceGrant {
@@ -41,6 +42,7 @@ export interface SourceGrant {
   maxRequestsPerDay: number;
   reviewedAt: string;
   reReviewAt: string;
+  ingestible?: boolean;
 }
 
 function isHttpsEndpoint(value: unknown): value is string {
@@ -129,6 +131,10 @@ export function parseSources(input: unknown): SourceGrant[] {
     }
 
     const reviewedAt = entry.reviewedAt;
+    if (entry.ingestible !== undefined && typeof entry.ingestible !== "boolean") {
+      issues.push(`${path}.ingestible: must be a boolean`);
+    }
+
     const reReviewAt = entry.reReviewAt;
     const validReviewedAt = isValidIsoDate(reviewedAt);
     if (!validReviewedAt) {
@@ -154,7 +160,7 @@ export function parseSources(input: unknown): SourceGrant[] {
 
     if (issues.length > startIssues) return;
 
-    parsed.push({
+    const source: SourceGrant = {
       id: id as string,
       name: entry.name as string,
       owner: entry.owner as string,
@@ -165,7 +171,11 @@ export function parseSources(input: unknown): SourceGrant[] {
       maxRequestsPerDay: maxRequestsPerDay as number,
       reviewedAt: reviewedAt as string,
       reReviewAt: reReviewAt as string,
-    });
+    };
+    if (entry.ingestible !== undefined) {
+      source.ingestible = entry.ingestible as boolean;
+    }
+    parsed.push(source);
   });
 
   if (issues.length > 0) {
