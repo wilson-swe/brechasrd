@@ -1,0 +1,19 @@
+---
+interface Props {
+  rows: readonly (readonly [string, number])[];
+}
+
+const { rows } = Astro.props;
+const maxCount = rows.reduce((max, [, count]) => Math.max(max, count), 0);
+---
+<ul class="stats-bars" role="list">
+  {rows.map(([label, count]) => (
+    <li>
+      <span>{label}</span>
+      <strong>{count}<span class="sr-only"> {count === 1 ? 'ficha' : 'fichas'}</span></strong>
+      <span class="stats-track" aria-hidden="true">
+        <span style={`inline-size: ${(count / maxCount) * 100}%`}></span>
+      </span>
+    </li>
+  ))}
+</ul>
