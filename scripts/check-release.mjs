@@ -190,7 +190,8 @@ function checkPageContent(filePath, pagePath, html, issues) {
   if (
     pagePath === "/privacidad/" &&
     (!html.includes("el canal de reportes no está habilitado") ||
-      !html.includes("Wilson Terrero, Estados Unidos"))
+      !html.includes("Wilson Terrero, Estados Unidos") ||
+      !html.includes("contacto@brechasrd.com"))
   ) {
     issues.push(
       `privacidad: ${display} debe mantener el canal de reportes deshabilitado e identificar al responsable`,
@@ -199,6 +200,7 @@ function checkPageContent(filePath, pagePath, html, issues) {
   if (
     pagePath === "/metodologia/" &&
     (!html.includes("canal privado de rectificación") ||
+      !html.includes("contacto@brechasrd.com") ||
       !html.includes("reporte privado del repositorio"))
   ) {
     issues.push(
@@ -208,6 +210,7 @@ function checkPageContent(filePath, pagePath, html, issues) {
   if (
     pagePath === "/aviso-legal/" &&
     (!html.includes("Wilson Terrero, con ubicación en Estados Unidos") ||
+      !html.includes("contacto@brechasrd.com") ||
       !html.includes("reporte privado del repositorio"))
   ) {
     issues.push(

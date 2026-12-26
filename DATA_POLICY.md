@@ -55,15 +55,15 @@ habilitará solo tras cumplir las condiciones de `docs/legal-research.md`.
   enlaces a bases de datos comprometidas.
 - No uses issues, pull requests ni discusiones públicas de GitHub para enviar
   incidentes, evidencia sensible o datos personales.
-- No se ha publicado una dirección de correo de contacto; este repositorio no
-  inventa datos de contacto.
+- Contacto público para correcciones y privacidad: contacto@brechasrd.com. Para
+  seguridad técnica también está disponible el reporte privado de GitHub.
 
 ## Correcciones, retiro y privacidad
 
 Las solicitudes de corrección o retiro que impliquen datos personales deben
-canalizarse en privado por el mecanismo de recepción configurado o por los
-mecanismos privados del repositorio de GitHub cuando esté disponible. No
-incluyas datos personales en un issue público.
+canalizarse en privado escribiendo a contacto@brechasrd.com o mediante el
+reporte privado del repositorio de GitHub. No incluyas datos personales en un
+issue público.
 
 ## Reutilización: código, datos y marca
 

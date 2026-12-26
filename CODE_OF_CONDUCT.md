@@ -39,9 +39,8 @@ al proyecto en espacios públicos.
 ## Reporte y cumplimiento
 
 Los reportes de conducta deben canalizarse de forma privada a los mantenedores
-a través de los mecanismos privados del repositorio de GitHub cuando esté
-disponible. Este repositorio no publica una dirección de correo ni un contacto
-inventado.
+escribiendo a contacto@brechasrd.com o a través de los mecanismos privados del
+repositorio de GitHub.
 
 No publiques en un issue detalles sensibles ni datos personales de las personas
 afectadas. Los mantenedores revisarán el reporte con la confidencialidad
