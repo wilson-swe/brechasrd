@@ -1,0 +1,27 @@
+{
+  "title": "Estadísticas · BrechasRD",
+  "brief": "Tres propuestas visuales para entender el catálogo verificado, comparar sus desgloses y distinguir lo documentado de lo que el registro no puede medir.",
+  "artboards": [
+    {
+      "file": "01-informe-editorial.html",
+      "title": "Informe editorial",
+      "tradeoff": "Da prioridad a la lectura pública y a la serie anual; los desgloses quedan en segundo plano.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-mesa-de-datos.html",
+      "title": "Mesa de datos",
+      "tradeoff": "Facilita comparar años, sectores y tipos en una sola vista; concentra más información y reduce la narrativa.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-archivo-cronologico.html",
+      "title": "Archivo cronológico",
+      "tradeoff": "Permite abrir cada año y ver las fichas detrás del recuento; comparar de un vistazo es menos inmediato.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}
