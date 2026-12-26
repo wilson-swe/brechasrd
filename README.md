@@ -48,6 +48,7 @@ El canal de recepción de reportes no está habilitado en esta fase.
 | **Metodología** | Criterios públicos de verificación, corrección y retiro de registros. |
 | **Reportar** | Página informativa del futuro canal privado; en el MVP no solicita ni transmite información. |
 | **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible, transiciones animadas y respeto por `prefers-reduced-motion`. |
+| **App instalable** | Acceso desde la pantalla de inicio; requiere conexión y no envía notificaciones. |
 | **Accesibilidad y SEO** | Objetivo WCAG 2.2 AA, HTML semántico, Open Graph, sitemap, `robots.txt` y cabeceras defensivas. |
 | **RSS** | Canal público en [`/rss.xml`](https://brechasrd.com/rss.xml) generado solo con fichas verificadas del catálogo. |
 | **Privacidad** | Sin cuentas de usuario; el tema se guarda localmente. No se publican datos personales filtrados ni enlaces a bases comprometidas. |
@@ -113,6 +114,15 @@ brechasrd/
 - **Licencia MIT** únicamente para el código fuente.
 
 ## Instalación y desarrollo
+
+### Instalar BrechasRD en tu dispositivo
+
+Cuando el navegador ofrece la instalación, elige **Instalar la app** en la barra
+lateral (dentro de **Menú** en pantallas pequeñas). En iPhone o iPad, abre el
+sitio en Safari, toca **Compartir** y elige **Agregar a pantalla de inicio**.
+La app necesita conexión para consultar el registro.
+
+### Desarrollo local
 
 Requisitos: **Node.js 24** (rango `>=24 <25`) y **npm**.
 
