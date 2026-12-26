@@ -136,6 +136,65 @@ test('mobile menu animates opening and closing and Escape restores focus', async
   await expect(firstLink).toBeFocused();
 });
 
+test('mobile menu uses a three-line trigger and closes when tapping outside', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile navigation trigger is only available in the mobile layout');
+  await page.goto('/');
+  const menu = page.locator('#menu');
+  const panel = page.locator('#navigation');
+  await expect(menu.locator('.menu-icon > span')).toHaveCount(3);
+  await expect(menu.locator('.menu-icon')).toHaveAttribute('aria-hidden', 'true');
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  await expect(page.locator('html')).toHaveClass(/menu-open/);
+  await expect(page.locator('.menu-scrim')).toHaveCSS('visibility', 'visible');
+  await page.mouse.click(360, 500);
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toBeHidden();
+  await expect(page.locator('html')).not.toHaveClass(/menu-open/);
+  await expect(page.locator('.menu-scrim')).toHaveCSS('visibility', 'hidden');
+  await page.evaluate(() => window.scrollTo(0, 500));
+  await expect(menu).toBeInViewport();
+  expect(await page.locator('.mobile-bar').evaluate(el => el.getBoundingClientRect().top)).toBe(0);
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  expect(await page.evaluate(() => ({
+    barTop: document.querySelector<HTMLElement>('.mobile-bar')!.getBoundingClientRect().top,
+    panelTop: document.querySelector<HTMLElement>('#navigation')!.getBoundingClientRect().top,
+  }))).toEqual({ barTop: 0, panelTop: 62 });
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await menu.click();
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('html')).toHaveClass(/menu-open/);
+  await page.setViewportSize({ width: 1024, height: 844 });
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('html')).not.toHaveClass(/menu-open/);
+  await expect(panel).toBeVisible();
+});
+
+test('navigation boundary and focus reset', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await page.setViewportSize({ width: 780, height: 844 });
+  await page.goto('/');
+  const menu = page.locator('#menu');
+  const panel = page.locator('#navigation');
+  await menu.press('Enter');
+  await page.locator('#theme').press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('main').focus();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('html')).not.toHaveClass(/menu-open/);
+  await menu.press('Enter');
+  await page.setViewportSize({ width: 781, height: 844 });
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).not.toHaveAttribute('data-open', '');
+  await expect(page.locator('html')).not.toHaveClass(/menu-open/);
+  await expect(panel).toBeVisible();
+});
+
 test('navigation accepts focus as soon as its viewport becomes desktop', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'The resize starts with a mobile menu');
   await page.goto('/');

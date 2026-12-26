@@ -52,7 +52,7 @@ import { repository } from '../lib/public-links';
       })();
     </script>
     <a class="skip" href="#contenido">Saltar al contenido</a>
-    <header class="mobile-bar"><a class="brand" href="/" aria-label="BrechasRD, inicio"><BrandMark /> brechasrd.com</a><button id="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden>Menú</button></header>
+    <header class="mobile-bar"><a class="brand" href="/" aria-label="BrechasRD, inicio"><BrandMark /> brechasrd.com</a><button id="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden><span class="sr-only">Menú</span><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></button></header>
     <aside class="site-header" id="navigation">
       <a class="brand" href="/" aria-label="BrechasRD, inicio"><BrandMark /> brechasrd<span>.com</span></a>
       <nav aria-label="Principal">
@@ -61,6 +61,7 @@ import { repository } from '../lib/public-links';
       </nav>
       <button id="theme" class="theme-toggle" type="button" hidden aria-pressed="false" aria-label="Modo oscuro"><span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">☾</span></button>
     </aside>
+    <div class="menu-scrim" aria-hidden="true"></div>
     <main class="shell" id="contenido" tabindex="-1"><slot /></main>
     <footer class="shell site-footer" aria-label="Pie de página de BrechasRD">
       <div class="footer-art">
@@ -102,15 +103,18 @@ import { repository } from '../lib/public-links';
           <li><a href="https://brechasuy.com/" target="_blank" rel="noopener noreferrer"><svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><path fill="#fff" d="M0 0h18v12H0z"></path><path fill="#0038a8" d="M7 1.33h11v1.34H7zM7 4h11v1.33H7zM0 6.67h18V8H0zM0 9.33h18v1.34H0z"></path><path fill="#fcb813" d="M3.5.9l.6 1.2 1.3-.4-.4 1.3 1.2.6-1.2.6.4 1.3-1.3-.4-.6 1.2-.6-1.2-1.3.4L2 4.2.8 3.6 2 3l-.4-1.3 1.3.4z"></path></svg><span>Brechas Uruguay<span aria-hidden="true"> ↗</span><span class="sr-only"> (se abre en una pestaña nueva)</span></span></a></li>
         </ul>
       </section>
+      <p class="footer-credits">Creado por <a href="https://github.com/wilson-swe/brechasrd">Wilson Terrero</a> · Proyecto de código abierto inspirado en el trabajo de <a href="https://github.com/midudev/brechas.es">midudev</a>.</p>
     </footer>
     <script>
       const menu = document.querySelector<HTMLButtonElement>('#menu');
       const nav = document.querySelector<HTMLElement>('#navigation');
       if (nav && menu) {
-        const setMenuOpen = (open: boolean) => {
-          if (!open && nav.contains(document.activeElement)) menu.focus();
+        const mobile = matchMedia('(max-width: 780px)');
+        const setMenuOpen = (open: boolean, restoreFocus = false) => {
+          if (!open && restoreFocus) menu.focus();
           nav.toggleAttribute('data-open', open);
           menu.setAttribute('aria-expanded', String(open));
+          document.documentElement.classList.toggle('menu-open', open);
         };
         nav.setAttribute('data-enhanced', '');
         menu.hidden = false;
@@ -118,11 +122,17 @@ import { repository } from '../lib/public-links';
           nav.setAttribute('data-motion', '');
           setMenuOpen(!nav.hasAttribute('data-open'));
         });
+        document.addEventListener('click', (event) => {
+          if (!nav.hasAttribute('data-open')) return;
+          const target = event.target;
+          if (target instanceof Node && (nav.contains(target) || menu.contains(target))) return;
+          setMenuOpen(false);
+        });
         document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape' && nav.hasAttribute('data-open')) {
-            menu.focus();
-            setMenuOpen(false);
-          }
+          if (event.key === 'Escape' && nav.hasAttribute('data-open')) setMenuOpen(false, true);
+        });
+        mobile.addEventListener('change', (event) => {
+          if (!event.matches) setMenuOpen(false);
         });
       }
       const button = document.querySelector<HTMLButtonElement>('#theme');
