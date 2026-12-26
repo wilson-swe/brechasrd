@@ -103,19 +103,20 @@ The palettes are separate from the site theme switch: `:root` supplies neutral c
 | Token | Value | Source |
 | --- | --- | --- |
 | `--font-heading` | `var(--font-sans)` | `src/styles/site.css` |
-| `--font-sans` | `'Geist Variable', sans-serif` | `src/styles/site.css` |
+| `--font-sans` | `system-ui, sans-serif` | `src/styles/site.css` |
 
 - Site body: `15px/1.5 system-ui, sans-serif`; navigation brand: `25px Georgia, serif`; prose headings: `clamp(2.6rem,6vw,4.8rem)/1 Georgia,serif` and `1.55rem Georgia,serif` (`src/styles/site.css`).
 - Registry masthead: `400 clamp(3rem, 7.5vw, 6.35rem) / 1 Georgia, "Times New Roman", serif`; registry detail heading: `400 clamp(2rem, 4.5vw, 3.4rem) / 1.08 Georgia, "Times New Roman", serif` (`src/styles/registry.css`).
-- Geist Variable is imported for the Tailwind font tokens; the site body explicitly uses the system stack. The stand-alone showcase uses the system and Georgia stacks rather than loading a font.
+- Both the Tailwind font aliases and the site body use the system stack. The stand-alone showcase uses the same system and Georgia stacks without loading a font.
 
 ## Spacing and layout
 
 | Token | Value | Use and source |
 | --- | --- | --- |
 | `--rail` | `240px` | Sidebar; `0px` at and below `780px`; `src/styles/site.css` |
+| `--mobile-bar` | `62px` | Sticky bar minimum height and drawer offset at and below `780px`; `src/styles/site.css` |
 
-- Shell max width `1064px`; inline padding `32px`, `18px` at and below `780px`. Footer block padding `24px`, gap `12px`, top margin `32px` and a top divider (`src/styles/site.css`).
+- Shell max width `1064px`; inline padding `32px`, `18px` at and below `780px`. Footer top margin `32px`, top divider and block padding `clamp(32px, 5vw, 64px) 32px`. Directory grid gaps `24px 40px`, one column at and below `900px`, navigation groups at `16px` gap (`src/styles/site.css`).
 - Registry toolbar gap `16px`; table cell padding `13px 8px` (`4px` inline at and below `780px`); site navigation and registry controls use `44px` minimum targets (`src/styles/site.css`, `src/styles/registry.css`).
 
 ## Radius
@@ -141,15 +142,21 @@ No authored shadow custom properties in these sources. The registry search input
 
 | Behavior | Duration / easing / delay | Reduced motion | Source |
 | --- | --- | --- | --- |
-| Mobile navigation opacity and translate | 180ms ease; discrete display with inert exit when supported | Instant toggle | `src/styles/site.css` |
+| Mobile navigation opacity and translate, scrim fade, and hamburger icon | 180ms ease; discrete display with inert exit when supported | Instant toggle | `src/styles/site.css` |
 | Site/registry theme and toggle colors | 160ms ease; after interaction | Instant colors | `src/styles/site.css`, `src/styles/theme-toggle.css` |
 | Registry filter panel opacity and translate | 160ms ease; discrete display | Instant toggle | `src/styles/registry.css` |
 | Registry search input and icon | 220ms ease (border); 180ms ease (icon color, background and transform); 240ms cubic-bezier(0.22, 1, 0.36, 1) (inner icon transform) | Transitions and hover transforms removed | `src/styles/registry.css` |
 | Registry fingerprint and editorial reveal | 0.85s with 35ms path stagger; 0.6s after 0.3s for reveal; CSS default easing | Animations removed; reveal overlay hidden | `src/styles/registry.css` |
+| Site fingerprint intro | 540ms `cubic-bezier(.2, .6, .3, 1)`; scale and fade, when CSS masks are supported | Not rendered | `src/styles/site.css` |
+| Footer imprint and link decoration | 4s `ease-in-out`, one pulse; imprint theme opacity and link underline color at 160ms `ease` | Static imprint and instant link feedback | `src/styles/site.css` |
 
 ## Components
 
-- **Site navigation:** grouped links, a current-page border and tint, and the mobile menu; the rail and theme control remain separate from the shell. The site ships a dark default and light overrides (`src/layouts/Base.astro`, `src/styles/site.css`).
-- **Footer:** brand and descriptor, underlined method/privacy/legal links, then a divided international section with flags and an explicit new-tab announcement (`src/layouts/Base.astro`, `src/styles/site.css`).
+- **Site navigation:** grouped links, a current-page border and tint, and the mobile menu with a sticky top bar, animated hamburger, outside-tap dismissal, and scrim; the rail and theme control remain separate from the shell. The site ships a dark default and light overrides (`src/layouts/Base.astro`, `src/styles/site.css`).
+- **Footer:** brand and descriptor beside the link directory; legal and international sections use dividers. International links retain flags and an explicit new-tab announcement. The fingerprint is decorative (`#285987` to `var(--blue)`); links remain underlined with a stronger hover/focus state. Credits use inline links (`src/layouts/Base.astro`, `src/styles/site.css`).
 - **Registry:** views with counts, search and a disclosure for filters, and a keyboard-focusable scroll region for the table. Risk bars supplement text labels, not replace them (`src/components/RegistryTable.astro`, `src/styles/registry.css`, `src/styles/risk-bars.css`).
 - **shadcn:** neutral `radix-nova` configuration; registry uses the ghost button and search input. Distinguish component base sizing and focus utilities from registry overrides (`components.json`, `src/components/ui/button.tsx`, `src/components/ui/input.tsx`, `src/styles/registry.css`).
+
+| Token | Default value | Light override | Use | Source |
+| --- | --- | --- | --- | --- |
+| `--imprint-opacity` | `.44` | `.17` | Decorative footer fingerprint opacity | `src/styles/site.css` |
