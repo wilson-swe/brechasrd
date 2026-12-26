@@ -87,6 +87,55 @@ test("rechaza una fecha publicada explícita vacía sin mutar la cola", (t) => {
   assert.equal(readFileSync(path, "utf8"), before);
 });
 
+test("rechaza URLs equivalentes sin duplicar la cola", (t) => {
+  const root = fixture(t);
+  const common = [
+    "--source=editorial-research",
+    "--title=Noticia ficticia",
+    "--today=2024-04-01",
+  ];
+  assert.equal(
+    run(root, [...common, "--url=https://EXAMPLE.org:443/a"]).status,
+    0,
+  );
+  const path = join(root, ".ingest", "leads.json");
+  const before = readFileSync(path, "utf8");
+  const duplicate = run(root, [...common, "--url=https://example.org/a"]);
+  assert.equal(duplicate.status, 1);
+  assert.match(duplicate.stderr, /ya está en la cola/);
+  assert.equal(readFileSync(path, "utf8"), before);
+});
+
+test("ingest nunca consulta una fuente manual", (t) => {
+  const root = fixture(t);
+  const hook = join(root, "no-fetch.mjs");
+  writeFileSync(
+    hook,
+    'globalThis.fetch = async () => { throw Error("fetch prohibido"); };',
+  );
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--import",
+      hook,
+      join(import.meta.dirname, "..", "scripts", "ingest.ts"),
+      "--today=2024-04-01",
+    ],
+    { cwd: root, encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    result.stdout,
+    "Fuentes activas: 0 · consultadas: 0 · omitidas por límite diario: 0 · leads nuevos: 0 · leads en cola: 0\n",
+  );
+  assert.deepEqual(
+    JSON.parse(
+      readFileSync(join(root, ".ingest", "request-state.json"), "utf8"),
+    ),
+    { requests: {} },
+  );
+});
+
 test("rechaza fuentes no manuales, URLs inválidas y duplicados sin mutar la cola", (t) => {
   const root = fixture(t, [manualSource()]);
   const base = [

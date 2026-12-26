@@ -58,6 +58,17 @@ function parseArgs(args: string[]): Options {
   };
 }
 
+function normalizeUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    url.hash = "";
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 function main(): void {
   const options = parseArgs(process.argv.slice(2));
   const today = options.today ?? new Date().toISOString().slice(0, 10);
@@ -75,7 +86,9 @@ function main(): void {
   if (!isSourceActive(source, today)) {
     fail(`La concesión de ${source.id} no está activa en ${today}.`);
   }
-  if (options.url.length > MAX_EXTERNAL_ID_LENGTH) {
+  const canonicalUrl = normalizeUrl(options.url);
+  if (!canonicalUrl) fail("URL inválida: debe usar http o https.");
+  if (canonicalUrl.length > MAX_EXTERNAL_ID_LENGTH) {
     fail(`La URL supera los ${MAX_EXTERNAL_ID_LENGTH} caracteres permitidos como id externo.`);
   }
   const leads: Lead[] = existsSync(LEADS_PATH)
@@ -83,9 +96,9 @@ function main(): void {
     : [];
   const lead: Lead = {
     sourceId: source.id,
-    externalId: options.url,
+    externalId: canonicalUrl,
     title: options.title,
-    url: options.url,
+    url: canonicalUrl,
   };
   if (options.publishedDate !== undefined) {
     lead.publishedDate = options.publishedDate;
@@ -94,7 +107,8 @@ function main(): void {
     leads.some(
       (entry) =>
         entry.sourceId === source.id &&
-        (entry.url === lead.url || entry.externalId === lead.externalId),
+        (normalizeUrl(entry.url) === canonicalUrl ||
+          entry.externalId === lead.externalId),
     )
   ) {
     fail("La pista ya está en la cola.");
