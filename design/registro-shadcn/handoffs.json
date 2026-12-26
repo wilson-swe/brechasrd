@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-registro.html",
+  "handoffs": {
+    "01-registro.html": {
+      "status": "in_progress",
+      "queued": false,
+      "sentAt": "2026-12-26T15:00:04.857Z",
+      "startedAt": "2026-12-26T15:00:11.625Z",
+      "implementedAt": null,
+      "note": "Implementación iniciada; revisión independiente pendiente.",
+      "previewUrl": "http://127.0.0.1:4321/"
+    }
+  }
+}

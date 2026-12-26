@@ -1,0 +1,28 @@
+{
+  "title": "Registro BrechasRD",
+  "brief": "Registro cívico editorial de incidentes documentados",
+  "feature": "odd/tasks/brechasrd-mvp.md",
+  "artboards": [
+    {
+      "file": "01-editorial.html",
+      "title": "Mesa editorial",
+      "tradeoff": "La identidad acompaña al registro sin restarle protagonismo.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "02-indice.html",
+      "title": "Índice público",
+      "tradeoff": "El buscador tiene prioridad sobre la presentación de marca.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-archivo.html",
+      "title": "Archivo documental",
+      "tradeoff": "La lectura se centra en una sola columna.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

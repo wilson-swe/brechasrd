@@ -29,11 +29,11 @@ estafas y amenazas digitales con impacto en la República Dominicana. Publica
 exponer datos personales y separa con claridad los datos de los registros del
 código del sitio.
 
-El repositorio corresponde a la **Fase 1 (MVP)**. El registro público parte
-sin incidentes cargados: cuando no existen registros verificados, la interfaz
-muestra un estado vacío profesional y **no inventa incidentes, estadísticas ni
-organizaciones afectadas**. El canal de recepción de reportes tampoco está
-habilitado en esta fase.
+El catálogo público contiene **9 fichas verificadas**; su evidencia y las
+salvedades editoriales constan en [`docs/incident-verification.md`](docs/incident-verification.md).
+Si no existen registros verificados, la interfaz muestra un estado vacío
+profesional y **no inventa incidentes, estadísticas ni organizaciones afectadas**.
+El canal de recepción de reportes no está habilitado en esta fase.
 
 ## Características
 
@@ -46,15 +46,15 @@ habilitado en esta fase.
 | **Estadísticas** | Cálculos derivados exclusivamente de fichas verificadas del registro. |
 | **Metodología** | Criterios públicos de verificación, corrección y retiro de registros. |
 | **Reportar** | Página informativa del futuro canal privado; en el MVP no solicita ni transmite información. |
-| **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible y respeto por `prefers-reduced-motion`. |
+| **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible, transiciones animadas y respeto por `prefers-reduced-motion`. |
 | **Accesibilidad y SEO** | Objetivo WCAG 2.2 AA, HTML semántico, Open Graph, sitemap, `robots.txt` y cabeceras defensivas. |
 | **RSS** | Canal público en [`/rss.xml`](https://brechasrd.com/rss.xml) generado solo con fichas verificadas del catálogo. |
 | **Privacidad** | Sin cuentas de usuario; el tema se guarda localmente. No se publican datos personales filtrados ni enlaces a bases comprometidas. |
 
 ## Capturas de pantalla
 
-Las capturas corresponden a la aplicación local actual con el registro vacío
-real, sin incidentes de demostración.
+Las capturas corresponden a una versión anterior de la interfaz; el catálogo
+público actual contiene solo los incidentes verificados del repositorio.
 
 | Portada de escritorio · tema oscuro | Portada móvil · tema oscuro |
 | --- | --- |
@@ -103,6 +103,7 @@ brechasrd/
 
 - **Astro 7** con salida estática.
 - **TypeScript** en modo estricto.
+- **React 19 con islas de Astro** para los controles de shadcn/ui del registro.
 - **Tailwind CSS 4** mediante el plugin de Vite, combinado con los estilos propios del registro.
 - **Datos JSON validados** con esquemas propios, sin servicio externo.
 - **Playwright** y `@axe-core/playwright` para pruebas de extremo a extremo y accesibilidad.
@@ -128,6 +129,10 @@ npm run build     # Build de producción en dist/
 npx playwright install chromium
 npm run test:e2e  # Pruebas E2E en escritorio y móvil
 ```
+
+Las herramientas editoriales privadas requieren `.ingest/sources.json` y nunca
+publican solas: `npm run ingest` solo guarda pistas privadas y `npm run review`
+abre el panel local enlazado a `127.0.0.1`.
 
 También puedes previsualizar el build con `npm run preview`.
 

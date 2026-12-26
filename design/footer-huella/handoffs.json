@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "chosen": "01-huella-de-fondo.html",
+  "handoffs": {
+    "01-huella-de-fondo.html": {
+      "status": "in_progress",
+      "queued": false,
+      "sentAt": "2026-12-26T17:38:07.712Z",
+      "startedAt": "2026-12-26T17:39:01.347Z",
+      "implementedAt": null,
+      "note": "Footer implementado y pruebas locales aprobadas; evaluación nativa pendiente por archivos sin seguimiento.",
+      "previewUrl": "http://127.0.0.1:4321/"
+    }
+  }
+}

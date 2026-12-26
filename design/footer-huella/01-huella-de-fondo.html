@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es-DO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Huella de fondo · BrechasRD</title>
+<style>
+:root{--paper:#101215;--ink:#f5f1ec;--muted:#b8bec7;--line:#353b45;--blue:#002d62;--red:#ce1126;--reg-focus:#5d9deb;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+footer{position:relative;isolation:isolate;min-height:100svh;border-top:1px solid var(--line)}
+.wrap{width:100%;max-width:1064px;margin-inline:auto;padding-inline:32px}
+h1,h2,p,ul{margin:0}
+h2{font-size:.8rem;letter-spacing:.06em;font-weight:650;color:var(--muted)}
+ul{list-style:none;padding:0}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-color:var(--ink);text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid var(--reg-focus);outline-offset:3px;text-decoration-thickness:2px}
+nav a,.countries a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.brand{min-width:0}
+.brand h1{font:400 clamp(1.6rem,3vw,2.1rem)/1.2 Georgia,serif;letter-spacing:-.045em}
+.brand h1 a{text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%}
+.brand h1 a:hover,.brand h1 a:focus-visible{text-decoration:underline;text-decoration-thickness:2px}
+.brand-mark{display:block;flex:none;width:34px;height:40px;padding:4px;background:var(--ink);border-radius:4px}
+.brand p{color:var(--muted);margin-block-start:8px}
+.arrow{color:var(--muted)}
+.imprint{pointer-events:none;position:absolute;overflow:hidden;z-index:-1}
+.imprint svg{position:absolute;display:block;width:100%;height:auto}
+#fingerprint-mark [stroke="#002D62"]{stroke:var(--blue)}
+#fingerprint-mark [stroke="#CE1126"]{stroke:var(--fingerprint-red,var(--red))}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(prefers-reduced-motion:no-preference){
+  a,.arrow{transition:color 160ms ease,text-decoration-color 160ms ease}
+  .imprint svg{animation:imprint-radiance 4s ease-in-out}
+}
+@keyframes imprint-radiance{50%{scale:1.045;opacity:.65}}
+@media(max-width:780px){.wrap{padding-inline:18px}}
+
+footer{display:grid;align-items:center}
+.imprint{--fingerprint-red:var(--blue);inset:0;mask-image:linear-gradient(100deg,var(--ink),var(--ink) 35%,transparent 75%)}
+.imprint svg{width:min(760px,165vw);left:max(-150px,calc(50% - 730px));top:50%;transform:translateY(-48%) rotate(-16deg);opacity:.5;filter:drop-shadow(0 0 16px var(--blue))}
+.wrap{padding-block:52px}
+.directory{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.35fr);align-items:start;gap:32px;padding-block:62px 24px}
+.navigation{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.navigation h2,.countries h2{margin-bottom:8px}
+.legal,.countries{border-top:1px solid var(--line)}
+.legal{padding-block:8px}
+.countries{padding-top:16px}
+.legal ul,.countries ul{display:flex;flex-wrap:wrap;gap:0 24px}
+.flag{flex:none;width:18px;height:12px;border-radius:2px;outline:1px solid var(--line);outline-offset:-1px}
+@media(max-width:540px){
+  .wrap{padding-block:36px}
+  .directory{grid-template-columns:minmax(0,1fr);padding-block:0 24px;gap:24px}
+  .imprint svg{top:0;left:-10%;transform:rotate(-16deg)}
+  .imprint{mask-image:linear-gradient(var(--ink),transparent 70%)}
+}
+</style>
+</head>
+<body>
+<footer aria-label="Pie de página de BrechasRD">
+<div class="imprint" aria-hidden="true">
+<svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="145 52 940 1170" aria-hidden="true" fill="none"><defs><clipPath id="upper"><path d="M0 0h1230v632H0z"/></clipPath><clipPath id="lower"><path d="M0 670h1230v560H0z"/></clipPath></defs><g id="fingerprint-mark" stroke-width="58" stroke-linecap="round"><path pathLength="1" style="--line:0" d="M299 326Q413 157 606 119" stroke="#002D62"/><path pathLength="1" style="--line:1" d="M221 524C309 384 450 251 604 213" stroke="#002D62"/><path pathLength="1" style="--line:2" d="M252 633Q409 367 600 310" stroke="#002D62"/><path pathLength="1" style="--line:3" d="M352 633Q469 440 601 405" stroke="#002D62"/><path pathLength="1" style="--line:4" d="M452 633Q534 512 601 502" stroke="#002D62"/><path pathLength="1" style="--line:5" d="M592 720C553 821 509 965 583 1034" stroke="#002D62"/><path pathLength="1" style="--line:6" clip-path="url(#lower)" d="M767 672Q767 877 660 968" stroke="#002D62"/><path pathLength="1" style="--line:7" clip-path="url(#lower)" d="M857 670Q850 974 657 1080" stroke="#002D62"/><path pathLength="1" style="--line:8" clip-path="url(#lower)" d="M949 670C952 859 849 1105 663 1168" stroke="#002D62"/><path pathLength="1" style="--line:0" d="M669 108Q898 79 1024 349" stroke="#CE1126"/><path pathLength="1" style="--line:1" d="M666 207Q927 187 1024 573" stroke="#CE1126"/><path pathLength="1" style="--line:2" clip-path="url(#upper)" d="M664 304Q873 287 948 633" stroke="#CE1126"/><path pathLength="1" style="--line:3" clip-path="url(#upper)" d="M662 402Q800 403 853 633" stroke="#CE1126"/><path pathLength="1" style="--line:4" clip-path="url(#upper)" d="M662 500Q738 516 768 633" stroke="#CE1126"/><path pathLength="1" style="--line:5" d="M246 669Q218 729 203 795" stroke="#CE1126"/><path pathLength="1" style="--line:6" d="M338 669Q250 851 261 966" stroke="#CE1126"/><path pathLength="1" style="--line:7" d="M434 669Q303 947 394 1104" stroke="#CE1126"/><path pathLength="1" style="--line:8" d="M647 838C663 757 720 636 638 606C552 573 474 777 454 908C430 1035 490 1114 575 1144" stroke="#CE1126"/></g></svg>
+</div>
+<div class="wrap">
+  <div class="directory">
+    <header class="brand"><h1><a href="https://brechasrd.com/"><svg class="brand-mark" viewBox="145 52 940 1170" aria-hidden="true" focusable="false"><use href="#fingerprint-mark"></use></svg><span>brechasrd.com</span></a></h1><p>Registro independiente · República Dominicana</p></header>
+    <nav class="navigation" aria-label="Navegación de BrechasRD"><div class="group"><h2>Registro</h2><ul><li><a href="https://brechasrd.com/">Brechas</a></li><li><a href="https://brechasrd.com/estadisticas/">Estadísticas</a></li><li><a href="https://brechasrd.com/alertas/">Alertas</a></li></ul></div>
+<div class="group"><h2>Proyecto</h2><ul><li><a href="https://brechasrd.com/metodologia/">Cómo verificamos</a></li><li><a href="https://brechasrd.com/reportar/">Reportar</a></li></ul></div></nav>
+  </div>
+  <nav class="legal" aria-label="Información legal"><ul><li><a href="https://brechasrd.com/privacidad/">Privacidad</a></li><li><a href="https://brechasrd.com/aviso-legal/">Aviso legal</a></li></ul></nav>
+  <section class="countries" aria-labelledby="countries">
+    <h2 id="countries">En otros países</h2>
+    <ul>
+      <li><a href="https://brechas.es/" target="_blank" rel="noopener noreferrer"><svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><path fill="#c60b1e" d="M0 0h18v12H0z"></path><path fill="#ffc400" d="M0 3h18v6H0z"></path></svg><span>Brechas España<span class="arrow" aria-hidden="true"> ↗</span><span class="sr-only"> (se abre en una pestaña nueva)</span></span></a></li>
+      <li><a href="https://brechasar.com/" target="_blank" rel="noopener noreferrer"><svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><path fill="#74acdf" d="M0 0h18V5H0z"></path><path fill="#fff" d="M0 4h18V9H0z"></path><path fill="#74acdf" d="M0 8h18V12H0z"></path><path fill="#f6b40e" d="M9 4.2L9.4 5L10.3 4.7L10 5.6L10.8 6L10 6.4L10.3 7.3L9.4 7L9 7.8L8.6 7L7.7 7.3L8 6.4L7.2 6L8 5.6L7.7 4.7L8.6 5z"></path></svg><span>Brechas Argentina<span class="arrow" aria-hidden="true"> ↗</span><span class="sr-only"> (se abre en una pestaña nueva)</span></span></a></li>
+      <li><a href="https://brechasmexico.com/" target="_blank" rel="noopener noreferrer"><svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><path fill="#064" d="M0 0H7v12H0z"></path><path fill="#fff" d="M6 0H13v12H6z"></path><path fill="#c12" d="M12 0H18v12H12z"></path><path fill="#8a5a2b" d="M9 3.6q2 .5 1.7 2.6L9.6 7.6 7.6 6.8 8 4.9z"></path><path fill="#3a8a4a" d="M6.9 7q2.1 2.6 4.2 0l.4.7q-2.5 2.8-5 0z"></path></svg><span>Brechas México<span class="arrow" aria-hidden="true"> ↗</span><span class="sr-only"> (se abre en una pestaña nueva)</span></span></a></li>
+      <li><a href="https://brechasuy.com/" target="_blank" rel="noopener noreferrer"><svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><path fill="#fff" d="M0 0h18v12H0z"></path><path fill="#0038a8" d="M7 1.33h11v1.34H7zM7 4h11v1.33H7zM0 6.67h18V8H0zM0 9.33h18v1.34H0z"></path><path fill="#fcb813" d="M3.5.9l.6 1.2 1.3-.4-.4 1.3 1.2.6-1.2.6.4 1.3-1.3-.4-.6 1.2-.6-1.2-1.3.4L2 4.2.8 3.6 2 3l-.4-1.3 1.3.4z"></path></svg><span>Brechas Uruguay<span class="arrow" aria-hidden="true"> ↗</span><span class="sr-only"> (se abre en una pestaña nueva)</span></span></a></li>
+    </ul>
+  </section>
+</div>
+</footer>
+</body>
+</html>

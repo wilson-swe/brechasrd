@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es-DO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistema visual · BrechasRD</title>
+<style>
+:root{--paper:#101215;--ink:#f5f1ec;--muted:#b8bec7;--line:#353b45;--blue:#002d62;--red:#ce1126;--reg-focus:#5d9deb;--rail:240px;--radius:0.625rem;--radius-sm:calc(var(--radius) * 0.6);--radius-md:calc(var(--radius) * 0.8);--radius-lg:var(--radius);--radius-xl:calc(var(--radius) * 1.4);--radius-2xl:calc(var(--radius) * 1.8);--radius-3xl:calc(var(--radius) * 2.2);--radius-4xl:calc(var(--radius) * 2.6);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1064px;margin:auto;padding:52px 32px}
+section{padding-block:32px;border-top:1px solid var(--line)}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:0 0 16px}
+h1{font-size:clamp(2.6rem,6vw,4.8rem);line-height:1}
+h2{font-size:1.55rem}
+h3{font-size:1rem;margin:24px 0 8px}
+p{color:var(--muted);margin:0 0 16px;max-width:70ch}
+small,figcaption{color:var(--muted)}
+code{font-size:.85rem;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--reg-focus);outline-offset:4px}
+.palette,.measure,.radius,.aliases{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr))}
+.palette li,.measure li,.radius li{border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}
+.palette b,.palette code,.measure code,.radius code{display:block}
+.pair{display:grid;grid-template-columns:1fr 1fr;height:44px;border:1px solid var(--line);margin-bottom:8px}
+.measure strong{display:block;background:var(--line);height:12px;max-width:100%;margin-bottom:8px}
+.radius span{display:block;background:var(--line);width:48px;height:44px;margin-bottom:8px}
+.type-editorial{font:400 clamp(3rem, 7.5vw, 6.35rem)/1 Georgia,"Times New Roman",serif;letter-spacing:-.06em;color:var(--ink)}
+.motion-example,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:16px}
+.motion-example:hover .motion-mark,.motion-example:focus-within .motion-mark{opacity:1;translate:0}
+.motion-mark{width:43px;height:57px;opacity:.35;translate:-10px 0}
+@media(prefers-reduced-motion:no-preference){
+  .motion-mark{transition:opacity 180ms ease,translate 180ms ease}
+}
+.control{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);min-height:44px;border-radius:4px;padding:7px 12px}
+.control[type=search]{border-width:0 0 1px;border-radius:0;max-width:100%}
+.control[type=search]::placeholder{color:var(--muted)}
+.control[type=search]:focus{border-color:var(--red)}
+.toggle{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:3px;border:1px solid var(--line);border-radius:999px}
+.toggle span{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;font-size:20px}
+.toggle span:last-child{background:var(--line)}
+.sample-links{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.sample-links a{display:inline-flex;min-height:44px;align-items:center}
+.sample-links a[aria-current]{border-bottom:2px solid var(--ink)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:330px}
+td,th{padding:13px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted)}
+.bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px;margin-right:.45rem;color:#d89418}
+.bars i{width:3px;background:currentColor}
+.bars i:nth-child(1){height:4px}.bars i:nth-child(2){height:7px}.bars i:nth-child(3){height:10px;opacity:.22}.bars i:nth-child(4){height:13px;opacity:.22}
+@media(max-width:780px){main{padding:36px 18px}td,th{padding-inline:4px}}
+</style>
+</head>
+<body>
+<main>
+  <header><p>BrechasRD / Referencia de diseño</p><h1>Sistema visual</h1><p>Valores observados en el proyecto. El tema del sitio depende de <code>data-theme</code>; la paleta de componentes tiene su propio selector <code>.dark</code>.</p></header>
+  <section aria-labelledby="colors">
+    <h2 id="colors">Colores</h2>
+    <h3>Sitio</h3><p>En cada muestra: oscuro a la izquierda, claro a la derecha.</p>
+    <ul class="palette"><li><div class="pair" aria-hidden="true"><span style="background:#101215"></span><span style="background:#fcfaf7"></span></div><b>--paper</b><code>#101215</code><code>#fcfaf7</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#f5f1ec"></span><span style="background:#171d27"></span></div><b>--ink</b><code>#f5f1ec</code><code>#171d27</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#b8bec7"></span><span style="background:#4d5666"></span></div><b>--muted</b><code>#b8bec7</code><code>#4d5666</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#353b45"></span><span style="background:#a5abb5"></span></div><b>--line</b><code>#353b45</code><code>#a5abb5</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#002d62"></span><span style="background:#002d62"></span></div><b>--blue</b><code>#002d62</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#ce1126"></span><span style="background:#ce1126"></span></div><b>--red</b><code>#ce1126</code></li></ul>
+    <h3>Registro</h3>
+    <ul class="palette"><li><div class="pair" aria-hidden="true"><span style="background:#101215"></span><span style="background:#fcfaf7"></span></div><b>--reg-paper</b><code>#101215</code><code>#fcfaf7</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#f5f1ec"></span><span style="background:#171d27"></span></div><b>--reg-ink</b><code>#f5f1ec</code><code>#171d27</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#b8bec7"></span><span style="background:#4d5666"></span></div><b>--reg-mute</b><code>#b8bec7</code><code>#4d5666</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#353b45"></span><span style="background:#b9bec7"></span></div><b>--reg-line</b><code>#353b45</code><code>#b9bec7</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#002d62"></span><span style="background:#002d62"></span></div><b>--reg-blue</b><code>#002d62</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#ce1126"></span><span style="background:#ce1126"></span></div><b>--reg-red</b><code>#ce1126</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:#5d9deb"></span><span style="background:#1a5fb4"></span></div><b>--reg-focus</b><code>#5d9deb</code><code>#1a5fb4</code></li></ul>
+    <h3>shadcn</h3><p>Izquierda: <code>:root</code>. Derecha: <code>.dark</code>. En <code>:root</code>, <code>--muted</code> es el texto secundario del sitio.</p>
+    <ul class="palette"><li><div class="pair" aria-hidden="true"><span style="background:#b8bec7"></span><span style="background:oklch(0.269 0 0)"></span></div><b>--muted</b><code>#b8bec7</code><code>oklch(0.269 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(1 0 0)"></span><span style="background:oklch(0.145 0 0)"></span></div><b>--background</b><code>oklch(1 0 0)</code><code>oklch(0.145 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.145 0 0)"></span><span style="background:oklch(0.985 0 0)"></span></div><b>--foreground</b><code>oklch(0.145 0 0)</code><code>oklch(0.985 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(1 0 0)"></span><span style="background:oklch(0.205 0 0)"></span></div><b>--card</b><code>oklch(1 0 0)</code><code>oklch(0.205 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.145 0 0)"></span><span style="background:oklch(0.985 0 0)"></span></div><b>--card-foreground</b><code>oklch(0.145 0 0)</code><code>oklch(0.985 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(1 0 0)"></span><span style="background:oklch(0.205 0 0)"></span></div><b>--popover</b><code>oklch(1 0 0)</code><code>oklch(0.205 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.145 0 0)"></span><span style="background:oklch(0.985 0 0)"></span></div><b>--popover-foreground</b><code>oklch(0.145 0 0)</code><code>oklch(0.985 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.205 0 0)"></span><span style="background:oklch(0.922 0 0)"></span></div><b>--primary</b><code>oklch(0.205 0 0)</code><code>oklch(0.922 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.985 0 0)"></span><span style="background:oklch(0.205 0 0)"></span></div><b>--primary-foreground</b><code>oklch(0.985 0 0)</code><code>oklch(0.205 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.97 0 0)"></span><span style="background:oklch(0.269 0 0)"></span></div><b>--secondary</b><code>oklch(0.97 0 0)</code><code>oklch(0.269 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.205 0 0)"></span><span style="background:oklch(0.985 0 0)"></span></div><b>--secondary-foreground</b><code>oklch(0.205 0 0)</code><code>oklch(0.985 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.556 0 0)"></span><span style="background:oklch(0.708 0 0)"></span></div><b>--muted-foreground</b><code>oklch(0.556 0 0)</code><code>oklch(0.708 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.97 0 0)"></span><span style="background:oklch(0.269 0 0)"></span></div><b>--accent</b><code>oklch(0.97 0 0)</code><code>oklch(0.269 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.205 0 0)"></span><span style="background:oklch(0.985 0 0)"></span></div><b>--accent-foreground</b><code>oklch(0.205 0 0)</code><code>oklch(0.985 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.577 0.245 27.325)"></span><span style="background:oklch(0.704 0.191 22.216)"></span></div><b>--destructive</b><code>oklch(0.577 0.245 27.325)</code><code>oklch(0.704 0.191 22.216)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.922 0 0)"></span><span style="background:oklch(1 0 0 / 10%)"></span></div><b>--border</b><code>oklch(0.922 0 0)</code><code>oklch(1 0 0 / 10%)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.922 0 0)"></span><span style="background:oklch(1 0 0 / 15%)"></span></div><b>--input</b><code>oklch(0.922 0 0)</code><code>oklch(1 0 0 / 15%)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.708 0 0)"></span><span style="background:oklch(0.556 0 0)"></span></div><b>--ring</b><code>oklch(0.708 0 0)</code><code>oklch(0.556 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.87 0 0)"></span><span style="background:oklch(0.87 0 0)"></span></div><b>--chart-1</b><code>oklch(0.87 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.556 0 0)"></span><span style="background:oklch(0.556 0 0)"></span></div><b>--chart-2</b><code>oklch(0.556 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.439 0 0)"></span><span style="background:oklch(0.439 0 0)"></span></div><b>--chart-3</b><code>oklch(0.439 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.371 0 0)"></span><span style="background:oklch(0.371 0 0)"></span></div><b>--chart-4</b><code>oklch(0.371 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.269 0 0)"></span><span style="background:oklch(0.269 0 0)"></span></div><b>--chart-5</b><code>oklch(0.269 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.985 0 0)"></span><span style="background:oklch(0.205 0 0)"></span></div><b>--sidebar</b><code>oklch(0.985 0 0)</code><code>oklch(0.205 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.145 0 0)"></span><span style="background:oklch(0.985 0 0)"></span></div><b>--sidebar-foreground</b><code>oklch(0.145 0 0)</code><code>oklch(0.985 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.205 0 0)"></span><span style="background:oklch(0.488 0.243 264.376)"></span></div><b>--sidebar-primary</b><code>oklch(0.205 0 0)</code><code>oklch(0.488 0.243 264.376)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.985 0 0)"></span><span style="background:oklch(0.985 0 0)"></span></div><b>--sidebar-primary-foreground</b><code>oklch(0.985 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.97 0 0)"></span><span style="background:oklch(0.269 0 0)"></span></div><b>--sidebar-accent</b><code>oklch(0.97 0 0)</code><code>oklch(0.269 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.205 0 0)"></span><span style="background:oklch(0.985 0 0)"></span></div><b>--sidebar-accent-foreground</b><code>oklch(0.205 0 0)</code><code>oklch(0.985 0 0)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.922 0 0)"></span><span style="background:oklch(1 0 0 / 10%)"></span></div><b>--sidebar-border</b><code>oklch(0.922 0 0)</code><code>oklch(1 0 0 / 10%)</code></li>
+<li><div class="pair" aria-hidden="true"><span style="background:oklch(0.708 0 0)"></span><span style="background:oklch(0.556 0 0)"></span></div><b>--sidebar-ring</b><code>oklch(0.708 0 0)</code><code>oklch(0.556 0 0)</code></li></ul>
+    <h3>Alias de Tailwind</h3>
+    <ul class="aliases"><li><code>--color-sidebar-ring</code><br><code>var(--sidebar-ring)</code></li><li><code>--color-sidebar-border</code><br><code>var(--sidebar-border)</code></li><li><code>--color-sidebar-accent-foreground</code><br><code>var(--sidebar-accent-foreground)</code></li><li><code>--color-sidebar-accent</code><br><code>var(--sidebar-accent)</code></li><li><code>--color-sidebar-primary-foreground</code><br><code>var(--sidebar-primary-foreground)</code></li><li><code>--color-sidebar-primary</code><br><code>var(--sidebar-primary)</code></li><li><code>--color-sidebar-foreground</code><br><code>var(--sidebar-foreground)</code></li><li><code>--color-sidebar</code><br><code>var(--sidebar)</code></li><li><code>--color-chart-5</code><br><code>var(--chart-5)</code></li><li><code>--color-chart-4</code><br><code>var(--chart-4)</code></li><li><code>--color-chart-3</code><br><code>var(--chart-3)</code></li><li><code>--color-chart-2</code><br><code>var(--chart-2)</code></li><li><code>--color-chart-1</code><br><code>var(--chart-1)</code></li><li><code>--color-ring</code><br><code>var(--ring)</code></li><li><code>--color-input</code><br><code>var(--input)</code></li><li><code>--color-border</code><br><code>var(--border)</code></li><li><code>--color-destructive</code><br><code>var(--destructive)</code></li><li><code>--color-accent-foreground</code><br><code>var(--accent-foreground)</code></li><li><code>--color-accent</code><br><code>var(--accent)</code></li><li><code>--color-muted-foreground</code><br><code>var(--muted-foreground)</code></li><li><code>--color-muted</code><br><code>var(--muted)</code></li><li><code>--color-secondary-foreground</code><br><code>var(--secondary-foreground)</code></li><li><code>--color-secondary</code><br><code>var(--secondary)</code></li><li><code>--color-primary-foreground</code><br><code>var(--primary-foreground)</code></li><li><code>--color-primary</code><br><code>var(--primary)</code></li><li><code>--color-popover-foreground</code><br><code>var(--popover-foreground)</code></li><li><code>--color-popover</code><br><code>var(--popover)</code></li><li><code>--color-card-foreground</code><br><code>var(--card-foreground)</code></li><li><code>--color-card</code><br><code>var(--card)</code></li><li><code>--color-foreground</code><br><code>var(--foreground)</code></li><li><code>--color-background</code><br><code>var(--background)</code></li></ul>
+  </section>
+  <section aria-labelledby="type">
+    <h2 id="type">Tipografía</h2>
+    <p class="type-editorial">brechasrd.com</p><p>Georgia · Titular editorial del registro</p>
+    <p>Registro independiente · República Dominicana<br><small>system-ui · Cuerpo del sitio: 15px / 1.5</small></p>
+    <p><code>--font-heading: var(--font-sans)</code><br><code>--font-sans: 'Geist Variable', sans-serif</code><br><small>Geist está declarado en producción; esta vista sin fuentes externas muestra las familias de sistema.</small></p>
+  </section>
+  <section aria-labelledby="spacing">
+    <h2 id="spacing">Espaciado</h2>
+    <ul class="measure"><li><strong aria-hidden="true" style="width:240px"></strong>Menú lateral (escritorio)<code>240px</code></li><li><strong aria-hidden="true" style="width:32px"></strong>Margen interior del shell<code>32px</code></li><li><strong aria-hidden="true" style="width:16px"></strong>Separación de herramientas<code>16px</code></li><li><strong aria-hidden="true" style="width:24px"></strong>Pie (relleno vertical)<code>24px</code></li><li><strong aria-hidden="true" style="width:12px"></strong>Pie (separación)<code>12px</code></li><li><strong aria-hidden="true" style="width:13px"></strong>Celda (vertical)<code>13px</code></li><li><strong aria-hidden="true" style="width:8px"></strong>Celda (horizontal)<code>8px</code></li><li><strong aria-hidden="true" style="width:44px"></strong>Control (alto mínimo)<code>44px</code></li></ul>
+  </section>
+  <section aria-labelledby="radii">
+    <h2 id="radii">Radios</h2>
+    <ul class="radius"><li><span aria-hidden="true" style="border-radius:var(--radius)"></span><b>--radius</b><code>0.625rem</code></li><li><span aria-hidden="true" style="border-radius:var(--radius-sm)"></span><b>--radius-sm</b><code>calc(var(--radius) * 0.6)</code></li><li><span aria-hidden="true" style="border-radius:var(--radius-md)"></span><b>--radius-md</b><code>calc(var(--radius) * 0.8)</code></li><li><span aria-hidden="true" style="border-radius:var(--radius-lg)"></span><b>--radius-lg</b><code>var(--radius)</code></li><li><span aria-hidden="true" style="border-radius:var(--radius-xl)"></span><b>--radius-xl</b><code>calc(var(--radius) * 1.4)</code></li><li><span aria-hidden="true" style="border-radius:var(--radius-2xl)"></span><b>--radius-2xl</b><code>calc(var(--radius) * 1.8)</code></li><li><span aria-hidden="true" style="border-radius:var(--radius-3xl)"></span><b>--radius-3xl</b><code>calc(var(--radius) * 2.2)</code></li><li><span aria-hidden="true" style="border-radius:var(--radius-4xl)"></span><b>--radius-4xl</b><code>calc(var(--radius) * 2.6)</code></li></ul>
+    <h3>Valores literales</h3>
+    <ul class="radius"><li><span aria-hidden="true" style="border-radius:4px"></span>Control<code>4px</code></li><li><span aria-hidden="true" style="border-radius:6px"></span>Tarjeta<code>6px</code></li><li><span aria-hidden="true" style="border-radius:999px"></span>Selector de tema<code>999px</code></li></ul>
+  </section>
+  <section aria-labelledby="shadows"><h2 id="shadows">Sombras</h2><p>No se encontraron tokens de elevación. El buscador declara <code>box-shadow: none</code>; los anillos de foco de shadcn no son sombras de elevación.</p></section>
+  <section aria-labelledby="motion">
+    <h2 id="motion">Movimiento</h2>
+    <div class="motion-example"><svg class="motion-mark" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="145 52 940 1170" aria-hidden="true" fill="none"><defs><clipPath id="upper"><path d="M0 0h1230v632H0z"/></clipPath><clipPath id="lower"><path d="M0 670h1230v560H0z"/></clipPath></defs><g stroke-width="58" stroke-linecap="round"><path pathLength="1" style="--line:0" d="M299 326Q413 157 606 119" stroke="#002D62"/><path pathLength="1" style="--line:1" d="M221 524C309 384 450 251 604 213" stroke="#002D62"/><path pathLength="1" style="--line:2" d="M252 633Q409 367 600 310" stroke="#002D62"/><path pathLength="1" style="--line:3" d="M352 633Q469 440 601 405" stroke="#002D62"/><path pathLength="1" style="--line:4" d="M452 633Q534 512 601 502" stroke="#002D62"/><path pathLength="1" style="--line:5" d="M592 720C553 821 509 965 583 1034" stroke="#002D62"/><path pathLength="1" style="--line:6" clip-path="url(#lower)" d="M767 672Q767 877 660 968" stroke="#002D62"/><path pathLength="1" style="--line:7" clip-path="url(#lower)" d="M857 670Q850 974 657 1080" stroke="#002D62"/><path pathLength="1" style="--line:8" clip-path="url(#lower)" d="M949 670C952 859 849 1105 663 1168" stroke="#002D62"/><path pathLength="1" style="--line:0" d="M669 108Q898 79 1024 349" stroke="#CE1126"/><path pathLength="1" style="--line:1" d="M666 207Q927 187 1024 573" stroke="#CE1126"/><path pathLength="1" style="--line:2" clip-path="url(#upper)" d="M664 304Q873 287 948 633" stroke="#CE1126"/><path pathLength="1" style="--line:3" clip-path="url(#upper)" d="M662 402Q800 403 853 633" stroke="#CE1126"/><path pathLength="1" style="--line:4" clip-path="url(#upper)" d="M662 500Q738 516 768 633" stroke="#CE1126"/><path pathLength="1" style="--line:5" d="M246 669Q218 729 203 795" stroke="#CE1126"/><path pathLength="1" style="--line:6" d="M338 669Q250 851 261 966" stroke="#CE1126"/><path pathLength="1" style="--line:7" d="M434 669Q303 947 394 1104" stroke="#CE1126"/><path pathLength="1" style="--line:8" d="M647 838C663 757 720 636 638 606C552 573 474 777 454 908C430 1035 490 1114 575 1144" stroke="#CE1126"/></g></svg><a href="#components">Ver componentes</a></div>
+    <p>Al pasar el puntero o enfocar el enlace: opacidad y desplazamiento de 180ms <code>ease</code>, como en la apertura móvil. Con movimiento reducido, el foco muestra el estado final sin transición.</p>
+    <ul>
+      <li>Tema y filtros: 160ms <code>ease</code>.</li>
+      <li>Buscador: borde a 220ms <code>ease</code>; icono a 180ms <code>ease</code> y trazo interior a 240ms <code>cubic-bezier(0.22, 1, 0.36, 1)</code>.</li>
+      <li>Huella: 0.85s, con 35ms entre trazos. Revelado editorial: 0.6s tras 0.3s. Ambos se desactivan con movimiento reducido.</li>
+    </ul>
+  </section>
+  <section aria-labelledby="components">
+    <h2 id="components">Componentes</h2>
+    <div class="controls">
+      <input class="control" type="search" aria-label="Muestra de buscador" placeholder="Buscar organización o dato…">
+      <span class="control">Filtros</span>
+      <span class="toggle" role="img" aria-label="Muestra del selector de tema en estado oscuro"><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></span>
+    </div>
+    <nav class="sample-links" aria-label="Ejemplo de navegación del sitio">
+      <a aria-current="page" href="https://brechasrd.com/">Brechas</a><a href="https://brechasrd.com/alertas/">Alertas</a><a href="https://brechasrd.com/estadisticas/">Estadísticas</a>
+    </nav>
+    <p><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Medio <small>· Ejemplo de indicador de riesgo</small></p>
+    <div class="table-scroll" role="region" aria-label="Muestra de tabla del registro" tabindex="0">
+      <table><thead><tr><th scope="col">Fecha</th><th scope="col">Organización</th><th scope="col">Datos afectados</th><th scope="col">Riesgo</th></tr></thead>
+      <tbody><tr><td colspan="4"><strong>Aún no hay incidentes publicados</strong><br><small>El registro solo muestra casos sustentados por fuentes verificables.</small></td></tr></tbody></table>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "5zdlujlg",
+      "file": "01-registro-nocturno.html",
+      "selector": "body > div > main > header > div",
+      "excerpt": "",
+      "comment": "Elimina el recuadro blanco detrás de la huella. Quiero únicamente el logo con fondo transparente, integrado directamente sobre el fondo oscuro. Conserva sus colores dominicanos y la animación progresiva de sus líneas.",
+      "createdAt": "2026-12-24T17:46:59.576Z",
+      "status": "resolved",
+      "sentAt": "2026-12-24T17:46:59.607Z",
+      "resolvedAt": "2026-12-24T17:57:14.249Z",
+      "resolution": "Eliminé el recuadro blanco del artboard; la huella conserva el fondo transparente, los colores dominicanos y el trazado animado."
+    }
+  ]
+}

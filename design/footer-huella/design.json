@@ -1,0 +1,27 @@
+{
+  "title": "Pie de página con huella · BrechasRD",
+  "brief": "Tres propuestas para un pie oscuro con la huella de BrechasRD, navegación del sitio y enlaces a Brechas en otros países. Firma y franja incluye una demo de entrada con huella una vez por sesión.",
+  "artboards": [
+    {
+      "file": "01-huella-de-fondo.html",
+      "title": "Huella de fondo",
+      "tradeoff": "La más cercana a la referencia: marca, navegación y países en una sola franja. Los países quedan a la vista, aunque los enlaces se reparten en más columnas.",
+      "width": 1440,
+      "height": 760
+    },
+    {
+      "file": "02-firma-y-franja.html",
+      "title": "Firma y franja",
+      "tradeoff": "La marca y la huella ocupan una cabecera centrada; los países ganan una franja propia. La separación es más clara, a cambio de un pie más alto.",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "file": "03-indice-editorial.html",
+      "title": "Índice editorial",
+      "tradeoff": "La huella queda en un panel de marca y las filas separan cada grupo del índice. Se escanea bien y apila sin ocultar enlaces; pierde el efecto de una sola imagen a todo lo ancho.",
+      "width": 1440,
+      "height": 800
+    }
+  ]
+}

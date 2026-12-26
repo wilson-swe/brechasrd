@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "comments": [
+    {
+      "id": "89qusjni",
+      "file": "01-huella-de-fondo.html",
+      "selector": "body > footer > div:nth-of-type(2) > div > header > h1 > a",
+      "excerpt": "brechasrd.com",
+      "comment": "que las letras se vean entera no con esa m cortada abajo",
+      "createdAt": "2026-12-26T17:34:16.489Z",
+      "status": "resolved",
+      "sentAt": "2026-12-26T17:34:16.517Z",
+      "resolvedAt": "2026-12-26T17:42:39.245Z",
+      "resolution": "Aumenté el interlineado de la marca para evitar que se recorten las letras."
+    },
+    {
+      "id": "y0ex2qkj",
+      "file": "01-huella-de-fondo.html",
+      "selector": "body > footer > div:nth-of-type(2)",
+      "excerpt": "brechasrd.com Registro independiente · República Dominicana Registro Brechas Estadísticas Alertas Proyecto Cómo verificamos Reportar En otros países Brechas España ↗ (se abre en una pestaña nueva) Brechas Argentina ↗ (se abre en una pestaña nueva) Brechas México ↗ (se abre en una pestaña nueva) Brec",
+      "comment": "pon eso arriba y pon los paises con las bandera abajo de las brechas",
+      "createdAt": "2026-12-26T17:34:51.594Z",
+      "status": "resolved",
+      "sentAt": "2026-12-26T17:34:51.619Z",
+      "resolvedAt": "2026-12-26T17:48:54.466Z",
+      "resolution": "Organicé la marca y navegación arriba, puse los países y banderas abajo en fila y añadí una huella azul de resplandor suave."
+    },
+    {
+      "id": "etnpqtu7",
+      "file": "01-huella-de-fondo.html",
+      "selector": "body > footer > div:nth-of-type(2) > div > nav:nth-of-type(2)",
+      "excerpt": "En otros países Brechas España ↗ (se abre en una pestaña nueva) Brechas Argentina ↗ (se abre en una pestaña nueva) Brechas México ↗ (se abre en una pestaña nueva) Brechas Uruguay ↗ (se abre en una pestaña nueva)",
+      "comment": "pon esto abajo en horizontal y con las banderas",
+      "createdAt": "2026-12-26T17:35:11.223Z",
+      "status": "resolved",
+      "sentAt": "2026-12-26T17:35:11.254Z",
+      "resolvedAt": "2026-12-26T17:48:54.466Z",
+      "resolution": "Organicé la marca y navegación arriba, puse los países y banderas abajo en fila y añadí una huella azul de resplandor suave."
+    },
+    {
+      "id": "1x8wqvhk",
+      "file": "01-huella-de-fondo.html",
+      "selector": "body > footer > div:nth-of-type(2) > div > header > h1",
+      "excerpt": "brechasrd.com",
+      "comment": "creo que tambien esto lo podrias poner arriba un poco mas pequeno y con su logo al lado en la izquierda",
+      "createdAt": "2026-12-26T17:36:06.495Z",
+      "status": "resolved",
+      "sentAt": "2026-12-26T17:36:06.505Z",
+      "resolvedAt": "2026-12-26T17:48:54.466Z",
+      "resolution": "Organicé la marca y navegación arriba, puse los países y banderas abajo en fila y añadí una huella azul de resplandor suave."
+    },
+    {
+      "id": "ngdlam5t",
+      "file": "01-huella-de-fondo.html",
+      "selector": "body > footer",
+      "excerpt": "brechasrd.com Registro independiente · República Dominicana Registro Brechas Estadísticas Alertas Proyecto Cómo verificamos Reportar En otros países Brechas España ↗ (se abre en una pestaña nueva) Brechas Argentina ↗ (se abre en una pestaña nueva) Brechas México ↗ (se abre en una pestaña nueva) Brec",
+      "comment": "la imagen de la huella atras podrias hacerla como la huella suavemente radiando en azul oscuro",
+      "createdAt": "2026-12-26T17:37:17.688Z",
+      "status": "resolved",
+      "sentAt": "2026-12-26T17:37:17.714Z",
+      "resolvedAt": "2026-12-26T17:48:54.466Z",
+      "resolution": "Organicé la marca y navegación arriba, puse los países y banderas abajo en fila y añadí una huella azul de resplandor suave."
+    }
+  ]
+}
