@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "chosen": "02-mesa-de-datos.html",
+  "handoffs": {
+    "02-mesa-de-datos.html": {
+      "status": "implemented",
+      "queued": false,
+      "sentAt": "2026-12-26T22:41:19.733Z",
+      "startedAt": null,
+      "implementedAt": "2026-12-26T22:41:52.488Z",
+      "note": "Implementada y fusionada en el PR de estadísticas."
+    },
+    "01-informe-editorial.html": {
+      "status": "in_progress",
+      "queued": false,
+      "sentAt": "2026-12-26T21:29:56.986Z",
+      "startedAt": "2026-12-26T21:30:03.526Z",
+      "implementedAt": null,
+      "note": "Sustituido por Mesa de datos a petición del usuario; no se implementará esta alternativa."
+    }
+  }
+}

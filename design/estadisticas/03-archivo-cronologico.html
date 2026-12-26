@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es-DO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estadísticas · Archivo cronológico · BrechasRD</title>
+<style>
+:root{color-scheme:light;--paper:#fcfaf7;--ink:#171d27;--muted:#4d5666;--line:#a5abb5;--blue:#002d62;--red:#ce1126;--reg-focus:#1a5fb4;--bar:var(--blue)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--reg-focus);outline-offset:3px}
+.wrap{width:min(100%,1064px);margin-inline:auto;padding-inline:32px}
+.mast{border-bottom:1px solid var(--line)}
+.mast .wrap,.end .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 24px;padding-block:8px}
+.brand{font:25px Georgia,serif;letter-spacing:-.045em}
+.brand::before{content:"";display:inline-block;width:12px;height:3px;margin-inline-end:8px;vertical-align:middle;background:var(--red)}
+.kicker{display:block;margin:0 0 8px;color:var(--muted);font-size:.8rem;font-weight:650;letter-spacing:.06em;text-transform:uppercase}
+h1,h2,h3{margin:0;font-weight:400;font-family:Georgia,serif;overflow-wrap:break-word}
+h1{font-size:clamp(2.6rem,6vw,4.8rem);line-height:1;letter-spacing:-.045em}
+h2{font-size:1.55rem;line-height:1.2}
+p{margin:0}
+.lead{max-width:56ch;color:var(--muted);margin-top:12px}
+.num{font-variant-numeric:tabular-nums}
+.muted,figcaption{color:var(--muted)}
+.end{border-top:1px solid var(--line);margin-top:32px;color:var(--muted)}
+.end a,.mast a,.jump a{display:inline-flex;align-items:center;min-height:44px}
+a:hover,a:focus-visible{text-decoration-thickness:2px}
+.skip{position:fixed;inset:8px auto auto 8px;z-index:3;transform:translateY(-150%);padding:12px;background:var(--paper)}
+.skip:focus{transform:none}
+figure,dl,dd{margin:0}
+.clean,.bars,.limits{list-style:none;padding:0;margin:0}
+.bars{display:grid;gap:8px;margin-top:16px}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.bars b{font-variant-numeric:tabular-nums}
+.track{grid-column:1/-1;height:6px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;background:var(--bar)}
+.grid{display:grid;gap:24px}
+.grid>*{min-width:0}
+.rank{margin-top:12px}
+.rank div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-block:8px;border-bottom:1px solid var(--line)}
+.rank dd{font-weight:650}
+.limits li{padding-block:12px;border-top:1px solid var(--line)}
+.limits strong{display:block}
+.limits p{margin-top:4px;color:var(--muted)}
+summary{cursor:pointer;min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+  a{transition:text-decoration-color 160ms ease}
+  @supports selector(details::details-content){
+    details::details-content{opacity:0;translate:0 -4px;transition:opacity 160ms ease,translate 160ms ease,content-visibility 160ms allow-discrete}
+    details[open]::details-content{opacity:1;translate:none}
+  }
+}
+@media(max-width:780px){.wrap{padding-inline:18px}}
+
+.intro{padding-block:52px 24px}
+.arch{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start;gap:32px}
+.spine{border-top:3px solid var(--blue)}
+.spine h2{margin:16px 0}
+.chapter{border-top:1px solid var(--line)}
+.chapter:last-child{border-bottom:1px solid var(--line)}
+.chapter summary{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;padding-block:12px;list-style:none}
+.chapter summary::-webkit-details-marker{display:none}
+.year{font:1.55rem Georgia,serif}
+.sign{color:var(--blue);font-size:1.3rem;line-height:1;text-align:center}
+.sign::before{content:"+"}.chapter[open] .sign::before{content:"−"}
+.chapter[open] summary{color:var(--blue)}
+.event-list{padding:0 0 12px 32px}
+.event-list li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding-block:8px;border-top:1px solid var(--line)}
+.event-list time{color:var(--muted)}
+.event-list span{display:block;color:var(--muted)}
+.index .counter{padding:16px;background:var(--blue);color:var(--paper);margin-bottom:24px;border-radius:6px}
+.counter b{display:block;font:400 clamp(2rem,4.5vw,3.4rem)/1.08 Georgia,serif}
+.counter p{margin-top:8px}
+.index section+section{margin-top:24px}
+.notes{margin-top:32px;padding-top:16px;border-top:1px solid var(--line)}
+.notes .lead{margin-bottom:16px}
+@media(max-width:780px){.arch{grid-template-columns:minmax(0,1fr)}.intro{padding-top:32px}}
+@media(max-width:440px){.event-list{padding-left:0}}
+
+</style>
+</head>
+<body id="inicio">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="mast"><div class="wrap"><span class="brand">BrechasRD</span><a href="#alcance">Qué cubre el archivo ↓</a></div></header>
+<main class="wrap" id="contenido" tabindex="-1">
+
+<header class="intro"><span class="kicker">Archivo cronológico · 2022–2026</span><h1>Estadísticas</h1><p class="lead">Abre un año para ver qué tipos de incidente se documentaron y en qué sectores.</p></header>
+<div class="grid arch">
+  <section class="spine" aria-labelledby="anios"><h2 id="anios">Años documentados</h2>
+  <details class="chapter" open><summary><span class="sign" aria-hidden="true"></span><span class="year">2026</span><span class="num">1 ficha</span></summary><ul class="clean event-list" role="list"><li><time datetime="2026-09-16">16 sep</time><div><strong>Exposición de datos</strong><span>Telecomunicaciones</span></div></li></ul></details>
+<details class="chapter"><summary><span class="sign" aria-hidden="true"></span><span class="year">2025</span><span class="num">2 fichas</span></summary><ul class="clean event-list" role="list"><li><time datetime="2025-09-20">20 sep</time><div><strong>Ataque de denegación de servicio (DDoS)</strong><span>Gobierno</span></div></li>
+<li><time datetime="2025-03-13">13 mar</time><div><strong>Ransomware</strong><span>Energía</span></div></li></ul></details>
+<details class="chapter"><summary><span class="sign" aria-hidden="true"></span><span class="year">2024</span><span class="num">4 fichas</span></summary><ul class="clean event-list" role="list"><li><time datetime="2024-04-13">13 abr</time><div><strong>Filtración de datos</strong><span>Salud</span></div></li>
+<li><time datetime="2024-04-10">10 abr</time><div><strong>Acceso no autorizado</strong><span>Gobierno</span></div></li>
+<li><time datetime="2024-03-07">7 mar</time><div><strong>Ransomware</strong><span>Gobierno</span></div></li>
+<li><time datetime="2024-02-07">7 feb</time><div><strong>Suplantación de identidad</strong><span>Gobierno</span></div></li></ul></details>
+<details class="chapter"><summary><span class="sign" aria-hidden="true"></span><span class="year">2023</span><span class="num">1 ficha</span></summary><ul class="clean event-list" role="list"><li><time datetime="2023-09-14">14 sep</time><div><strong>Ransomware</strong><span>Gobierno</span></div></li></ul></details>
+<details class="chapter"><summary><span class="sign" aria-hidden="true"></span><span class="year">2022</span><span class="num">1 ficha</span></summary><ul class="clean event-list" role="list"><li><time datetime="2022-08-18">18 ago</time><div><strong>Ransomware</strong><span>Gobierno</span></div></li></ul></details>
+  <p class="lead">Solo años con fichas, del más reciente al más antiguo.</p></section>
+  <aside class="index" aria-label="Resumen del archivo">
+    <div class="counter"><b>9</b> fichas verificadas<p>Publicación más reciente: <time datetime="2026-09-16">16 sep 2026</time></p></div>
+    <section aria-labelledby="sectores"><h2 id="sectores">Índice por sector</h2><dl class="rank"><div><dt>Gobierno</dt><dd class="num">6</dd></div>
+<div><dt>Energía</dt><dd class="num">1</dd></div>
+<div><dt>Salud</dt><dd class="num">1</dd></div>
+<div><dt>Telecomunicaciones</dt><dd class="num">1</dd></div></dl></section>
+    <section aria-labelledby="tipos"><h2 id="tipos">Índice por tipo</h2><dl class="rank"><div><dt>Ransomware</dt><dd class="num">4</dd></div>
+<div><dt>Acceso no autorizado</dt><dd class="num">1</dd></div>
+<div><dt>Ataque de denegación de servicio (DDoS)</dt><dd class="num">1</dd></div>
+<div><dt>Exposición de datos</dt><dd class="num">1</dd></div>
+<div><dt>Filtración de datos</dt><dd class="num">1</dd></div>
+<div><dt>Suplantación de identidad</dt><dd class="num">1</dd></div></dl></section>
+  </aside>
+</div>
+<section class="notes" aria-labelledby="alcance"><span class="kicker">Nota del archivo</span><h2 id="alcance">Qué cubre el archivo</h2><div class="lead"><p>Solo se cuentan fichas del catálogo con estado «Verificado». El año se toma de la fecha del incidente, no de la fecha de publicación. Esto describe el registro, no el total nacional ni la evolución del riesgo.</p></div><ul class="limits" role="list">
+<li><strong>Ubicación por provincia · No disponible</strong><p>Las fichas no incluyen un campo de provincia; por eso no se muestra un mapa.</p></li>
+<li><strong>Notificaciones oficiales · No disponible</strong><p>El registro no contabiliza notificaciones oficiales.</p></li>
+<li><strong>Personas afectadas · No disponible</strong><p>Ninguna de las 9 fichas incluye esa cifra. Ausencia de dato no significa cero.</p></li>
+</ul></section>
+
+</main>
+<footer class="end"><div class="wrap"><span>BrechasRD · Registro cívico de incidentes digitales</span><a href="#inicio">Volver arriba ↑</a></div></footer>
+</body>
+</html>
