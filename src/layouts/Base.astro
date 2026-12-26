@@ -132,6 +132,9 @@ import { repository } from '../lib/public-links';
           if (target instanceof Node && (nav.contains(target) || menu.contains(target))) return;
           setMenuOpen(false);
         });
+        document.addEventListener('focusin', (event) => {
+          if (nav.hasAttribute('data-open') && event.target instanceof Node && !nav.contains(event.target) && !menu.contains(event.target)) setMenuOpen(false);
+        });
         document.addEventListener('keydown', (event) => {
           if (event.key === 'Escape' && nav.hasAttribute('data-open')) setMenuOpen(false, true);
         });

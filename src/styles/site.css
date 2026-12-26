@@ -148,6 +148,7 @@ html[data-theme=light] .site-footer a:focus-visible { outline-color: #1a5fb4; }
 @media(max-width:780px){
   :root{--rail:0px;--mobile-bar:62px}
   .mobile-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;min-height:var(--mobile-bar);padding:0 18px;border-bottom:1px solid var(--line);background:var(--paper)}
+  .skip:focus{z-index:6}
   .mobile-bar a{font:24px Georgia,serif}
   .mobile-bar #menu{display:inline-grid;place-items:center;width:44px;padding:0;background:transparent;color:var(--ink)}
   .menu-icon{position:relative;display:block;width:22px;height:16px}
