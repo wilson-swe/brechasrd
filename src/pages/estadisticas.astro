@@ -1,11 +1,83 @@
 ---
+import StatisticsBars from '../components/StatisticsBars.astro';
+import { formatIncidentDate } from '../components/RegistryModel';
 import Base from '../layouts/Base.astro';
 import { incidents } from '../lib/incidents';
-const records = incidents.filter(incident => incident.status === 'verificado');
-const byYear = new Map<string, number>();
-for (const record of records) {
-  const year = record.incidentDate.slice(0, 4);
-  byYear.set(year, (byYear.get(year) ?? 0) + 1);
-}
+import { summarizeStatistics } from '../lib/statistics';
+import '../styles/estadisticas.css';
+
+const { total, latestPublication, byYear, bySector, byType, withAffectedPeople } = summarizeStatistics(incidents);
+const firstYear = byYear.at(0)?.[0];
+const lastYear = byYear.at(-1)?.[0];
+const yearRange = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`;
 ---
-<Base title="Estadísticas"><article class="prose-page"><h1>Estadísticas</h1><p>Solo contamos las fichas verificadas del registro. Estas cifras no estiman todos los incidentes del país.</p>{records.length ? <ul>{[...byYear].map(([year, count]) => <li>{year}: {count}</li>)}</ul> : <p>No hay registros verificados publicados para calcular estadísticas.</p>}</article></Base>
+<Base title="Estadísticas" description="Estadísticas de las fichas verificadas de BrechasRD por año, sector y tipo de incidente. No son una estimación nacional.">
+  <article class="stats-page">
+    <nav class="stats-jump" aria-label="Secciones de estadísticas">
+      {total > 0 && <><a href="#anios">Años</a><a href="#sectores">Desgloses</a></>}
+      <a href="#alcance">Alcance</a>
+    </nav>
+
+    <header class="stats-intro">
+      <p class="stats-kicker">Mesa de datos · BrechasRD</p>
+      <h1>Estadísticas</h1>
+      <p class="stats-lead">Solo fichas verificadas del registro de República Dominicana. No es una estimación nacional.</p>
+    </header>
+
+    {total > 0 ? (
+      <>
+        <dl class="stats-metrics">
+          <div><dt>Fichas verificadas</dt><dd>{total}</dd></div>
+          <div><dt>Sectores documentados</dt><dd>{bySector.length}</dd></div>
+          <div><dt>Tipos de incidente</dt><dd>{byType.length}</dd></div>
+        </dl>
+
+        <div class="stats-dashboard">
+          <section class="stats-time" id="anios" aria-labelledby="anios-titulo" tabindex="-1">
+            <div>
+              <p class="stats-kicker">Serie del catálogo · {yearRange}</p>
+              <h2 id="anios-titulo">Fichas por año</h2>
+              <p class="stats-lead">Solo años con fichas.{latestPublication && (
+                <> Publicación más reciente: <time datetime={latestPublication}>{formatIncidentDate(latestPublication)}</time>.</>
+              )}</p>
+            </div>
+            <StatisticsBars rows={byYear} />
+          </section>
+          <section id="sectores" aria-labelledby="sectores-titulo" tabindex="-1">
+            <h2 id="sectores-titulo">Por sector</h2>
+            <p class="stats-lead">Fichas verificadas por sector de la organización.</p>
+            <StatisticsBars rows={bySector} />
+          </section>
+          <section aria-labelledby="tipos-titulo">
+            <h2 id="tipos-titulo">Por tipo de incidente</h2>
+            <p class="stats-lead">Una clasificación por ficha verificada.</p>
+            <StatisticsBars rows={byType} />
+          </section>
+        </div>
+      </>
+    ) : (
+      <p class="stats-empty">No hay registros verificados publicados para calcular estadísticas.</p>
+    )}
+
+    <details class="stats-audit">
+      <summary>Cómo se hizo el recuento</summary>
+      <p>Solo se cuentan fichas del catálogo con estado «Verificado». El año se toma de la fecha del incidente, no de la fecha de publicación. Esto describe el registro, no el total nacional ni la evolución del riesgo.</p>
+    </details>
+
+    <section class="stats-scope" id="alcance" aria-labelledby="alcance-titulo" tabindex="-1">
+      <h2 id="alcance-titulo">Datos que el registro no ofrece</h2>
+      <ul role="list">
+        <li><strong>Ubicación por provincia · No disponible</strong><p>Las fichas no incluyen un campo de provincia; por eso no se muestra un mapa.</p></li>
+        <li><strong>Notificaciones oficiales · No disponible</strong><p>El registro no contabiliza notificaciones oficiales.</p></li>
+        <li>
+          <strong>Personas afectadas · Total no disponible</strong>
+          <p>{withAffectedPeople > 0
+            ? 'Las cifras de cada incidente no permiten calcular un total de personas distintas.'
+            : total > 0
+              ? 'Ninguna ficha verificada incluye esa cifra. Ausencia de dato no significa cero.'
+              : 'El registro no permite calcular esa cifra. Ausencia de dato no significa cero.'}</p>
+        </li>
+      </ul>
+    </section>
+  </article>
+</Base>
