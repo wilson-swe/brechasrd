@@ -126,6 +126,14 @@ html[data-theme=light] .site-footer a:focus-visible { outline-color: #1a5fb4; }
 @media (max-width: 900px) {
   .footer-directory { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 780px) {
+  .site-footer .countries ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+  }
+  .site-footer .countries li { min-width: 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .site-footer a { transition: text-decoration-color 160ms ease; }
   .footer-imprint { animation: footer-radiance 4s ease-in-out; }
