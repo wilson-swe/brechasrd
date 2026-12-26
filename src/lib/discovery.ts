@@ -8,20 +8,42 @@ import { isSourceActive, type SourceGrant } from "./sources.ts";
 
 export const MAX_FEED_BYTES = 512 * 1024;
 export const MAX_TITLE_LENGTH = 300;
-const MAX_EXTERNAL_ID_LENGTH = 300;
+export const MAX_EXTERNAL_ID_LENGTH = 300;
 
 export const BREACH_KEYWORDS = [
   "filtracion",
   "brecha",
   "ciberataque",
+  "ataque cibernetico",
+  "ataque informatico",
   "ransomware",
   "secuestro de informacion",
   "acceso no autorizado",
+  "acceso indebido",
   "incidente de seguridad",
+  "incidente cibernetico",
   "phishing",
   "hackeo",
+  "hackers",
   "fuga de datos",
+  "robo de datos",
+  "robo de informacion",
+  "robo de identidad",
+  "suplantacion de identidad",
   "datos personales expuestos",
+  "datos filtrados",
+  "informacion comprometida",
+  "vulnerabilidad",
+  "vulnerabilidad critica",
+  "malware",
+  "spyware",
+  "troyano",
+  "estafa digital",
+  "fraude digital",
+  "ciberdelincuencia",
+  "cibercrimen",
+  "denegacion de servicio",
+  "ddos",
 ] as const;
 
 export interface FeedItem {

@@ -67,6 +67,7 @@ async function main(): Promise<void> {
 
   for (const source of sources) {
     if (!isSourceActive(source, today)) continue;
+    if (source.ingestible === false) continue;
     active += 1;
     if (!canRequestSource(state, source, today)) {
       skippedLimit += 1;

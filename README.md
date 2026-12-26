@@ -132,8 +132,9 @@ npm run test:e2e  # Pruebas E2E en escritorio y móvil
 ```
 
 Las herramientas editoriales privadas requieren `.ingest/sources.json` y nunca
-publican solas: `npm run ingest` solo guarda pistas privadas y `npm run review`
-abre el panel local enlazado a `127.0.0.1`.
+publican solas: `npm run ingest` solo guarda pistas privadas, `npm run review`
+abre el panel local enlazado a `127.0.0.1` y `npm run lead -- --source=editorial-research --title="..." --url="https://..."`
+agrega una pista manual ya investigada y verificada.
 
 También puedes previsualizar el build con `npm run preview`.
 
