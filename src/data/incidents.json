@@ -1,1 +1,269 @@
-[]
+[
+  {
+    "slug": "claro-exposicion-datos-2026",
+    "organization": "Claro Dominicana",
+    "title": "Exposición no autorizada de datos de clientes de Claro Dominicana",
+    "incidentDate": "2026-09-16",
+    "publishedDate": "2026-09-16",
+    "summary": "Claro Dominicana informó de una exposición no autorizada de datos de un grupo de clientes de servicios móviles individuales, que incluyó números de teléfono, cédula y tipo de servicio contratado. La empresa indicó que estos datos no permiten acceder a cuentas, realizar transacciones ni conocer el contenido de las comunicaciones; INDOTEL coordina la investigación con el CNCS.",
+    "sector": "Telecomunicaciones",
+    "type": "Exposición de datos",
+    "status": "verificado",
+    "organizationKind": "empresa",
+    "risk": "alto",
+    "compromisedData": [
+      "números de teléfono móvil",
+      "números de cédula",
+      "tipo de servicio contratado"
+    ],
+    "sources": [
+      {
+        "label": "Diario Libre (16 sep 2026)",
+        "url": "https://www.diariolibre.com/economia/telecomunicaciones/2026/09/16/claro-dominicana-informa-sobre-exposicion-de-datos/3661414"
+      },
+      {
+        "label": "Acento (16 sep 2026)",
+        "url": "https://acento.com.do/actualidad/claro-dominicana-informa-a-clientes-sobre-exposicion-no-autorizada-de-datos-9754017.html"
+      },
+      {
+        "label": "El Día (17 sep 2026)",
+        "url": "https://eldia.com.do/tienes-un-numero-claro-esto-recomienda-indotel-tras-la-filtracion-de-datos-de-clientes/"
+      }
+    ]
+  },
+  {
+    "slug": "defensa-ddos-2025",
+    "organization": "Ministerio de Defensa (MIDE)",
+    "title": "Intento de ataque masivo contra portales del Ministerio de Defensa",
+    "incidentDate": "2025-09-20",
+    "publishedDate": "2025-09-21",
+    "summary": "El Ministerio de Defensa informó que detectó y bloqueó un intento de ciberataque masivo contra sus portales institucionales orientado a agotar recursos. La entidad no reportó compromiso de información.",
+    "sector": "Gobierno",
+    "type": "Ataque de denegación de servicio (DDoS)",
+    "status": "verificado",
+    "organizationKind": "institucion",
+    "risk": "bajo",
+    "compromisedData": [
+      "sin datos comprometidos",
+      "portales institucionales (latencia temporal)"
+    ],
+    "sources": [
+      {
+        "label": "Comunicado oficial MIDE (21 sep 2025)",
+        "url": "https://mide.gob.do/ministerio-de-defensa-bloquea-intento-de-ciberataque-masivo-contra-portales-institucionales/"
+      }
+    ]
+  },
+  {
+    "slug": "edesur-ransomware-2025",
+    "organization": "Edesur Dominicana",
+    "title": "Ataque de ransomware a Edesur Dominicana",
+    "incidentDate": "2025-03-13",
+    "publishedDate": "2025-03-13",
+    "summary": "Edesur Dominicana confirmó un ataque cibernético y afirmó que no se había detectado afectación en sus servicios; dijo estar evaluando con el CSIRT-RD la veracidad y el alcance de la información que Hunters International dice poseer. Días después, un reporte de seguimiento de ransomware indicó la publicación de documentos atribuidos a la empresa, extremo no confirmado por la compañía.",
+    "sector": "Energía",
+    "type": "Ransomware",
+    "status": "verificado",
+    "organizationKind": "empresa",
+    "compromisedData": [
+      "documentos internos (reclamados por terceros, no confirmados)"
+    ],
+    "sources": [
+      {
+        "label": "Comunicado Edesur (13 mar 2025)",
+        "url": "https://www.edesur.com.do/noticias/edesur-dominicana-aclara-que-ciberataque-no-afecto-sus-operaciones/"
+      },
+      {
+        "label": "RCC Noticias (13 mar 2025)",
+        "url": "https://rccnoticias.com.do/edesur-confirma-ataque-cibernetico-pero-asegura-que-no-hay-filtracion-de-datos-314902/"
+      },
+      {
+        "label": "NewsChu (18 mar 2025)",
+        "url": "https://newschu.substack.com/p/hunters-international-ransomware"
+      }
+    ]
+  },
+  {
+    "slug": "salud-publica-filtracion-vacunacion-2024",
+    "organization": "Ministerio de Salud Pública (MSP)",
+    "title": "Sustracción de archivos de la plataforma de vacunación del Ministerio de Salud Pública",
+    "incidentDate": "2024-04-13",
+    "publishedDate": "2024-04-13",
+    "summary": "El Ministerio de Salud Pública informó que organismos de investigación indagan la sustracción de información de la plataforma de registro de vacunados contra la COVID-19, revelada por Listín Diario. Las cifras sobre el volumen difieren entre las fuentes.",
+    "sector": "Salud",
+    "type": "Filtración de datos",
+    "status": "verificado",
+    "organizationKind": "institucion",
+    "compromisedData": [
+      "nombres",
+      "teléfonos",
+      "direcciones",
+      "números de cédula",
+      "datos de vacunación"
+    ],
+    "sources": [
+      {
+        "label": "Listín Diario (13 abr 2024)",
+        "url": "https://listindiario.com/la-republica/20240413/hackean-sp-le-roban-8-mil-archivos-vacunados_803946.html"
+      },
+      {
+        "label": "Listín Diario (16 abr 2024)",
+        "url": "https://listindiario.com/la-republica/sector-salud/20240416/organismos-investigan-sustraccion-datos-plataforma-vacunados-covid_804287.html"
+      },
+      {
+        "label": "Resecurity (6 may 2024)",
+        "url": "https://www.resecurity.com/blog/article/leak-of-dominican-covid-vaccination-data-on-the-dark-web-is-enticing-for-cybercriminals-and-nation-state-actors"
+      }
+    ]
+  },
+  {
+    "slug": "dgcp-cuentas-redes-2024",
+    "organization": "Dirección General de Contrataciones Públicas (DGCP)",
+    "title": "Toma de cuentas institucionales de la DGCP en redes sociales",
+    "incidentDate": "2024-04-10",
+    "publishedDate": "2024-04-10",
+    "summary": "La Dirección General de Contrataciones Públicas informó que cuentas institucionales de Instagram y Facebook fueron tomadas por terceros y usadas para publicar amenazas. La entidad indicó que no se afectó información sensible del Estado ni de ciudadanos.",
+    "sector": "Gobierno",
+    "type": "Acceso no autorizado",
+    "status": "verificado",
+    "organizationKind": "institucion",
+    "risk": "bajo",
+    "compromisedData": [
+      "cuentas institucionales de redes sociales"
+    ],
+    "sources": [
+      {
+        "label": "Diario Libre (10 abr 2024)",
+        "url": "https://www.diariolibre.com/actualidad/nacional/2024/04/10/ataque-cibernetico-dgcp-no-afecto-informacion-clave/2669849"
+      },
+      {
+        "label": "Proceso (10 abr 2024)",
+        "url": "https://proceso.com.do/2024/04/10/hackers-penetran-cuentas-de-instagram-y-facebook-de-contrataciones-publicas-y-hacen-amenaza/"
+      }
+    ]
+  },
+  {
+    "slug": "adess-ransomware-2024",
+    "organization": "Administradora de Subsidios Sociales (ADESS)",
+    "title": "Ataque de ransomware al centro de datos de ADESS",
+    "incidentDate": "2024-03-07",
+    "publishedDate": "2024-03-08",
+    "summary": "La Administradora de Subsidios Sociales informó de un ataque cibernético atribuido a la organización cibercriminal Blackcat que afectó de forma temporal los sistemas operativos de su centro de datos; dijo haber resguardado los sistemas y mantenido el control de la data, sin confirmar filtración de datos personales.",
+    "sector": "Gobierno",
+    "type": "Ransomware",
+    "status": "verificado",
+    "organizationKind": "institucion",
+    "risk": "medio",
+    "compromisedData": [
+      "sistemas operativos del centro de datos (afectación temporal)"
+    ],
+    "sources": [
+      {
+        "label": "Comunicado oficial ADESS (13 mar 2024)",
+        "url": "https://adess.gob.do/comunicado-oficial-incidente-de-seguridad-cibernetica/"
+      },
+      {
+        "label": "Comunicado oficial ADESS (archivo web)",
+        "url": "https://web.archive.org/web/20260514095654/https://adess.gob.do/comunicado-oficial-incidente-de-seguridad-cibernetica/"
+      },
+      {
+        "label": "Listín Diario (8 mar 2024)",
+        "url": "https://listindiario.com/la-republica/gobierno/20240308/adess-informa-tomaron-medidas-mitigar-impacto-ataque-cibernetico-data-center_799053.html"
+      }
+    ]
+  },
+  {
+    "slug": "tesoreria-suplantacion-2024",
+    "organization": "Tesorería Nacional",
+    "title": "Suplantación del titular de la Tesorería Nacional tras compromiso de su teléfono",
+    "incidentDate": "2024-02-07",
+    "publishedDate": "2024-02-07",
+    "summary": "La Tesorería Nacional informó que desconocidos comprometieron el teléfono celular de su titular y están solicitando dinero a nombre del funcionario; la entidad pidió denunciar los mensajes y no responder solicitudes extrañas.",
+    "sector": "Gobierno",
+    "type": "Suplantación de identidad",
+    "status": "verificado",
+    "organizationKind": "institucion",
+    "risk": "bajo",
+    "compromisedData": [
+      "teléfono celular del titular"
+    ],
+    "sources": [
+      {
+        "label": "Informate Digital (7 feb 2024)",
+        "url": "https://informatedigital.com/hackean-celular-del-tesorero-nacional-desconocidos-piden-dinero-a-nombre-del-funcionario/"
+      },
+      {
+        "label": "Telemicro (7 feb 2024)",
+        "url": "https://ntelemicro.com/tesorero-nacional-es-victima-de-hackeo-delincuentes-exigen-dinero-a-su-nombre/"
+      }
+    ]
+  },
+  {
+    "slug": "migracion-ransomware-rhysida-2023",
+    "organization": "Dirección General de Migración (DGM)",
+    "title": "Incidente de ransomware y robo de datos en Migración",
+    "incidentDate": "2023-09-14",
+    "publishedDate": "2023-10-04",
+    "summary": "La Dirección General de Migración confirmó un incidente de ciberseguridad con exposición no autorizada de datos que puede incluir nombres, direcciones y fechas de nacimiento, y que sus sistemas no fueron cifrados. El grupo Rhysida se atribuyó el ataque.",
+    "sector": "Gobierno",
+    "type": "Ransomware",
+    "status": "verificado",
+    "organizationKind": "institucion",
+    "risk": "alto",
+    "compromisedData": [
+      "nombres",
+      "direcciones",
+      "fechas de nacimiento"
+    ],
+    "sources": [
+      {
+        "label": "Comunicado oficial DGM (5 oct 2023)",
+        "url": "https://migracion.gob.do/comunicado-oficial/"
+      },
+      {
+        "label": "Comunicado oficial DGM (archivo web)",
+        "url": "https://web.archive.org/web/20250518134301/https://migracion.gob.do/comunicado-oficial/"
+      },
+      {
+        "label": "Diario Libre (4 oct 2023)",
+        "url": "https://www.diariolibre.com/actualidad/nacional/2023/10/04/migracion-sufre-ciberataque-y-filtracion-de-datos/2481453"
+      },
+      {
+        "label": "The Record (6 oct 2023)",
+        "url": "https://therecord.media/rhysida-ransomware-gang-attacks-on-portugal-dominican-republic-governments"
+      }
+    ]
+  },
+  {
+    "slug": "iad-ransomware-2022",
+    "organization": "Instituto Agrario Dominicano (IAD)",
+    "title": "Ataque de ransomware al Instituto Agrario Dominicano",
+    "incidentDate": "2022-08-18",
+    "publishedDate": "2022-08-24",
+    "summary": "El Instituto Agrario Dominicano sufrió un ataque de ransomware que afectó servidores de la institución. El IAD y el CNCS indicaron que el Estado dominicano no contempla pagar rescates, según reportes de prensa local e internacional.",
+    "sector": "Gobierno",
+    "type": "Ransomware",
+    "status": "verificado",
+    "organizationKind": "institucion",
+    "risk": "alto",
+    "compromisedData": [
+      "bases de datos",
+      "aplicaciones",
+      "correos"
+    ],
+    "sources": [
+      {
+        "label": "BleepingComputer (24 ago 2022)",
+        "url": "https://www.bleepingcomputer.com/news/security/quantum-ransomware-attack-disrupts-govt-agency-in-dominican-republic/"
+      },
+      {
+        "label": "The Record (26 ago 2022)",
+        "url": "https://therecord.media/dominican-republic-refuses-to-pay-ransom-after-attack-on-agrarian-institute"
+      },
+      {
+        "label": "El Nacional (24 ago 2022)",
+        "url": "https://elnacional.com.do/nacionales/iad-no-negociara-con-hackers-extorsionan_468224.html"
+      }
+    ]
+  }
+]
