@@ -42,11 +42,11 @@ const PAGE_EXTRAS: Record<string, string> = {
   "/alertas/": "<h1>Alertas</h1><p>No hay alertas publicadas.</p>",
   "/estadisticas/": "<h1>Estadísticas</h1>",
   "/metodologia/":
-    "<h1>Metodología</h1><p>El canal privado de rectificación está pendiente; no uses canales públicos para enviar datos personales.</p>",
+    "<h1>Metodología</h1><p>Utiliza el canal privado de rectificación en contacto@brechasrd.com o el reporte privado del repositorio; no uses canales públicos para enviar datos personales.</p>",
   "/privacidad/":
-    "<h1>Privacidad</h1><p>Información del MVP: el registro no requiere cuenta y el canal de reportes no está habilitado.</p>",
+    "<h1>Privacidad</h1><p>Responsable: Wilson Terrero, Estados Unidos. El registro no requiere cuenta y el canal de reportes no está habilitado. Contacto: contacto@brechasrd.com.</p>",
   "/aviso-legal/":
-    "<h1>Aviso legal</h1><p>La identificación del operador y el canal de rectificación están pendientes de verificación antes del lanzamiento.</p>",
+    "<h1>Aviso legal</h1><p>Operado por Wilson Terrero, con ubicación en Estados Unidos. Escribe a contacto@brechasrd.com o utiliza el reporte privado del repositorio para correcciones.</p>",
   "/reportar/":
     "<h1>Reportar un incidente</h1><p>Canal de recepción aún no disponible. Esta página no solicita ni transmite información.</p>",
 };

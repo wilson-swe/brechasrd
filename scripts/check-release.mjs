@@ -189,28 +189,32 @@ function checkPageContent(filePath, pagePath, html, issues) {
   }
   if (
     pagePath === "/privacidad/" &&
-    !html.includes("el canal de reportes no está habilitado")
+    (!html.includes("el canal de reportes no está habilitado") ||
+      !html.includes("Wilson Terrero, Estados Unidos") ||
+      !html.includes("contacto@brechasrd.com"))
   ) {
     issues.push(
-      `privacidad: ${display} no indica que el canal de reportes no está habilitado`,
+      `privacidad: ${display} debe mantener el canal de reportes deshabilitado e identificar al responsable`,
     );
   }
   if (
     pagePath === "/metodologia/" &&
-    !html.includes("canal privado de rectificación está pendiente")
+    (!html.includes("canal privado de rectificación") ||
+      !html.includes("contacto@brechasrd.com") ||
+      !html.includes("reporte privado del repositorio"))
   ) {
     issues.push(
-      `metodologia: ${display} no indica que el canal de rectificación está pendiente`,
+      `metodologia: ${display} debe indicar el canal privado de rectificación`,
     );
   }
   if (
     pagePath === "/aviso-legal/" &&
-    !html.includes(
-      "La identificación del operador y el canal de rectificación están pendientes de verificación antes del lanzamiento.",
-    )
+    (!html.includes("Wilson Terrero, con ubicación en Estados Unidos") ||
+      !html.includes("contacto@brechasrd.com") ||
+      !html.includes("reporte privado del repositorio"))
   ) {
     issues.push(
-      `aviso-legal: ${display} no indica que la identificación del operador y el canal de rectificación están pendientes`,
+      `aviso-legal: ${display} debe identificar al operador y el canal privado de rectificación`,
     );
   }
 }

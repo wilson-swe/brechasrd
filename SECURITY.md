@@ -12,12 +12,10 @@ como parte de un reporte de seguridad.
 
 ## Cómo reportar una vulnerabilidad
 
-Este repositorio no publica una dirección de correo ni un contacto inventado.
-
-Cuando el repositorio de GitHub esté disponible, utiliza el reporte privado de
-vulnerabilidades de GitHub (por ejemplo, la sección Security del repositorio)
-si está habilitado. No abras un issue público con detalles explotables antes de
-que los mantenedores puedan evaluar el reporte.
+Para vulnerabilidades, utiliza el reporte privado de vulnerabilidades de GitHub
+en este repositorio. También puedes escribir a contacto@brechasrd.com indicando
+que se trata de un asunto de seguridad. No abras un issue público con detalles
+explotables antes de que los mantenedores puedan evaluar el reporte.
 
 Un reporte útil incluye:
 

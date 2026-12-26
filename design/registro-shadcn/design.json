@@ -1,0 +1,13 @@
+{
+  "title": "BrechasRD · Registro y shadcn/ui",
+  "brief": "Mantener la identidad aprobada y mejorar los controles del registro antes de incorporar shadcn/ui.",
+  "artboards": [
+    {
+      "file": "01-registro.html",
+      "title": "Registro refinado",
+      "tradeoff": "Mantiene la estructura editorial y prioriza controles claros; no presenta una nueva identidad visual.",
+      "width": 1440,
+      "height": 900
+    }
+  ]
+}

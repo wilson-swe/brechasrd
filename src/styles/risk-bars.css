@@ -1,0 +1,7 @@
+.registry .tab-count{display:inline-block;margin-left:.3rem;padding:.1rem .4rem;border-radius:6px;background:var(--reg-line);font-size:.75rem}
+.registry .registry-risk{border:0;border-radius:0;background:none!important;padding:0;gap:.45rem}
+.registry .risk-bars{display:inline-flex;align-items:flex-end;gap:2px;height:14px;color:var(--muted)}
+.registry .risk-bars i{width:3px;background:currentColor;opacity:.22}
+.registry .risk-bars i:nth-child(1){height:4px}.registry .risk-bars i:nth-child(2){height:7px}.registry .risk-bars i:nth-child(3){height:10px}.registry .risk-bars i:nth-child(4){height:13px}
+.registry .registry-risk[data-risk=bajo] .risk-bars{color:#2f9e6b}.registry .registry-risk[data-risk=medio] .risk-bars{color:#d89418}.registry .registry-risk[data-risk=alto] .risk-bars,.registry .registry-risk[data-risk=muy-alto] .risk-bars{color:#ed4545}
+.registry .registry-risk[data-risk=bajo] i:nth-child(-n+1),.registry .registry-risk[data-risk=medio] i:nth-child(-n+2),.registry .registry-risk[data-risk=alto] i:nth-child(-n+3),.registry .registry-risk[data-risk=muy-alto] i{opacity:1}

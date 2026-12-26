@@ -1,5 +1,7 @@
 ---
 import { STATUS_LABELS } from "../lib/incidents";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
 import type { RegistryIncident } from "./RegistryModel";
 import {
   EMPTY_STATE_BY_VIEW,
@@ -26,6 +28,11 @@ const clientPayload = JSON.stringify(toClientRecords(incidents))
   .replace(/>/g, "\\u003e")
   .replace(/&/g, "\\u0026");
 const empty = EMPTY_STATE_BY_VIEW.brechas;
+const counts = {
+  brechas: incidents.length,
+  empresas: new Set(incidents.filter((item) => item.organizationKind === 'empresa').map((item) => item.organization)).size,
+  instituciones: new Set(incidents.filter((item) => item.organizationKind === 'institucion').map((item) => item.organization)).size,
+};
 ---
 <section
   id="registro"
@@ -44,23 +51,36 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
             data-view={view.id}
             aria-current={index === 0 ? "true" : undefined}
           >
-            {view.label}
+            {view.label} <span class="tab-count">{counts[view.id]}</span>
           </a>
         ))
       }
     </nav>
     <form class="search" role="search" method="get" action="/#registro" data-registry-search>
-      <span aria-hidden="true">⌕</span>
-      <input
+      <button
+        type="button"
+        class="search-icon"
+        aria-label="Enfocar el buscador"
+        data-registry-search-focus
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+        </svg>
+      </button>
+      <Input
         type="search"
         name="q"
         aria-label="Buscar en el registro"
         placeholder="Buscar organización o dato…"
       />
+      <Button type="button" variant="ghost" className="filter-toggle" aria-expanded="false" aria-controls="registry-filters" data-registry-filter-toggle>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+        Filtros
+      </Button>
     </form>
   </div>
-  <details hidden data-registry-filters>
-    <summary>Filtros</summary>
+  <div id="registry-filters" hidden inert data-registry-filters>
     <div class="filters">
       <label>Desde<input type="date" name="desde" /></label>
       <label>Hasta<input type="date" name="hasta" /></label>
@@ -86,7 +106,7 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
         </select>
       </label>
     </div>
-  </details>
+  </div>
   <div class="scroll" tabindex="0" role="region" aria-label="Tabla del registro">
     <table aria-label="Incidentes publicados">
       <thead>
@@ -116,7 +136,7 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
                   <td>{incident.compromisedData.join(", ")}</td>
                   <td>
                     <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
-                      {riskLabel(risk)}
+                      <span class="risk-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{riskLabel(risk)}
                     </span>
                   </td>
                 </tr>
@@ -164,7 +184,8 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
     const rows = root.querySelector<HTMLTableSectionElement>("[data-registry-rows]");
     const status = root.querySelector<HTMLElement>("[data-registry-status]");
     const searchForm = root.querySelector<HTMLFormElement>("[data-registry-search]");
-    const filters = root.querySelector<HTMLDetailsElement>("[data-registry-filters]");
+    const filters = root.querySelector<HTMLElement>("[data-registry-filters]");
+    const filterToggle = root.querySelector<HTMLButtonElement>("[data-registry-filter-toggle]");
     const qInput = root.querySelector<HTMLInputElement>('input[name="q"]');
     const fromInput = root.querySelector<HTMLInputElement>('input[name="desde"]');
     const toInput = root.querySelector<HTMLInputElement>('input[name="hasta"]');
@@ -253,7 +274,11 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
       const badge = document.createElement("span");
       badge.className = "registry-risk";
       badge.dataset.risk = risk ?? "no-evaluado";
-      badge.textContent = riskLabel(risk);
+      const bars = document.createElement('span');
+      bars.className = 'risk-bars';
+      bars.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 4; i++) bars.append(document.createElement('i'));
+      badge.append(bars, document.createTextNode(riskLabel(risk)));
       riskCell.append(badge);
 
       tr.append(dateCell, orgCell, dataCell, riskCell);
@@ -329,7 +354,17 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
 
     document.querySelector('[data-registry-toolbar]')?.removeAttribute('hidden');
     document.querySelector('[data-registry-static-note]')?.setAttribute('hidden', '');
-    filters?.removeAttribute('hidden');
+    const setFiltersOpen = (open: boolean) => {
+      if (!filters) return;
+      if (!open && filters.contains(document.activeElement)) filterToggle?.focus();
+      filters.inert = !open;
+      filters.hidden = !open;
+      filterToggle?.setAttribute("aria-expanded", String(open));
+    };
+    filterToggle?.addEventListener("click", () => {
+      filters?.setAttribute("data-motion", "");
+      setFiltersOpen(Boolean(filters?.hidden));
+    });
     searchForm?.addEventListener("submit", (event) => {
       event.preventDefault();
       apply();
@@ -339,6 +374,10 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
     qInput?.addEventListener("input", () => {
       apply();
       rememberInUrl();
+    });
+
+    root.querySelector("[data-registry-search-focus]")?.addEventListener("click", () => {
+      qInput?.focus();
     });
 
     for (const control of [fromInput, toInput, sectorSelect, typeSelect, statusSelect]) {
@@ -357,7 +396,7 @@ const empty = EMPTY_STATE_BY_VIEW.brechas;
         typeSelect?.value ||
         statusSelect?.value)
     ) {
-      filters.open = true;
+      setFiltersOpen(true);
     }
 
     apply();

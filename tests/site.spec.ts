@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test('public registry is responsive, dark by default, and supports reduced motion', async ({ page }, info) => {
@@ -14,6 +14,503 @@ test('public registry is responsive, dark by default, and supports reduced motio
   await page.screenshot({ path: info.outputPath('registro.png'), fullPage: true });
   const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(report.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }))).toEqual([]);
+});
+
+test('returning to the registry keeps keyboard navigation without outlining the section', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('table').getByRole('link').first().click();
+  await page.getByRole('link', { name: /volver al registro/i }).click();
+  await expect(page).toHaveURL(/\/#registro$/);
+
+  const registry = page.getByRole('region', { name: 'Registro de incidentes' });
+  await expect(registry).toBeFocused();
+  await expect(registry).toHaveCSS('outline-style', 'none');
+
+  await page.keyboard.press('Tab');
+  const firstView = page.getByRole('navigation', { name: 'Vista del registro' }).getByRole('link').first();
+  await expect(firstView).toBeFocused();
+  await expect(firstView).toHaveCSS('outline-style', 'solid');
+
+  await page.getByRole('button', { name: 'Filtros', exact: true }).press('Tab');
+  const scrollRegion = page.getByRole('region', { name: 'Tabla del registro' });
+  await expect(scrollRegion).toBeFocused();
+  await expect(scrollRegion).toHaveCSS('outline-style', 'solid');
+});
+
+test('registry search submits with Enter and reveals filters from the toolbar', async ({ page }) => {
+  await page.goto('/');
+  const search = page.getByRole('searchbox', { name: 'Buscar en el registro' });
+  const icon = page.getByRole('button', { name: 'Enfocar el buscador' });
+  const filters = page.getByRole('button', { name: 'Filtros', exact: true });
+  await expect(search).toHaveAttribute('data-slot', 'input');
+  await expect(page.getByRole('button', { name: 'Buscar', exact: true })).toHaveCount(0);
+  await expect(filters).toHaveAttribute('aria-expanded', 'false');
+  await filters.click();
+  await expect(filters).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByLabel('Sector')).toBeVisible();
+  await filters.click();
+  await expect(page.getByLabel('Sector')).toBeHidden();
+  await icon.click();
+  await expect(search).toBeFocused();
+  await expect(icon).toHaveCSS('color', 'rgb(206, 17, 38)');
+  await expect(search).toHaveCSS('border-top-width', '0px');
+  await expect(search).toHaveCSS('border-bottom-color', 'rgb(206, 17, 38)');
+  await expect(search).toHaveCSS('outline-style', 'none');
+  await search.fill('no existe en el registro');
+  await search.press('Enter');
+  await expect(page.getByText('Sin resultados', { exact: true }).first()).toBeVisible();
+});
+
+test('search icon focuses the registry search input on click', async ({ page }) => {
+  await page.goto('/');
+  const search = page.getByRole('searchbox', { name: 'Buscar en el registro' });
+  await expect(page.getByRole('button', { name: 'Enfocar el buscador' }).locator('svg')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Enfocar el buscador' }).click();
+  await expect(search).toBeFocused();
+  await page.keyboard.type('phishing');
+  await expect(search).toHaveValue('phishing');
+});
+
+test('registry tabs show catalog totals and rows show risk bars', async ({ page }) => {
+  await page.goto('/');
+  const tabs = page.getByRole('navigation', { name: 'Vista del registro' });
+  for (const name of ['Brechas', 'Empresas', 'Instituciones']) {
+    await expect(tabs.getByRole('link', { name: new RegExp(`^${name} \\d+$`) })).toBeVisible();
+  }
+  const risk = page.locator('tbody .registry-risk').first();
+  await expect(risk.locator('.risk-bars')).toHaveAttribute('aria-hidden', 'true');
+  await expect(risk.locator('.risk-bars i')).toHaveCount(4);
+});
+
+test('theme control shows sun and moon and switches themes', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.locator('#theme');
+  if (await page.locator('#menu').isVisible()) await page.locator('#menu').click();
+  await expect(toggle.locator('.theme-sun')).toBeVisible();
+  await expect(toggle.locator('.theme-moon')).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+async function watchTransitions(target: Locator) {
+  return target.evaluateHandle(el => {
+    const properties: string[] = [];
+    el.addEventListener('transitionrun', event => {
+      if (event instanceof TransitionEvent && event.target === el) properties.push(event.propertyName);
+    });
+    return properties;
+  });
+}
+
+test('mobile menu animates opening and closing and Escape restores focus', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'The desktop navigation is always visible');
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Menú' });
+  const panel = page.locator('#navigation');
+  const firstLink = panel.getByRole('link', { name: 'Brechas', exact: true });
+  const transitions = await watchTransitions(panel);
+  await expect(firstLink).toHaveCount(0);
+  await menu.press('Enter');
+  await expect(menu).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await expect(firstLink).toBeFocused();
+  await expect.poll(() => transitions.evaluate(properties => properties.filter(p => p === 'opacity').length), { timeout: 1500 }).toBe(1);
+  await panel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  await expect(menu).toBeFocused();
+  await expect(firstLink).toHaveCount(0);
+  expect(await panel.evaluate(el => {
+    el.querySelector<HTMLElement>('nav a')?.focus();
+    return el.contains(document.activeElement);
+  })).toBe(false);
+  await expect.poll(() => transitions.evaluate(properties => properties.filter(p => p === 'opacity').length), { timeout: 1500 }).toBe(2);
+  await expect(panel).toBeHidden();
+  await page.setViewportSize({ width: 1024, height: 844 });
+  await expect(firstLink).toBeVisible();
+  await firstLink.focus();
+  await expect(firstLink).toBeFocused();
+});
+
+test('navigation accepts focus as soon as its viewport becomes desktop', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'The resize starts with a mobile menu');
+  await page.goto('/');
+  const frame = await page.evaluateHandle(async () => {
+    const iframe = document.createElement('iframe');
+    iframe.width = '390';
+    iframe.height = '800';
+    iframe.src = '/';
+    const loaded = new Promise<void>(resolve => iframe.addEventListener('load', () => resolve(), { once: true }));
+    document.body.append(iframe);
+    await loaded;
+    return iframe;
+  });
+  expect(await frame.evaluate(iframe => {
+    const doc = iframe.contentDocument!;
+    const panel = doc.querySelector<HTMLElement>('#navigation')!;
+    const link = panel.querySelector<HTMLElement>('nav a')!;
+    const view = iframe.contentWindow!;
+    const mobileDisplay = view.getComputedStyle(panel).display;
+    iframe.width = '1024';
+    // Flush the parent layout; test focus before any queued media-query change event.
+    iframe.getBoundingClientRect();
+    const desktopDisplay = view.getComputedStyle(panel).display;
+    link.focus();
+    return { mobileDisplay, desktopDisplay, focused: doc.activeElement === link };
+  })).toEqual({ mobileDisplay: 'none', desktopDisplay: 'flex', focused: true });
+});
+
+test('registry filters animate both ways and keep URL values and keyboard access', async ({ page }) => {
+  await page.goto('/?desde=2025-01-02&estado=verificado#registro');
+  const toggle = page.getByRole('button', { name: 'Filtros', exact: true });
+  const panel = page.locator('#registry-filters');
+  const from = page.getByLabel('Desde');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(from).toHaveValue('2025-01-02');
+  await expect(page.getByLabel('Verificación')).toHaveValue('verificado');
+  const transitions = await watchTransitions(panel);
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(await from.evaluate(el => {
+    el.focus();
+    return el === document.activeElement;
+  })).toBe(false);
+  await expect.poll(() => transitions.evaluate(properties => properties.filter(p => p === 'opacity').length), { timeout: 1500 }).toBe(1);
+  await expect(panel).toBeHidden();
+  await toggle.press('Space');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Tab');
+  await expect(from).toBeFocused();
+  await expect(from).toHaveValue('2025-01-02');
+  await expect(page).toHaveURL(/\?desde=2025-01-02&estado=verificado#registro$/);
+  await expect.poll(() => transitions.evaluate(properties => properties.filter(p => p === 'opacity').length), { timeout: 1500 }).toBe(2);
+});
+
+test('theme animates on interaction, not when applying the saved preference', async ({ page }, info) => {
+  await page.addInitScript(() => localStorage.setItem('brechasrd-theme', 'light'));
+  await page.goto('/');
+  const body = page.locator('body');
+  const toggle = page.getByRole('button', { name: 'Modo oscuro' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  expect(await body.evaluate(el => ({
+    background: getComputedStyle(el).backgroundColor,
+    animations: el.getAnimations().length,
+  }))).toEqual({ background: 'rgb(252, 250, 247)', animations: 0 });
+  if (info.project.name === 'mobile') await page.getByRole('button', { name: 'Menú' }).press('Enter');
+  const surface = await watchTransitions(body);
+  const moon = await watchTransitions(toggle.locator('.theme-moon'));
+  await toggle.press('Enter');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => surface.evaluate(properties => properties.includes('background-color')), { timeout: 1500 }).toBe(true);
+  await expect.poll(() => moon.evaluate(properties => properties.includes('background-color')), { timeout: 1500 }).toBe(true);
+  await expect(body).toHaveCSS('background-color', 'rgb(16, 18, 21)');
+});
+
+test('reduced motion keeps menu, filters, and theme changes immediate', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  if (info.project.name === 'mobile') {
+    const menu = page.getByRole('button', { name: 'Menú' });
+    const panel = page.locator('#navigation');
+    await menu.press('Enter');
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    expect(await panel.evaluate(el => el.getAnimations().length)).toBe(0);
+  }
+  const theme = page.getByRole('button', { name: 'Modo oscuro' });
+  await theme.press('Enter');
+  await expect(theme).toHaveAttribute('aria-pressed', 'false');
+  expect(await theme.locator('.theme-sun').evaluate(el => el.getAnimations().length)).toBe(0);
+  expect(await page.locator('body').evaluate(el => ({
+    background: getComputedStyle(el).backgroundColor,
+    animations: el.getAnimations().length,
+  }))).toEqual({ background: 'rgb(252, 250, 247)', animations: 0 });
+  if (info.project.name === 'mobile') {
+    await page.keyboard.press('Escape');
+    expect(await page.locator('#navigation').evaluate(el => getComputedStyle(el).display)).toBe('none');
+    await expect(page.getByRole('button', { name: 'Menú' })).toBeFocused();
+  }
+  const filters = page.getByRole('button', { name: 'Filtros', exact: true });
+  const panel = page.locator('#registry-filters');
+  await filters.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Desde')).toBeFocused();
+  expect(await panel.evaluate(el => el.getAnimations().length)).toBe(0);
+  await filters.press('Space');
+  expect(await panel.evaluate(el => getComputedStyle(el).display)).toBe('none');
+  await expect(filters).toHaveAttribute('aria-expanded', 'false');
+});
+
+test('reporting page is informative and has no active intake', async ({ page }) => {
+  await page.goto('/reportar/');
+  await expect(page.getByText('Canal de recepción aún no disponible.', { exact: false })).toBeVisible();
+  await expect(page.locator('form')).toHaveCount(0);
+});
+
+test('shared fingerprint stays transparent in light and dark across pages', async ({ page }) => {
+  await page.goto('/');
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(value => localStorage.setItem('brechasrd-theme', value), theme);
+    for (const path of ['/', '/metodologia/']) {
+      await page.goto(path);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/huella.svg');
+      for (const logo of await page.locator('.brand img').all()) {
+        await expect(logo).toHaveAttribute('src', '/huella.svg');
+        expect(await logo.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+      }
+      if (path === '/') await expect(page.locator('.registry .mark svg')).toBeVisible();
+      await expect(page.locator('.site-header .brand img')).toHaveCount(1);
+    }
+  }
+});
+
+const fingerprintIntro = '#fingerprint-intro';
+
+async function pauseFingerprintIntro(page: Page) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(selector => {
+    document.addEventListener('animationstart', event => {
+      if (!(event.target instanceof HTMLElement) || !event.target.matches(selector)) return;
+      for (const animation of event.target.getAnimations()) {
+        animation.pause();
+        animation.currentTime = 0;
+      }
+    });
+  }, fingerprintIntro);
+}
+
+test('fingerprint intro expands and clears on the first visit, without replaying in the same session', async ({ page }) => {
+  await pauseFingerprintIntro(page);
+  await page.goto('/');
+  const intro = page.locator(fingerprintIntro);
+  await expect(intro).toBeVisible();
+  await expect(intro).toHaveCSS('mask-image', /\/huella\.svg/);
+  await expect.poll(() => intro.evaluate(el => el.getAnimations()[0]?.playState)).toBe('paused');
+  const reveal = await intro.evaluate(el => {
+    const [animation] = el.getAnimations();
+    const duration = Number(animation.effect!.getComputedTiming().activeDuration);
+    const initialWidth = el.getBoundingClientRect().width;
+    animation.currentTime = duration / 2;
+    const expandedWidth = el.getBoundingClientRect().width;
+    animation.finish();
+    return { duration, initialWidth, expandedWidth };
+  });
+  expect(reveal.duration).toBeGreaterThan(0);
+  expect(reveal.duration).toBeLessThan(1000);
+  expect(reveal.initialWidth).toBeGreaterThan(Math.min(page.viewportSize()!.width, page.viewportSize()!.height) / 4);
+  expect(reveal.expandedWidth).toBeGreaterThan(reveal.initialWidth);
+  await expect(intro).toBeHidden();
+  await expect(page.getByRole('table')).toBeVisible();
+
+  await page.reload();
+  await expect(intro).toBeHidden();
+  await page.getByRole('table').getByRole('link').first().click();
+  await expect(page.getByRole('link', { name: /volver al registro/i })).toBeVisible();
+  await expect(intro).toBeHidden();
+  await page.getByRole('link', { name: /volver al registro/i }).click();
+  await expect(page).toHaveURL(/\/#registro$/);
+  await expect(intro).toBeHidden();
+});
+
+test('fingerprint intro does not intercept pointer hits, keyboard navigation, or accessible content', async ({ page }) => {
+  await pauseFingerprintIntro(page);
+  await page.goto('/');
+  const intro = page.locator(fingerprintIntro);
+  await expect(intro).toBeVisible();
+  await expect.poll(() => intro.evaluate(el => el.getAnimations()[0]?.playState)).toBe('paused');
+  await expect(intro).toHaveAttribute('aria-hidden', 'true');
+  await expect(intro).toHaveCSS('pointer-events', 'none');
+  expect(await intro.evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const target = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    return target !== null && !el.contains(target);
+  })).toBe(true);
+
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: 'brechasrd.com', exact: true })).toBeVisible();
+  await expect(main.getByRole('table')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(main).toBeFocused();
+});
+
+test('fingerprint intro is skipped with reduced motion', async ({ page }) => {
+  await pauseFingerprintIntro(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator(fingerprintIntro)).toBeHidden();
+  await expect(page.getByRole('main').getByRole('table')).toBeVisible();
+});
+
+for (const failure of ['access', 'write'] as const) {
+  test(`fingerprint intro stays skipped when session storage ${failure} throws`, async ({ page }) => {
+    await pauseFingerprintIntro(page);
+    await page.addInitScript(mode => {
+      if (mode === 'access') {
+        Object.defineProperty(window, 'sessionStorage', {
+          get() { throw new DOMException('Storage denied', 'SecurityError'); },
+        });
+      } else {
+        const setItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (this === sessionStorage) throw new DOMException('Storage full', 'QuotaExceededError');
+          return setItem.call(this, key, value);
+        };
+      }
+    }, failure);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('/');
+    await expect(page.locator(fingerprintIntro)).toBeHidden();
+    await expect(page.getByRole('main').getByRole('table')).toBeVisible();
+    await page.reload();
+    await expect(page.locator(fingerprintIntro)).toBeHidden();
+    await expect(page.getByRole('main').getByRole('table')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, reducedMotion: 'no-preference' });
+  test('fingerprint intro leaves the static page uncovered', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator(fingerprintIntro)).toBeHidden();
+    await expect(page.getByRole('main').getByRole('heading', { name: 'brechasrd.com', exact: true })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('table')).toBeVisible();
+  });
+});
+
+test('footer leads with the complete brand and keeps the site links accessible', async ({ page }) => {
+  await page.goto('/metodologia/');
+  const footer = page.getByRole('contentinfo');
+  const brand = footer.getByRole('link', { name: 'brechasrd.com', exact: true });
+  await expect(footer.getByRole('link').first()).toHaveAccessibleName('brechasrd.com');
+  await expect(brand).toHaveAttribute('href', '/');
+  await expect(brand.locator('img')).toHaveAttribute('src', '/huella.svg');
+  expect(await brand.evaluate(el => {
+    const logo = el.querySelector('img')!.getBoundingClientRect();
+    const label = document.createRange();
+    label.selectNodeContents(el.querySelector('span')!);
+    const text = label.getBoundingClientRect();
+    const footer = el.closest('footer')!.getBoundingClientRect();
+    return logo.right < text.left && text.right < footer.right && text.bottom < footer.bottom;
+  })).toBe(true);
+  await expect(footer.getByText('Registro independiente · República Dominicana')).toBeVisible();
+
+  const directory = footer.getByRole('navigation', { name: 'Navegación de BrechasRD' });
+  for (const [name, href] of Object.entries({ Brechas: '/', Estadísticas: '/estadisticas/', Alertas: '/alertas/', 'Cómo verificamos': '/metodologia/', Reportar: '/reportar/' })) {
+    await expect(directory.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
+  }
+  const legal = footer.getByRole('navigation', { name: 'Información legal' });
+  await expect(legal.getByRole('link', { name: 'Privacidad' })).toHaveAttribute('href', '/privacidad/');
+  await expect(legal.getByRole('link', { name: 'Aviso legal' })).toHaveAttribute('href', '/aviso-legal/');
+  await brand.press('Tab');
+  await expect(directory.getByRole('link', { name: 'Brechas', exact: true })).toBeFocused();
+});
+
+test('footer country links follow the site directory in a horizontal row that wraps on mobile', async ({ page }, info) => {
+  await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  const countries = footer.getByRole('region', { name: 'En otros países' });
+  const names = ['España', 'Argentina', 'México', 'Uruguay'];
+  const urls = ['https://brechas.es/', 'https://brechasar.com/', 'https://brechasmexico.com/', 'https://brechasuy.com/'];
+  const links = countries.getByRole('link');
+  await expect(links).toHaveCount(names.length);
+  for (const [i, name] of names.entries()) {
+    const link = links.nth(i);
+    await expect(link).toHaveAccessibleName(`Brechas ${name} (se abre en una pestaña nueva)`);
+    await expect(link).toHaveAttribute('href', urls[i]);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(link.locator('svg[aria-hidden=true]')).toBeVisible();
+  }
+  const directory = await footer.getByRole('navigation', { name: 'Información legal' }).boundingBox();
+  const countrySection = await countries.boundingBox();
+  expect(countrySection!.y).toBeGreaterThanOrEqual(directory!.y + directory!.height);
+  const boxes = await Promise.all((await links.all()).map(link => link.boundingBox()));
+  expect(boxes[0]!.y).toBe(boxes[1]!.y);
+  expect(boxes[1]!.x).toBeGreaterThan(boxes[0]!.x);
+  if (info.project.name === 'mobile') expect(boxes[3]!.y).toBeGreaterThan(boxes[0]!.y);
+  else expect(boxes[3]!.y).toBe(boxes[0]!.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test('footer fingerprint fits inside the footer even at peak radiance', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const imprint = page.getByRole('contentinfo').locator('.footer-imprint');
+  const clearances = await imprint.evaluate(async el => {
+    const [radiance] = el.getAnimations();
+    radiance.pause();
+    await radiance.ready;
+    const duration = radiance.effect!.getComputedTiming().activeDuration;
+    if (typeof duration !== 'number') throw new Error('Expected a finite radiance duration');
+    const art = el.parentElement!.getBoundingClientRect();
+    return [0, 0.5].map(progress => {
+      radiance.currentTime = duration * progress;
+      const mark = el.getBoundingClientRect();
+      return {
+        progress,
+        left: mark.left - art.left,
+        right: art.right - mark.right,
+        top: mark.top - art.top,
+        bottom: art.bottom - mark.bottom,
+      };
+    });
+  });
+  const touchingOrClipped = clearances.filter(({ left, right, top, bottom }) =>
+    Math.min(left, right, top, bottom) <= 0,
+  );
+  expect(touchingOrClipped, 'the painted mark should have room on every side at rest and at peak radiance').toEqual([]);
+});
+
+test('footer fingerprint stays behind the content in both themes and stops moving with reduced motion', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const footer = page.getByRole('contentinfo');
+  const imprint = footer.locator('.footer-imprint');
+  await expect(imprint).toHaveAttribute('aria-hidden', 'true');
+  await expect(imprint).toHaveCSS('mask-image', /\/huella\.svg/);
+  await expect(imprint).toHaveCSS('pointer-events', 'none');
+  expect(await imprint.evaluate(el => getComputedStyle(el).animationName)).not.toBe('none');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(imprint).toHaveCSS('animation-name', 'none');
+  const darkOpacity = Number(await imprint.evaluate(el => getComputedStyle(el).opacity));
+  expect(darkOpacity).toBeGreaterThan(0);
+  if (info.project.name === 'mobile') await page.getByRole('button', { name: 'Menú' }).press('Enter');
+  await page.getByRole('button', { name: 'Modo oscuro' }).press('Enter');
+  if (info.project.name === 'mobile') await page.keyboard.press('Escape');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(imprint).toHaveCSS('mask-image', /\/huella\.svg/);
+  const lightOpacity = Number(await imprint.evaluate(el => getComputedStyle(el).opacity));
+  expect(lightOpacity).toBeGreaterThan(0);
+  expect(lightOpacity).toBeLessThan(darkOpacity);
+  const report = await new AxeBuilder({ page }).include('footer').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(report.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }))).toEqual([]);
+});
+
+test('static registry remains readable without exposing inactive controls', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto('http://127.0.0.1:46182/');
+    await expect(page.getByRole('table')).toBeVisible();
+    await expect(page.getByText('Activa JavaScript para buscar y filtrar.')).toBeVisible();
+    await expect(page.getByRole('searchbox')).toHaveCount(0);
+  } finally { await context.close(); }
+});
+
+test('modified registry view click does not replace the current view', async ({ page }) => {
+  await page.goto('/');
+  const view = page.getByRole('navigation', { name: 'Vista del registro' }).getByRole('link', { name: /^Empresas\b/ });
+  await expect(view).toBeVisible();
+  expect(await view.dispatchEvent('click', { ctrlKey: true }).then(() => new URL(page.url()).searchParams.get('vista'))).toBeNull();
 });
 
 test('keyboard theme control updates aria-pressed, applies the color scheme, and persists across reloads', async ({ page }) => {
@@ -101,47 +598,6 @@ test('normal motion animates present registry elements and reduced motion remove
   });
 });
 
-test('reporting page is informative and has no active intake', async ({ page }) => {
-  await page.goto('/reportar/');
-  await expect(page.getByText('Canal de recepción aún no disponible.', { exact: false })).toBeVisible();
-  await expect(page.locator('form')).toHaveCount(0);
-});
-
-test('shared fingerprint stays transparent in light and dark across pages', async ({ page }) => {
-  await page.goto('/');
-  for (const theme of ['light', 'dark']) {
-    await page.evaluate(value => localStorage.setItem('brechasrd-theme', value), theme);
-    for (const path of ['/', '/metodologia/']) {
-      await page.goto(path);
-      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/huella.svg');
-      for (const logo of await page.locator('.brand img').all()) {
-        await expect(logo).toHaveAttribute('src', '/huella.svg');
-        expect(await logo.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
-      }
-      if (path === '/') await expect(page.locator('.registry .mark svg')).toBeVisible();
-      await expect(page.locator('.site-header .brand img')).toHaveCount(1);
-    }
-  }
-});
-
-test('static registry remains readable without exposing inactive controls', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
-  try {
-    const page = await context.newPage();
-    await page.goto('http://127.0.0.1:46182/');
-    await expect(page.getByRole('table')).toBeVisible();
-    await expect(page.getByText('Activa JavaScript para buscar y filtrar.')).toBeVisible();
-    await expect(page.getByRole('searchbox')).toHaveCount(0);
-  } finally { await context.close(); }
-});
-
-test('modified registry view click does not replace the current view', async ({ page }) => {
-  await page.goto('/');
-  const view = page.getByRole('link', { name: 'Empresas', exact: true });
-  await expect(view).toBeVisible();
-  expect(await view.dispatchEvent('click', { ctrlKey: true }).then(() => new URL(page.url()).searchParams.get('vista'))).toBeNull();
-});
 
 const publicHtmlRoutes = [
   { path: '/alertas/', title: 'Alertas | brechasrd.com', heading: 'Alertas' },

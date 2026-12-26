@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es-DO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firma y franja · BrechasRD</title>
+<style>
+:root{--paper:#101215;--ink:#f5f1ec;--muted:#b8bec7;--line:#353b45;--blue:#002d62;--red:#ce1126;--reg-focus:#5d9deb;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+footer{position:relative;isolation:isolate;min-height:100svh;border-top:1px solid var(--line)}
+.wrap{width:100%;max-width:1064px;margin-inline:auto;padding-inline:32px}
+h1,h2,p,ul{margin:0}
+h2{font-size:.8rem;letter-spacing:.06em;font-weight:650;color:var(--muted)}
+ul{list-style:none;padding:0}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:4px;overflow-wrap:anywhere}
+a:hover{text-decoration-color:var(--ink);text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid var(--reg-focus);outline-offset:3px;text-decoration-thickness:2px}
+nav a{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.brand{min-width:0}
+.brand h1{font:400 clamp(2.6rem,6vw,4.8rem)/1 Georgia,serif;letter-spacing:-.045em}
+.brand h1::before{content:"";display:block;width:32px;height:3px;background:var(--red);margin-bottom:16px}
+.brand h1 a{text-decoration:none;display:inline-block;min-height:44px;max-width:100%}
+.brand h1 a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.brand p{color:var(--muted);margin-block-start:16px}
+.arrow{color:var(--muted);flex:none}
+.imprint{pointer-events:none;position:absolute;overflow:hidden;z-index:-1}
+.imprint svg{position:absolute;display:block;width:100%;height:auto}
+.imprint path[stroke]{stroke:currentColor}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(prefers-reduced-motion:no-preference){a,.arrow{transition:color 160ms ease,text-decoration-color 160ms ease}}
+@media(max-width:780px){.wrap{padding-inline:18px}}
+
+footer{display:grid;grid-template-rows:minmax(390px,1fr) auto}
+.hero{position:relative;isolation:isolate;display:grid;place-items:center;text-align:center;min-block-size:390px;padding-block:62px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--blue) 29%,transparent),transparent 75%)}
+.imprint{inset:0;color:var(--ink);opacity:.13;mask-image:linear-gradient(transparent,var(--ink) 50%,var(--ink))}
+.imprint svg{width:min(570px,130vw);left:50%;top:32%;transform:translateX(-50%) rotate(18deg)}
+.brand h1{font-size:clamp(3rem,7.5vw,6.35rem);letter-spacing:-.06em}
+.brand h1::before{margin-inline:auto}
+.brand p{color:var(--ink)}
+.navigation{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding-block:32px}
+.navigation ul,.legal ul{display:flex;flex-wrap:wrap;gap:0 24px}
+.countries{border-block:1px solid var(--line);padding-block:24px}
+.countries h2{margin-bottom:12px}
+.countries ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 24px}
+.legal{padding-block:16px 32px}
+@media(max-width:780px){.countries ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){
+  footer{grid-template-rows:auto auto}
+  .hero{min-block-size:0;padding-block:62px 52px}
+  .brand h1{font-size:clamp(2.6rem,9vw,4.8rem)}
+  .navigation{grid-template-columns:1fr;gap:16px;padding-block:24px}
+  .countries ul{column-gap:12px}
+}
+
+.intro{display:none;position:fixed;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;color:var(--paper)}
+.intro-cover{fill:var(--paper)}
+.intro-trace{color:var(--ink);opacity:.23}
+.intro-iris{transform-origin:center;transform-box:view-box}
+@media(prefers-reduced-motion:no-preference){
+  .intro.is-playing{display:block;animation:intro-out .6s ease both}
+  .intro.is-playing .intro-iris{animation:intro-expand .6s ease both}
+  body:focus-within .intro.is-playing{display:none}
+}
+@keyframes intro-out{0%,28%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes intro-expand{from{transform:scale(.44)}to{transform:scale(3)}}
+</style>
+</head>
+<body>
+<footer aria-label="Pie de página de BrechasRD">
+<div class="hero"><div class="imprint" aria-hidden="true">
+<svg focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="145 52 940 1170" aria-hidden="true" fill="none"><defs><clipPath id="upper"><path d="M0 0h1230v632H0z"/></clipPath><clipPath id="lower"><path d="M0 670h1230v560H0z"/></clipPath></defs><g id="fingerprint-lines" stroke-width="58" stroke-linecap="round"><path pathLength="1" style="--line:0" d="M299 326Q413 157 606 119" stroke="currentColor"/><path pathLength="1" style="--line:1" d="M221 524C309 384 450 251 604 213" stroke="currentColor"/><path pathLength="1" style="--line:2" d="M252 633Q409 367 600 310" stroke="currentColor"/><path pathLength="1" style="--line:3" d="M352 633Q469 440 601 405" stroke="currentColor"/><path pathLength="1" style="--line:4" d="M452 633Q534 512 601 502" stroke="currentColor"/><path pathLength="1" style="--line:5" d="M592 720C553 821 509 965 583 1034" stroke="currentColor"/><path pathLength="1" style="--line:6" clip-path="url(#lower)" d="M767 672Q767 877 660 968" stroke="currentColor"/><path pathLength="1" style="--line:7" clip-path="url(#lower)" d="M857 670Q850 974 657 1080" stroke="currentColor"/><path pathLength="1" style="--line:8" clip-path="url(#lower)" d="M949 670C952 859 849 1105 663 1168" stroke="currentColor"/><path pathLength="1" style="--line:0" d="M669 108Q898 79 1024 349" stroke="currentColor"/><path pathLength="1" style="--line:1" d="M666 207Q927 187 1024 573" stroke="currentColor"/><path pathLength="1" style="--line:2" clip-path="url(#upper)" d="M664 304Q873 287 948 633" stroke="currentColor"/><path pathLength="1" style="--line:3" clip-path="url(#upper)" d="M662 402Q800 403 853 633" stroke="currentColor"/><path pathLength="1" style="--line:4" clip-path="url(#upper)" d="M662 500Q738 516 768 633" stroke="currentColor"/><path pathLength="1" style="--line:5" d="M246 669Q218 729 203 795" stroke="currentColor"/><path pathLength="1" style="--line:6" d="M338 669Q250 851 261 966" stroke="currentColor"/><path pathLength="1" style="--line:7" d="M434 669Q303 947 394 1104" stroke="currentColor"/><path pathLength="1" style="--line:8" d="M647 838C663 757 720 636 638 606C552 573 474 777 454 908C430 1035 490 1114 575 1144" stroke="currentColor"/></g></svg>
+</div><div class="wrap"><header class="brand"><h1><a href="https://brechasrd.com/">brechasrd.com</a></h1><p>Registro independiente · República Dominicana</p></header></div></div>
+<div class="wrap">
+  <nav class="navigation" aria-label="Navegación de BrechasRD"><div class="group"><h2>Registro</h2><ul><li><a href="https://brechasrd.com/">Brechas</a></li><li><a href="https://brechasrd.com/alertas/">Alertas</a></li><li><a href="https://brechasrd.com/estadisticas/">Estadísticas</a></li></ul></div>
+<div class="group"><h2>Proyecto</h2><ul><li><a href="https://brechasrd.com/metodologia/">Cómo verificamos</a></li><li><a href="https://brechasrd.com/reportar/">Reportar</a></li></ul></div></nav>
+  <nav class="countries" aria-labelledby="countries"><h2 id="countries">En otros países</h2><ul><li><a href="https://brechas.es/" target="_blank" rel="noopener noreferrer">Brechas España<span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> (se abre en una pestaña nueva)</span></a></li><li><a href="https://brechasar.com/" target="_blank" rel="noopener noreferrer">Brechas Argentina<span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> (se abre en una pestaña nueva)</span></a></li><li><a href="https://brechasmexico.com/" target="_blank" rel="noopener noreferrer">Brechas México<span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> (se abre en una pestaña nueva)</span></a></li><li><a href="https://brechasuy.com/" target="_blank" rel="noopener noreferrer">Brechas Uruguay<span class="arrow" aria-hidden="true">↗</span><span class="sr-only"> (se abre en una pestaña nueva)</span></a></li></ul></nav>
+  <nav class="legal" aria-label="Información legal"><ul><li><a href="https://brechasrd.com/privacidad/">Privacidad</a></li><li><a href="https://brechasrd.com/aviso-legal/">Aviso legal</a></li></ul></nav>
+</div>
+</footer>
+
+<svg id="intro" class="intro" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="intro-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%" style="mask-type:luminance">
+      <rect width="100%" height="100%" fill="oklch(1 0 0)"/>
+      <svg width="100%" height="100%" viewBox="145 52 940 1170" overflow="visible">
+        <use class="intro-iris" href="#fingerprint-lines"/>
+      </svg>
+    </mask>
+  </defs>
+  <rect class="intro-cover" width="100%" height="100%" mask="url(#intro-cutout)"/>
+  <svg width="100%" height="100%" viewBox="145 52 940 1170" overflow="visible">
+    <use class="intro-iris intro-trace" href="#fingerprint-lines"/>
+  </svg>
+</svg>
+<script>
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    try {
+      const key = "brechasrd-footer-huella-intro";
+      if (sessionStorage.getItem(key) === null && !document.body.matches(":focus-within")) {
+        sessionStorage.setItem(key, "shown");
+        const intro = document.getElementById("intro");
+        intro.classList.add("is-playing");
+        document.addEventListener("focusin", () => intro.classList.remove("is-playing"), { once: true });
+      }
+    } catch {
+      // Without session storage, skip the preview instead of replaying on every load.
+    }
+  }
+</script>
+</body>
+</html>

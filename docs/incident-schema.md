@@ -8,7 +8,7 @@ Capa de datos del registro público de BrechasRD.com (T2, S3–S4, S6).
 
 ## Estado actual del registro (S3)
 
-`src/data/incidents.json` contiene `[]`. No hay incidentes, estadísticas ni organizaciones afectadas inventadas. Con el arreglo vacío, `incidents` es `[]` y la UI debe mostrar un estado vacío profesional. Los ejemplos de las pruebas usan organizaciones y fuentes ficticias (`example.org`) y nunca personas reales.
+`src/data/incidents.json` contiene 9 incidentes verificados (2022–2026), con fuentes públicas y sin datos personales filtrados. No hay estadísticas ni organizaciones afectadas inventadas. Si el arreglo queda vacío, `incidents` es `[]` y la UI muestra un estado vacío profesional. Los ejemplos de las pruebas usan organizaciones y fuentes ficticias (`example.org`) y nunca personas reales.
 
 No publiques datos personales filtrados ni enlaces de descarga a bases de datos comprometidas (S7): las fuentes deben apuntar a reportes, avisos o comunicados legítimos.
 
@@ -78,3 +78,15 @@ Las fechas `from`/`to` inválidas lanzan `Error("Invalid filter date: ...")`. Un
 Agrega objetos que cumplan el esquema en `src/data/incidents.json` solo cuando existan fuentes verificables. `incidents` se valida al importar el módulo: un JSON inválido hace fallar la carga y el build.
 
 `organizationKind` (`empresa` or `institucion`) and `risk` (`bajo`, `medio`, `alto`, `muy-alto`) are optional. Do not infer missing classifications; an absent risk is not evaluated. Drafts must not enter the public dataset or client bundle.
+
+## Flujo de fuentes aprobadas y publicación (capa preparada, inactiva)
+
+Preparación para datos reales sin activar ninguna fuente ni inventar incidentes (`docs/authorized-ingestion.md`). Estos módulos son puros y de ejecución en build; no hacen peticiones de red, no escriben archivos y no despliegan nada.
+
+- `src/lib/sources.ts` — `parseSources(input)` valida concesiones de fuentes (`SourceGrant`: `id`, `name`, `owner`, `endpoint` https sin credenciales, `license`, `terms`, `approvedFields`, `maxRequestsPerDay`, `reviewedAt`, `reReviewAt`). `isSourceActive(source, today)` falla cerrado fuera del periodo de revisión (de `reviewedAt` a `reReviewAt`, ambos inclusive). Valores permitidos de `approvedFields`: `organization`, `organizationKind`, `incidentDate`, `sourceUrls`.
+- `src/lib/ingestion.ts`: `parseCandidates(input, sources, today)` acepta solo candidatos con metadatos de organización, fecha y URLs públicas seguras, desde fuentes aprobadas y activas, con los campos aprobados y sin claves desconocidas; rechaza duplicados por `(sourceId, externalId)`. `parseProposals` y `parseApprovals` validan la revisión privada: `reviewMode` (`independent` con revisor distinto del editor y sin `selfCheck`, o `solo` con revisor igual al editor y los 5 `selfCheck` obligatorios), evidencia, caducidad y `approvedIncident` en estado `verificado`. `publishReviewedCandidates(...)` devuelve un `Incident[]` validado para revisar como candidato de publicación y rechaza propuestas sin aprobación, aprobaciones expiradas, texto alterado tras la aprobación, URLs fuera del candidato y duplicados por organización/fecha o slug. La función es pura y nunca modifica `src/data/incidents.json`.
+- `npm run review` (`scripts/review-panel.ts`) — panel local privado con token en `127.0.0.1` que aplica el modo unipersonal `solo` con doble comprobación de 5 puntos; tras validar con `publishReviewedCandidates`, escribe de forma atómica `src/data/incidents.json`, guarda el historial privado `.ingest/approvals.json` (`0600`) y elimina la pista usada de `.ingest/leads.json`; no ejecuta build ni despliegue.
+- `src/lib/discovery.ts` — descubrimiento privado de leads desde RSS/Atom (metadatos mínimos, filtro por palabras clave, límite diario y rechazo de contenido no seguro); la cola privada `.ingest/leads.json` no se incluye en el bundle público ni en el repositorio.
+- Pruebas: `tests/ingestion.test.ts` y `tests/discovery.test.ts` (incluidos en `npm test`).
+
+`src/data/incidents.json` contiene 9 casos verificados (2022–2026) publicados el 26 de diciembre de 2026 con aprobaciones unipersonales y la fuente editorial `editorial-research`; se excluyeron los reclamos sin confirmación de entidad o autoridad. El descubrimiento de leads en `.ingest/` sigue siendo privado y publicar cualquier ficha nueva requiere revisión y aprobación explícita (`docs/ingestion-research.md`).

@@ -1,0 +1,10 @@
+.site-header .theme-toggle{display:inline-flex;align-items:center;gap:2px;padding:3px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--muted)}
+.theme-toggle span{display:grid;place-items:center;width:35px;height:35px;border-radius:50%;font-size:20px;line-height:1}
+html[data-theme=light] .theme-sun,html[data-theme=dark] .theme-moon{background:var(--line);color:var(--ink)}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme-motion] .site-header .theme-toggle,
+  html[data-theme-motion] .theme-toggle span {
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+}

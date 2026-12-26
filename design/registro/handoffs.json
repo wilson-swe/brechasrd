@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "01-editorial.html",
+  "handoffs": {
+    "01-editorial.html": {
+      "status": "in_progress",
+      "queued": false,
+      "sentAt": "2026-12-24T17:24:57.767Z",
+      "startedAt": "2026-12-24T17:25:01.025Z",
+      "implementedAt": null,
+      "feature": "odd/tasks/brechasrd-mvp.md"
+    }
+  }
+}
