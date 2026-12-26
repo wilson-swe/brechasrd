@@ -1,0 +1,97 @@
+---
+import '../styles/pwa.css';
+---
+<div class="install-app" hidden>
+  <button id="install-app" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-4-4 4 4 4-4M4 20h16" /></svg><span>Instalar la app</span></button>
+  <p id="install-instructions" hidden>
+    En Safari, toca <strong>Compartir</strong> y luego <strong>Agregar a pantalla de inicio</strong>.
+  </p>
+</div>
+
+<script>
+  type InstallPromptEvent = Event & {
+    prompt(): Promise<unknown>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  };
+
+  const button = document.querySelector<HTMLButtonElement>('#install-app');
+  const instructions = document.querySelector<HTMLElement>('#install-instructions');
+  const control = button?.parentElement;
+  if (control && button && instructions) {
+    const display = matchMedia('(display-mode: standalone)');
+    const apple = navigator as Navigator & { standalone?: boolean };
+    const isIOS = /iPhone|iPad/.test(apple.userAgent)
+      || (apple.platform === 'MacIntel' && apple.maxTouchPoints > 1);
+    let installed = false;
+    let promptRequest: InstallPromptEvent | undefined;
+    let prompting = false;
+
+    const setInstructionsOpen = (open: boolean) => {
+      instructions.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    };
+
+    const sync = () => {
+      const available = !installed && !display.matches && !apple.standalone;
+      const showInstructions = available && isIOS && !promptRequest && !prompting;
+      if (showInstructions) {
+        button.setAttribute('aria-controls', instructions.id);
+        button.setAttribute('aria-expanded', String(!instructions.hidden));
+      } else {
+        instructions.hidden = true;
+        button.removeAttribute('aria-controls');
+        button.removeAttribute('aria-expanded');
+      }
+      control.hidden = !available || !(showInstructions || promptRequest || prompting);
+    };
+
+    const updateControl = () => {
+      const hadFocus = document.activeElement === button;
+      sync();
+      if (control.hidden && hadFocus) document.querySelector<HTMLButtonElement>('#theme')?.focus();
+    };
+
+    display.addEventListener('change', updateControl);
+    window.addEventListener('beforeinstallprompt', event => {
+      if (installed || display.matches || apple.standalone) return;
+      event.preventDefault();
+      promptRequest = event as InstallPromptEvent;
+      sync();
+    });
+    window.addEventListener('appinstalled', () => {
+      installed = true;
+      promptRequest = undefined;
+      updateControl();
+    });
+
+    button.addEventListener('click', async () => {
+      if (prompting) return;
+      if (!promptRequest) {
+        setInstructionsOpen(instructions.hidden);
+        return;
+      }
+
+      const request = promptRequest;
+      promptRequest = undefined;
+      prompting = true;
+      button.setAttribute('aria-disabled', 'true');
+      try {
+        await request.prompt();
+        if ((await request.userChoice).outcome === 'accepted') installed = true;
+      } catch {
+        // A rejected prompt cannot be reused; wait for a fresh offer from the browser.
+      } finally {
+        prompting = false;
+        button.removeAttribute('aria-disabled');
+        updateControl();
+      }
+    });
+    button.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !instructions.hidden) {
+        event.stopPropagation();
+        setInstructionsOpen(false);
+      }
+    });
+    sync();
+  }
+</script>
