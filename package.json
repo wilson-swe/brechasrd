@@ -14,6 +14,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "ingest": "node scripts/ingest.ts",
+    "review": "node scripts/review-panel.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
