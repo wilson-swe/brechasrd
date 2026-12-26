@@ -41,7 +41,12 @@ a{color:inherit;text-underline-offset:2px}
 .toggle span:last-child{background:var(--line)}
 .sample-links{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .sample-links a{display:inline-flex;min-height:44px;align-items:center}
-.sample-links a[aria-current]{border-bottom:2px solid var(--ink)}
+.sample-links a[aria-current]{border-left:3px solid var(--red);background:color-mix(in srgb,var(--blue) 29%,var(--paper));padding-inline:12px}
+.footer-sample{padding-block:24px;border-top:1px solid var(--line)}
+.footer-sample::before{content:'';display:block;width:32px;height:3px;margin-bottom:12px;background:var(--red)}
+.footer-sample a{text-decoration-color:var(--muted);text-underline-offset:4px}
+.footer-sample a:is(:hover,:focus-visible){text-decoration-color:currentColor;text-decoration-thickness:2px}
+@media(prefers-reduced-motion:no-preference){.footer-sample a{transition:text-decoration-color 160ms ease}}
 .table-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:330px}
 td,th{padding:13px 8px;text-align:left;border-bottom:1px solid var(--line)}
@@ -111,11 +116,11 @@ th{font-weight:500;color:var(--muted)}
     <h2 id="type">Tipografía</h2>
     <p class="type-editorial">brechasrd.com</p><p>Georgia · Titular editorial del registro</p>
     <p>Registro independiente · República Dominicana<br><small>system-ui · Cuerpo del sitio: 15px / 1.5</small></p>
-    <p><code>--font-heading: var(--font-sans)</code><br><code>--font-sans: 'Geist Variable', sans-serif</code><br><small>Geist está declarado en producción; esta vista sin fuentes externas muestra las familias de sistema.</small></p>
+    <p><code>--font-heading: var(--font-sans)</code><br><code>--font-sans: system-ui, sans-serif</code><br><small>La tipografía de interfaz y los alias de Tailwind usan el sistema; los titulares editoriales usan Georgia.</small></p>
   </section>
   <section aria-labelledby="spacing">
     <h2 id="spacing">Espaciado</h2>
-    <ul class="measure"><li><strong aria-hidden="true" style="width:240px"></strong>Menú lateral (escritorio)<code>240px</code></li><li><strong aria-hidden="true" style="width:32px"></strong>Margen interior del shell<code>32px</code></li><li><strong aria-hidden="true" style="width:16px"></strong>Separación de herramientas<code>16px</code></li><li><strong aria-hidden="true" style="width:24px"></strong>Pie (relleno vertical)<code>24px</code></li><li><strong aria-hidden="true" style="width:12px"></strong>Pie (separación)<code>12px</code></li><li><strong aria-hidden="true" style="width:13px"></strong>Celda (vertical)<code>13px</code></li><li><strong aria-hidden="true" style="width:8px"></strong>Celda (horizontal)<code>8px</code></li><li><strong aria-hidden="true" style="width:44px"></strong>Control (alto mínimo)<code>44px</code></li></ul>
+    <ul class="measure"><li><strong aria-hidden="true" style="width:240px"></strong>Menú lateral (escritorio)<code>240px</code></li><li><strong aria-hidden="true" style="width:62px"></strong>Barra móvil<code>--mobile-bar: 62px</code></li><li><strong aria-hidden="true" style="width:32px"></strong>Margen interior del shell<code>32px</code></li><li><strong aria-hidden="true" style="width:16px"></strong>Separación de herramientas<code>16px</code></li><li><strong aria-hidden="true" style="width:32px"></strong>Pie (relleno al final)<code>32px</code></li><li><strong aria-hidden="true" style="width:40px"></strong>Pie (separación entre columnas)<code>40px</code></li><li><strong aria-hidden="true" style="width:13px"></strong>Celda (vertical)<code>13px</code></li><li><strong aria-hidden="true" style="width:8px"></strong>Celda (horizontal)<code>8px</code></li><li><strong aria-hidden="true" style="width:44px"></strong>Control (alto mínimo)<code>44px</code></li></ul>
   </section>
   <section aria-labelledby="radii">
     <h2 id="radii">Radios</h2>
@@ -130,6 +135,8 @@ th{font-weight:500;color:var(--muted)}
     <p>Al pasar el puntero o enfocar el enlace: opacidad y desplazamiento de 180ms <code>ease</code>, como en la apertura móvil. Con movimiento reducido, el foco muestra el estado final sin transición.</p>
     <ul>
       <li>Tema y filtros: 160ms <code>ease</code>.</li>
+      <li>Menú móvil: barra de 62px, icono y velo a 180ms <code>ease</code>; entrada y salida discretas cuando se admite la inercia del panel.</li>
+      <li>Huella de entrada del sitio: 540ms <code>cubic-bezier(.2, .6, .3, 1)</code>. Huella al pie: un pulso de 4s <code>ease-in-out</code>. Ambos son decorativos y no se animan con movimiento reducido.</li>
       <li>Buscador: borde a 220ms <code>ease</code>; icono a 180ms <code>ease</code> y trazo interior a 240ms <code>cubic-bezier(0.22, 1, 0.36, 1)</code>.</li>
       <li>Huella: 0.85s, con 35ms entre trazos. Revelado editorial: 0.6s tras 0.3s. Ambos se desactivan con movimiento reducido.</li>
     </ul>
@@ -142,12 +149,17 @@ th{font-weight:500;color:var(--muted)}
       <span class="toggle" role="img" aria-label="Muestra del selector de tema en estado oscuro"><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></span>
     </div>
     <nav class="sample-links" aria-label="Ejemplo de navegación del sitio">
-      <a aria-current="page" href="https://brechasrd.com/">Brechas</a><a href="https://brechasrd.com/alertas/">Alertas</a><a href="https://brechasrd.com/estadisticas/">Estadísticas</a>
+      <a aria-current="page" href="#components">Componentes</a><a href="#colors">Colores</a><a href="#motion">Movimiento</a>
     </nav>
     <p><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Medio <small>· Ejemplo de indicador de riesgo</small></p>
     <div class="table-scroll" role="region" aria-label="Muestra de tabla del registro" tabindex="0">
       <table><thead><tr><th scope="col">Fecha</th><th scope="col">Organización</th><th scope="col">Datos afectados</th><th scope="col">Riesgo</th></tr></thead>
       <tbody><tr><td colspan="4"><strong>Aún no hay incidentes publicados</strong><br><small>El registro solo muestra casos sustentados por fuentes verificables.</small></td></tr></tbody></table>
+    </div>
+    <div class="footer-sample">
+      <h3>BrechasRD.com</h3><p>Registro cívico de incidentes digitales. El directorio pasa de dos columnas a una a 900px.</p>
+      <a href="#colors">Volver a la paleta</a>
+      <p><small>Huella decorativa: <code>--imprint-opacity</code> <code>.44</code> (oscuro), <code>.17</code> (claro).</small></p>
     </div>
   </section>
 </main>
