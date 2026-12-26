@@ -122,6 +122,16 @@ test("selectBreachLeads filtra por palabras clave sin distinguir tildes ni mayú
     "fuente-oficial",
   );
   assert.equal(accented.length, 1);
+  const expanded = selectBreachLeads(
+    [
+      { externalId: "v", title: "Vulnerabilidad crítica en plataforma estatal", url: "https://example.org/v" },
+      { externalId: "m", title: "Malware afecta a usuarios del servicio", url: "https://example.org/m" },
+      { externalId: "r", title: "Robo de identidad masivo", url: "https://example.org/r" },
+      { externalId: "d", title: "Ataque de denegación de servicio", url: "https://example.org/d" },
+    ],
+    "fuente-oficial",
+  );
+  assert.deepEqual(expanded.map((lead) => lead.externalId), ["v", "m", "r", "d"]);
   const unrelated = selectBreachLeads(
     [{ externalId: "y", title: "Jornada de vacunación", url: "https://example.org/y" }],
     "fuente-oficial",

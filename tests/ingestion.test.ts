@@ -107,6 +107,15 @@ test("parseSources acepta un registro vacío y una concesión válida sin mutar 
   assert.deepEqual(input, snapshot);
 });
 
+test("parseSources acepta la marca opcional ingestible y rechaza valores no booleanos", () => {
+  const manual = validSource({ ingestible: false });
+  assert.equal(parseSources([manual])[0].ingestible, false);
+  assert.throws(
+    () => parseSources([validSource({ ingestible: "no" })]),
+    /Invalid source data: \[0\]\.ingestible: must be a boolean/,
+  );
+});
+
 test("parseSources rechaza concesiones inválidas con la ruta del campo", () => {
   assert.throws(() => parseSources(null), /Invalid source data: \$: expected an array/);
   assert.throws(() => parseSources([null]), /Invalid source data: \[0\]: expected an object/);
