@@ -79,29 +79,257 @@ const PUBLISHED_MESSAGE =
   "Caso publicado en src/data/incidents.json. Ejecuta npm run build para verlo y luego revisa, commitea y despliega.";
 
 const STYLES = `
-  :root { color-scheme: light dark; }
+  :root {
+    color-scheme: dark;
+    --paper: #101215;
+    --ink: #f5f1ec;
+    --muted: #b8bec7;
+    --line: #353b45;
+    --blue: #002d62;
+    --red: #ce1126;
+    --ok: #2f9e6b;
+    --focus: #5d9deb;
+    --surface: color-mix(in srgb, var(--ink) 4%, var(--paper));
+    --control-bg: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      color-scheme: light;
+      --paper: #fcfaf7;
+      --ink: #171d27;
+      --muted: #4d5666;
+      --line: #a5abb5;
+      --blue: #002d62;
+      --red: #ce1126;
+      --ok: #2f9e6b;
+      --focus: #5d9deb;
+    }
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; padding: 1.5rem; }
+  html { background: var(--paper); }
+  body {
+    margin: 0;
+    padding: clamp(1rem, 4vw, 2rem);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--paper);
+  }
   main { max-width: 56rem; margin: 0 auto; }
-  h1 { font-size: 1.5rem; margin: 0 0 0.5rem; }
-  h2 { font-size: 1.2rem; margin: 2rem 0 0.75rem; }
-  h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
-  article { border: 1px solid #8884; border-radius: 0.5rem; padding: 1rem; margin: 0 0 1.5rem; }
-  .banner { border: 1px solid #c33; border-radius: 0.4rem; padding: 0.75rem; margin: 0 0 1rem; background: #c331; }
-  .ok { border-color: #2a7; background: #2a71; }
-  .meta { margin: 0 0 1rem; font-size: 0.95rem; }
-  form { display: grid; gap: 0.75rem; }
-  .grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
-  label { display: grid; gap: 0.25rem; font-size: 0.9rem; }
-  input, select, textarea { font: inherit; padding: 0.45rem; border: 1px solid #8888; border-radius: 0.35rem; width: 100%; }
-  textarea { min-height: 5rem; resize: vertical; }
-  fieldset { border: 1px solid #8884; border-radius: 0.4rem; padding: 0.75rem; display: grid; gap: 0.4rem; }
-  legend { font-weight: 600; padding: 0 0.25rem; }
-  .check { display: flex; align-items: center; gap: 0.5rem; }
-  .check input { width: auto; }
-  button { font: inherit; font-weight: 600; padding: 0.6rem 1rem; border-radius: 0.35rem; border: 1px solid #8888; cursor: pointer; justify-self: start; }
-  a { overflow-wrap: anywhere; }
-  code { overflow-wrap: anywhere; }
+  h1, h2, h3 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  h1 { font-size: clamp(1.75rem, 4vw, 2.35rem); margin: 0 0 0.75rem; }
+  h2 {
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    margin: 2rem 0 0.9rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--line);
+  }
+  h3 { font-size: 1.2rem; margin: 0 0 0.5rem; }
+  p { margin: 0 0 1rem; }
+  .panel-header { margin: 0 0 1.25rem; }
+  .panel-header h1 { margin-bottom: 0.6rem; }
+  .lede { max-width: 68ch; color: var(--muted); margin: 0; }
+  .record-meta {
+    margin: 0 0 1.5rem;
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--blue);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .empty {
+    margin: 0;
+    padding: 1.25rem;
+    border: 1px dashed var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--muted);
+  }
+  .banner {
+    margin: 0 0 1rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--red) 55%, var(--line));
+    border-left: 4px solid var(--red);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--red) 14%, var(--paper));
+    color: var(--ink);
+  }
+  .banner.ok {
+    border-color: color-mix(in srgb, var(--ok) 55%, var(--line));
+    border-left-color: var(--ok);
+    background: color-mix(in srgb, var(--ok) 14%, var(--paper));
+  }
+  .banner pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .banner code { padding: 0; border: 0; background: transparent; }
+  article.lead-card {
+    margin: 0 0 1.5rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  .lead-header {
+    margin: 0 0 1.1rem;
+    padding: 0 0 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .meta strong { color: var(--ink); font-weight: 600; }
+  form { display: grid; gap: 0.9rem; min-width: 0; }
+  .grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+  .grid > * { min-width: 0; }
+  label {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  input, select, textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.5rem 0.65rem;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--ink);
+    background: var(--control-bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.8; }
+  input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+  textarea { min-height: 7rem; padding-top: 0.55rem; resize: vertical; }
+  select { padding-right: 2rem; }
+  fieldset {
+    margin: 0;
+    padding: 1rem;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--control-bg);
+    display: grid;
+    gap: 0.25rem;
+  }
+  legend {
+    padding: 0 0.35rem;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 44px;
+    padding: 0.3rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+  .check:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .check input[type="checkbox"] {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--red);
+  }
+  button {
+    justify-self: start;
+    min-height: 48px;
+    padding: 0.75rem 1.25rem;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #ffffff;
+    background: var(--red);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+  button:hover { background: color-mix(in srgb, var(--red) 86%, #000000); }
+  button:active { background: color-mix(in srgb, var(--red) 78%, #000000); }
+  a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-underline-offset: 0.15em;
+    overflow-wrap: anywhere;
+  }
+  a:hover { text-decoration-thickness: 2px; }
+  code {
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--control-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  button:focus:not(:focus-visible), a:focus:not(:focus-visible),
+  .check input:focus:not(:focus-visible) { outline: none; }
+  .status-page { max-width: 44rem; }
+  .status-page h1 { margin-bottom: 1rem; }
+  .status-page .banner { margin-bottom: 1.25rem; }
+  .back { margin: 1.25rem 0 0; }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+  .back-link:hover {
+    border-color: var(--muted);
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+  @media (max-width: 420px) {
+    button { justify-self: stretch; width: 100%; }
+    .status-page h1 { margin-bottom: 0.85rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
 `;
 
 function escapeHtml(value: string): string {
@@ -285,29 +513,38 @@ ${body}
 }
 
 function backLink(token: string): string {
-  return `<p><a href="/?token=${escapeHtml(encodeURIComponent(token))}">Volver al panel</a></p>`;
+  return `<p class="back"><a class="back-link" href="/?token=${escapeHtml(encodeURIComponent(token))}">Volver al panel</a></p>`;
 }
 
 function renderForbidden(): string {
-  return page("403 · Panel privado", "<h1>403 · Acceso denegado</h1>");
+  return page(
+    "403 · Panel privado",
+    `<section class="status-page">
+<h1>403 · Acceso denegado</h1>
+</section>`,
+  );
 }
 
 function renderErrorPage(token: string | null, message: string): string {
   const back = token ? backLink(token) : "";
   return page(
     "Error · Panel privado",
-    `<h1>No se pudo publicar</h1>
+    `<section class="status-page">
+<h1>No se pudo publicar</h1>
 <div class="banner" role="alert"><pre><code>${escapeHtml(message)}</code></pre></div>
-${back}`,
+${back}
+</section>`,
   );
 }
 
 function renderSuccessPage(token: string, message: string): string {
   return page(
     "Caso publicado · Panel privado",
-    `<h1>Caso publicado</h1>
+    `<section class="status-page">
+<h1>Caso publicado</h1>
 <div class="banner ok" role="status">${escapeHtml(message)}</div>
-${backLink(token)}`,
+${backLink(token)}
+</section>`,
   );
 }
 
@@ -316,18 +553,22 @@ function renderLeadForm(
   lead: Lead,
   sourceName: string,
   today: string,
+  index: number,
 ): string {
+  const titleId = `lead-title-${index}`;
   const checks = SELF_CHECK_ITEMS.map(
     (item) => `<label class="check"><input type="checkbox" name="selfCheck" value="${escapeHtml(item)}"> ${escapeHtml(SELF_CHECK_LABELS[item])}</label>`,
   ).join("\n");
-  return `<article>
-<h3>${escapeHtml(lead.title)}</h3>
+  return `<article class="lead-card" aria-labelledby="${titleId}">
+<header class="lead-header">
+<h3 id="${titleId}">${escapeHtml(lead.title)}</h3>
 <p class="meta">
 <strong>Fuente:</strong> ${escapeHtml(sourceName)} ·
 <strong>Fecha:</strong> ${escapeHtml(lead.publishedDate ?? "sin fecha")} ·
 <strong>Enlace original:</strong>
 <a href="${escapeHtml(lead.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lead.url)}</a>
 </p>
+</header>
 <form method="post" action="/approve?token=${escapeHtml(encodeURIComponent(token))}">
 <input type="hidden" name="sourceId" value="${escapeHtml(lead.sourceId)}">
 <input type="hidden" name="externalId" value="${escapeHtml(lead.externalId)}">
@@ -363,7 +604,7 @@ function renderLeadForm(
 </div>
 <label>Resumen<textarea name="summary"></textarea></label>
 <label>Evidencia y derecho de respuesta<textarea name="evidence"></textarea></label>
-<fieldset>
+<fieldset class="checklist">
 <legend>Comprobación editorial (5 puntos)</legend>
 ${checks}
 </fieldset>
@@ -389,25 +630,30 @@ function renderQueuePage(
     .join("\n");
   const queue =
     leads.length === 0
-      ? "<p>No hay pistas en la cola. Ejecuta npm run ingest.</p>"
+      ? '<p class="empty">No hay pistas en la cola. Ejecuta npm run ingest.</p>'
       : leads
-          .map((lead) =>
+          .map((lead, index) =>
             renderLeadForm(
               token,
               lead,
               sourceNames.get(lead.sourceId) ?? lead.sourceId,
               today,
+              index,
             ),
           )
           .join("\n");
   return page(
     "Panel privado · BrechasRD",
-    `<h1>Panel privado de revisión</h1>
-<p>Revisión unipersonal con doble comprobación de 5 puntos. Publicar aquí actualiza <code>src/data/incidents.json</code>; no ejecuta build ni despliegue.</p>
+    `<header class="panel-header">
+<h1>Panel privado de revisión</h1>
+<p class="lede">Revisión unipersonal con doble comprobación de 5 puntos. Publicar aquí actualiza <code>src/data/incidents.json</code>; no ejecuta build ni despliegue.</p>
+</header>
 ${banners}
-<p class="meta">Registro actual: ${existing.length} caso(s) verificado(s).</p>
-<h2>Pistas en cola (${leads.length})</h2>
-${queue}`,
+<p class="record-meta">Registro actual: ${existing.length} caso(s) verificado(s).</p>
+<section aria-labelledby="queue-heading">
+<h2 id="queue-heading">Pistas en cola (${leads.length})</h2>
+${queue}
+</section>`,
   );
 }
 
@@ -848,7 +1094,14 @@ async function handleRequest(
       return;
     }
     if (url.pathname !== "/") {
-      respond(response, 404, page("404 · Panel privado", "<h1>404</h1>"));
+      respond(
+        response,
+        404,
+        page(
+          "404 · Panel privado",
+          `<section class="status-page">\n<h1>404</h1>\n</section>`,
+        ),
+      );
       return;
     }
     const errors: string[] = [];
@@ -888,7 +1141,14 @@ async function handleRequest(
       return;
     }
     if (url.pathname !== "/approve") {
-      respond(response, 404, page("404 · Panel privado", "<h1>404</h1>"));
+      respond(
+        response,
+        404,
+        page(
+          "404 · Panel privado",
+          `<section class="status-page">\n<h1>404</h1>\n</section>`,
+        ),
+      );
       return;
     }
     const contentType = request.headers["content-type"];
@@ -902,7 +1162,7 @@ async function handleRequest(
         415,
         page(
           "415 · Panel privado",
-          "<h1>Tipo de contenido no admitido</h1>",
+          `<section class="status-page">\n<h1>Tipo de contenido no admitido</h1>\n</section>`,
         ),
       );
       return;
@@ -915,7 +1175,10 @@ async function handleRequest(
       respond(
         response,
         413,
-        page("413 · Panel privado", "<h1>Solicitud demasiado grande</h1>"),
+        page(
+          "413 · Panel privado",
+          `<section class="status-page">\n<h1>Solicitud demasiado grande</h1>\n</section>`,
+        ),
       );
       return;
     }
@@ -927,7 +1190,10 @@ async function handleRequest(
         respond(
           response,
           413,
-          page("413 · Panel privado", "<h1>Solicitud demasiado grande</h1>"),
+          page(
+            "413 · Panel privado",
+            `<section class="status-page">\n<h1>Solicitud demasiado grande</h1>\n</section>`,
+          ),
         );
         return;
       }
@@ -955,7 +1221,14 @@ async function handleRequest(
     return;
   }
 
-  respond(response, 405, page("405 · Panel privado", "<h1>405</h1>"));
+  respond(
+    response,
+    405,
+    page(
+      "405 · Panel privado",
+      `<section class="status-page">\n<h1>405</h1>\n</section>`,
+    ),
+  );
 }
 
 export function createReviewPanelServer(
@@ -970,7 +1243,10 @@ export function createReviewPanelServer(
         respond(
           response,
           500,
-          page("500 · Panel privado", "<h1>Error interno del panel</h1>"),
+          page(
+            "500 · Panel privado",
+            `<section class="status-page">\n<h1>Error interno del panel</h1>\n</section>`,
+          ),
         );
       } else {
         response.end();
