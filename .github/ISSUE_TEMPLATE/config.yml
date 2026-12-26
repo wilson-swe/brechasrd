@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar una vulnerabilidad de seguridad
+    url: https://github.com/wilson-swe/brechasrd/security/advisories/new
+    about: Canal privado para vulnerabilidades. No publiques detalles explotables en un issue.
+  - name: Correcciones, privacidad y contacto editorial
+    url: mailto:contacto@brechasrd.com
+    about: Escribe en privado para correcciones o derechos. No envíes datos personales filtrados ni volcados.

@@ -2,13 +2,13 @@
 name: Error del sitio
 about: Informa un problema técnico o visual del sitio
 title: ''
-labels: ''
+labels: bug
 assignees: ''
 ---
 
 > No uses este formulario para reportar posibles incidentes ni para enviar
 > datos personales filtrados, credenciales, volcados o enlaces de descarga.
-> El canal privado para reportar incidentes aún no está habilitado. No los reportes en issues públicos.
+> El canal privado para reportar incidentes aún no está habilitado. No los reportes en issues públicos. Para correcciones o privacidad escribe a contacto@brechasrd.com.
 
 ## Descripción
 

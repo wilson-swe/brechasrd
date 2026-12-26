@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://brechasrd.com"><img src="https://img.shields.io/badge/sitio-brechasrd.com-002d62" alt="Sitio en vivo"></a>
   <a href="https://github.com/wilson-swe/brechasrd/actions/workflows/ci.yml"><img src="https://github.com/wilson-swe/brechasrd/actions/workflows/ci.yml/badge.svg?branch=main" alt="Estado de CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/c%C3%B3digo-MIT-002d62" alt="Licencia MIT para el código"></a>
   <img src="https://img.shields.io/badge/Node.js-24-5FA04E" alt="Node.js 24">
@@ -16,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/README.en.md">English overview</a> · <a href="#instalación-y-desarrollo">Instalación</a> · <a href="#arquitectura">Arquitectura</a> · <a href="CONTRIBUTING.md">Contribuir</a>
+  <a href="https://brechasrd.com"><strong>Visitar brechasrd.com →</strong></a> · <a href="docs/README.en.md">English overview</a> · <a href="#instalación-y-desarrollo">Instalación</a> · <a href="#arquitectura">Arquitectura</a> · <a href="CONTRIBUTING.md">Contribuir</a>
 </p>
 
 ---
@@ -53,8 +54,8 @@ El canal de recepción de reportes no está habilitado en esta fase.
 
 ## Capturas de pantalla
 
-Las capturas corresponden a una versión anterior de la interfaz; el catálogo
-público actual contiene solo los incidentes verificados del repositorio.
+Capturas de la interfaz actual, con el registro de incidentes verificados y el
+footer del sitio publicado en [brechasrd.com](https://brechasrd.com).
 
 | Portada de escritorio · tema oscuro | Portada móvil · tema oscuro |
 | --- | --- |
@@ -67,7 +68,7 @@ público actual contiene solo los incidentes verificados del repositorio.
 
 </details>
 
-La imagen de Social Preview preparada para GitHub (1280 × 640 px) está en
+La imagen de Social Preview de GitHub (1280 × 640 px) está en
 [`docs/media/social-preview.png`](docs/media/social-preview.png).
 
 ## Arquitectura
@@ -175,6 +176,8 @@ proyecto.
 - Lee [`CONTRIBUTING.md`](CONTRIBUTING.md) antes de abrir un pull request.
 - Sigue [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 - Reporta vulnerabilidades en privado según [`SECURITY.md`](SECURITY.md).
+- Para correcciones, privacidad o contacto editorial escribe a
+  [contacto@brechasrd.com](mailto:contacto@brechasrd.com).
 - No envíes posibles incidentes por issues o pull requests públicos.
 - No incluyas datos personales filtrados, credenciales ni volcados de bases de
   datos comprometidas.
