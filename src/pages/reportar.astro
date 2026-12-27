@@ -1,4 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Reportar un incidente"><article class="prose-page"><h1>Reportar un incidente</h1><p>Canal de recepción aún no disponible. Esta página no solicita ni transmite información.</p><p>Cuando se habilite, comparte solo la organización, una fecha aproximada y fuentes públicas seguras. No envíes adjuntos, credenciales ni datos de terceros.</p></article></Base>
+<Base title="Avisar de una brecha de seguridad" description="Canal por correo para avisar de una brecha de datos o incidente de ciberseguridad en República Dominicana. El correo no es anónimo ni cifrado.">
+  <article class="prose-page report-page">
+    <h1>Avisar de una brecha de seguridad</h1>
+    <p class="report-lead">¿Conoces un incidente que aún no se ha hecho público? Cuéntanos qué organización está implicada, cuándo ocurrió y cómo podemos contrastarlo. También puedes corregir una ficha existente.</p>
+    <div class="report-warning" role="note">
+      <h2>El correo no es anónimo ni cifrado</h2>
+      <p>Escríbenos a <a href="mailto:aviso@brechasrd.com">aviso@brechasrd.com</a>. El correo revela tu dirección y puede incluir otros datos técnicos; no podemos garantizar anonimato ni responderte si no lo indicas.</p>
+      <p>No envíes contraseñas, documentos de identidad, bases de datos, volcados, adjuntos ni datos de personas afectadas. Comparte solo la organización, una fecha aproximada, una descripción no identificable y enlaces públicos seguros.</p>
+    </div>
+    <p class="report-action"><a class="report-email" href="mailto:aviso@brechasrd.com?subject=Aviso%20de%20brecha">Escribir a aviso@brechasrd.com</a></p>
+    <p class="report-note">El aviso no se publica automáticamente. Primero lo revisamos y contrastamos; si no hay evidencia suficiente, no se publica. Este canal no es una línea de emergencia.</p>
+  </article>
+</Base>

@@ -326,9 +326,13 @@ test('reduced motion keeps menu, filters, and theme changes immediate', async ({
   await expect(filters).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('reporting page is informative and has no active intake', async ({ page }) => {
+test('reporting page offers an unencrypted email channel with warning and no form', async ({ page }) => {
   await page.goto('/reportar/');
-  await expect(page.getByText('Canal de recepción aún no disponible.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Avisar de una brecha de seguridad', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'El correo no es anónimo ni cifrado', exact: true })).toBeVisible();
+  const links = page.locator('a[href^="mailto:aviso@brechasrd.com"]');
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) await expect(link).toHaveAttribute('href', /^mailto:aviso@brechasrd\.com/);
   await expect(page.locator('form')).toHaveCount(0);
 });
 
@@ -687,7 +691,7 @@ const publicHtmlRoutes = [
   { path: '/estadisticas/', title: 'Estadísticas | brechasrd.com', heading: 'Estadísticas' },
   { path: '/metodologia/', title: 'Metodología | brechasrd.com', heading: 'Metodología' },
   { path: '/privacidad/', title: 'Privacidad | brechasrd.com', heading: 'Privacidad' },
-  { path: '/reportar/', title: 'Reportar un incidente | brechasrd.com', heading: 'Reportar un incidente' },
+  { path: '/reportar/', title: 'Avisar de una brecha de seguridad | brechasrd.com', heading: 'Avisar de una brecha de seguridad' },
 ];
 
 for (const route of publicHtmlRoutes) {

@@ -34,7 +34,7 @@ El catálogo público contiene **9 fichas verificadas**; su evidencia y las
 salvedades editoriales constan en [`docs/incident-verification.md`](docs/incident-verification.md).
 Si no existen registros verificados, la interfaz muestra un estado vacío
 profesional y **no inventa incidentes, estadísticas ni organizaciones afectadas**.
-El canal de recepción de reportes no está habilitado en esta fase.
+El canal de reportes es por correo a aviso@brechasrd.com y no es anónimo ni cifrado.
 
 ## Características
 
@@ -46,7 +46,7 @@ El canal de recepción de reportes no está habilitado en esta fase.
 | **Alertas** | Espacio para avisos documentados sobre phishing, estafas y amenazas digitales en RD. |
 | **Estadísticas** | Cálculos derivados exclusivamente de fichas verificadas del registro. |
 | **Metodología** | Criterios públicos de verificación, corrección y retiro de registros. |
-| **Reportar** | Página informativa del futuro canal privado; en el MVP no solicita ni transmite información. |
+| **Reportar** | Canal por correo a aviso@brechasrd.com; advierte que el correo no es anónimo ni cifrado y no incluye formulario de envío automático. |
 | **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible, transiciones animadas y respeto por `prefers-reduced-motion`. En móvil, el menú se cierra con Escape, al tocar fuera o al mover el foco fuera de él. |
 | **App instalable** | Acceso desde la pantalla de inicio; requiere conexión y no envía notificaciones. |
 | **Accesibilidad y SEO** | Objetivo WCAG 2.2 AA, HTML semántico, Open Graph, sitemap, `robots.txt` y cabeceras defensivas. |

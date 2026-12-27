@@ -61,10 +61,12 @@ registro solo se publica cuando:
 
 ## Cómo reportar un posible incidente
 
-El MVP no recibe reportes, incluso si se configura una URL. La recepción se
-habilitará solo tras cumplir las condiciones de `docs/legal-research.md`.
+El canal de reportes es por correo a `aviso@brechasrd.com`. **No es anónimo ni
+cifrado**: revela la dirección del remitente y puede incluir metadatos técnicos.
+No hay formulario ni envío automático desde el sitio. Los avisos se usan para
+evaluar posibles incidentes y no se publican automáticamente.
 
-- Usa únicamente el canal privado configurado para comunicar posibles
+- Usa únicamente el canal de correo indicado para comunicar posibles
   incidentes.
 - No envíes ni publiques datos personales filtrados, credenciales, volcados ni
   enlaces a bases de datos comprometidas.
