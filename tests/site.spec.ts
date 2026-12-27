@@ -739,3 +739,14 @@ test('mobile menu Escape closes the navigation and returns focus to its trigger'
   await expect(navigation).toBeHidden();
   await expect(menu).toBeFocused();
 });
+
+test('home includes a verified statistics chart and link to the full page', async ({ page }) => {
+  await page.goto('/');
+  const stats = page.locator('.home-stats');
+  await expect(stats.getByRole('heading', { name: 'Estadísticas del registro' })).toBeVisible();
+  await expect(stats.getByRole('heading', { name: 'Fichas por año' })).toBeVisible();
+  await expect(stats.getByRole('heading', { name: 'Por tipo de incidente' })).toBeVisible();
+  await expect(stats.locator('.stats-bars')).toHaveCount(2);
+  await expect(stats.getByRole('link', { name: /Ver estadísticas completas/ })).toHaveAttribute('href', '/estadisticas/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
