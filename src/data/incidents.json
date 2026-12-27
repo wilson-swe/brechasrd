@@ -1,5 +1,51 @@
 [
   {
+    "slug": "viva-posible-exposicion-2026",
+    "organization": "VIVA Dominicana",
+    "organizationKind": "empresa",
+    "title": "VIVA Dominicana investiga una posible exposición de datos de clientes",
+    "incidentDate": "2026-12-21",
+    "publishedDate": "2026-12-21",
+    "summary": "Según En Evidencia, el 21 de diciembre de 2026 VIVA Dominicana activó sus protocolos e investiga una posible exposición no autorizada de datos de clientes. No se ha confirmado que se hayan expuesto datos ni qué información pudo verse comprometida.",
+    "sector": "Telecomunicaciones",
+    "type": "Exposición de datos",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "sin confirmar"
+    ],
+    "sources": [
+      {
+        "label": "En Evidencia (21 dic 2026)",
+        "url": "https://enevidencia.com/noticia/viva-investiga-posible-exposicion-de-datos-de-sus-clientes-ea4bdca5"
+      }
+    ]
+  },
+  {
+    "slug": "alcaldia-santiago-acceso-portal-2026",
+    "organization": "Alcaldía de Santiago",
+    "organizationKind": "institucion",
+    "title": "Alcaldía de Santiago informa de un acceso no autorizado a su portal público",
+    "incidentDate": "2026-12-21",
+    "publishedDate": "2026-12-21",
+    "summary": "El Nuevo Diario y CDN reportaron el 21 de diciembre de 2026 que la Alcaldía de Santiago corrigió la aparición de un mensaje no autorizado en el portal público. Según la Alcaldía, no se vieron afectados los sistemas internos ni los datos.",
+    "sector": "Gobierno",
+    "type": "Acceso no autorizado",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "sin datos comprometidos, según la Alcaldía"
+    ],
+    "sources": [
+      {
+        "label": "El Nuevo Diario",
+        "url": "https://elnuevodiario.com.do/alcaldia-de-santiago-informa-sobre-acceso-no-autorizado-a-su-portal-web/"
+      },
+      {
+        "label": "CDN",
+        "url": "https://cdn.com.do/nacionales/alcaldia-de-santiago-corrige-acceso-no-autorizado-a-su-portal-web/"
+      }
+    ]
+  },
+  {
     "slug": "altice-exposicion-parcial-2026",
     "organization": "Altice Dominicana",
     "organizationKind": "empresa",
@@ -21,6 +67,48 @@
       {
         "label": "La Voz Libre (19 dic 2026)",
         "url": "https://lavozlibre.do/dominicanas/altice-blinda-sus-sistemas-internos-tras-detectar-exposicion-parcial-de-datos/"
+      }
+    ]
+  },
+  {
+    "slug": "jce-negativa-reporte-diciembre-2026",
+    "organization": "Junta Central Electoral (JCE)",
+    "organizationKind": "institucion",
+    "title": "La JCE niega que sus bases de datos hayan sido vulneradas",
+    "incidentDate": "2026-12-14",
+    "publishedDate": "2026-12-14",
+    "summary": "Según Acento, el 14 de diciembre de 2026 la JCE negó que sus bases de datos hubieran sido vulneradas, en respuesta a afirmaciones difundidas en redes sociales. No se ha confirmado ninguna exposición vinculada a esta afirmación. Se indica la fecha del reporte público, no la de un incidente confirmado. La afirmación podría estar relacionada con reportes anteriores o reutilizar datos ya mencionados; no se ha establecido un incidente distinto.",
+    "sector": "Gobierno",
+    "type": "Filtración de datos",
+    "status": "no-verificado",
+    "compromisedData": [
+      "sin confirmar"
+    ],
+    "sources": [
+      {
+        "label": "Acento — comunicado de la JCE (14 dic 2026)",
+        "url": "https://acento.com.do/actualidad/jce-reitera-que-sus-bases-de-datos-no-han-sido-vulneradas-ante-informaciones-difundidas-en-redes-sociales-9808268.html"
+      }
+    ]
+  },
+  {
+    "slug": "senasa-reclamacion-diciembre-2026",
+    "organization": "Seguro Nacional de Salud (SeNaSa)",
+    "organizationKind": "institucion",
+    "title": "Reclamación de diciembre sobre una presunta extracción de datos del SeNaSa",
+    "incidentDate": "2026-12-12",
+    "publishedDate": "2026-12-12",
+    "summary": "En Evidencia reportó el 12 de diciembre de 2026 que jarol1488 afirmó haber extraído 4,2 millones de registros vinculados al SeNaSa. La extracción y la cifra no están confirmadas. Se indica la fecha del reporte público, no la de un incidente confirmado. La afirmación podría estar relacionada con reportes anteriores o reutilizar datos ya mencionados; no se ha establecido un incidente distinto.",
+    "sector": "Salud",
+    "type": "Filtración de datos",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "sin confirmar"
+    ],
+    "sources": [
+      {
+        "label": "En Evidencia — reporte de la reclamación (12 dic 2026)",
+        "url": "https://enevidencia.com/noticia/hacker-jarol1488-reaparece-y-asegura-haber-extraido-4-2-millones-de-registros-de-7bf6e0fd"
       }
     ]
   },
