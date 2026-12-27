@@ -4,6 +4,12 @@
   border-block-start: 1px solid var(--reg-line);
 }
 
+.pending-registry--page {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
 .pending-kicker {
   margin: 0 0 8px;
   color: var(--reg-mute);
@@ -13,9 +19,14 @@
   text-transform: uppercase;
 }
 
-.pending-registry h2 {
+.pending-header h1,
+.pending-header h2 {
   margin: 0;
   font: 400 1.55rem/1.2 Georgia, "Times New Roman", serif;
+}
+
+.pending-header h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
 }
 
 .pending-lead {
@@ -73,6 +84,7 @@
   color: var(--reg-mute);
 }
 
+.pending-card h2,
 .pending-card h3 {
   margin: 0;
   font: 400 1.25rem/1.2 Georgia, "Times New Roman", serif;
@@ -115,8 +127,32 @@
   text-decoration-color: currentColor;
 }
 
+.pending-more {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+  margin-block-start: 20px;
+  padding: .5rem .8rem;
+  border: 1px solid var(--reg-line);
+  border-radius: 6px;
+  background: var(--reg-paper);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pending-more:hover,
+.pending-more:focus-visible {
+  border-color: var(--reg-focus);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .pending-sources a {
     transition: color 160ms ease, text-decoration-color 160ms ease;
+  }
+
+  .pending-more {
+    transition: border-color 160ms ease;
   }
 }

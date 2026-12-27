@@ -8,10 +8,14 @@ reutiliza.
 ## Principios
 
 - No se inventan incidentes, estadísticas ni organizaciones afectadas. Si no
-  existen registros verificados, el sitio muestra un estado vacío profesional.
+  existen registros verificados, las vistas de fichas verificadas muestran un
+  estado vacío profesional.
 - No se publican datos personales filtrados, credenciales, volcados de bases de
   datos comprometidas ni enlaces de descarga a esos volcados.
-- Las estadísticas se derivan únicamente de registros reales y verificados.
+- La página de estadísticas (`/estadisticas/`) solo cuenta fichas verificadas.
+  Las gráficas de portada pueden contar fichas verificadas y señales en
+  verificación o no verificadas, distinguiéndolas con colores y etiquetas.
+  Su suma se presenta como total de fichas y señales, no como total verificado.
 - Los registros públicos describen el incidente con el mínimo de información
   necesario y sin exponer a personas afectadas.
 
@@ -39,16 +43,22 @@ Estas señales:
 - Se etiquetan como `En verificación` o `No verificado` y nunca como
   `Verificado`.
 - No forman parte del registro verificado, del RSS, de los casos graves ni de
-  las estadísticas públicas.
+  las estadísticas de `/estadisticas/`. En las gráficas de portada solo cuentan
+  como señales no confirmadas, incluso cuando se incluyen en el total combinado.
 - Deben indicar la fuente pública y, cuando exista, la negativa o aclaración de
   la institución.
 - No incluyen datos personales, credenciales, volcados ni enlaces de descarga.
 - Se actualizan o retiran cuando cambie la evidencia.
 
+Un pull request público puede proponer señales para esta sección solo si la
+alegación ya es pública, pasó revisión editorial y la ficha está redactada sin
+material sensible. El pull request no sustituye ninguna aprobación vigente ni
+autoriza su publicación.
+
 ## Criterios de verificación y publicación
 
-La metodología pública del sitio detalla el proceso completo. Como mínimo, un
-registro solo se publica cuando:
+La metodología pública del sitio detalla el proceso completo. Como mínimo, una
+ficha solo se publica en el registro verificado cuando:
 
 1. Existe evidencia pública y verificable del incidente o de la alerta.
 2. La fecha, el sector, el tipo de incidente y el estado de verificación están
@@ -66,12 +76,12 @@ cifrado**: revela la dirección del remitente y puede incluir metadatos técnico
 No hay formulario ni envío automático desde el sitio. Los avisos se usan para
 evaluar posibles incidentes y no se publican automáticamente.
 
-- Usa únicamente el canal de correo indicado para comunicar posibles
-  incidentes.
+- Usa únicamente el canal de correo indicado para enviar avisos nuevos o
+  alegaciones no públicas. No los envíes por issues, pull requests ni
+  discusiones públicas de GitHub, ni uses esos espacios para compartir
+  evidencia sensible o datos personales.
 - No envíes ni publiques datos personales filtrados, credenciales, volcados ni
   enlaces a bases de datos comprometidas.
-- No uses issues, pull requests ni discusiones públicas de GitHub para enviar
-  incidentes, evidencia sensible o datos personales.
 - Contacto público para correcciones y privacidad: contacto@brechasrd.com. Para
   seguridad técnica también está disponible el reporte privado de GitHub.
 

@@ -460,6 +460,10 @@ html[data-light] .registry {
   text-underline-offset: 2px;
 }
 
+.registry .registry-cell-label {
+  display: none;
+}
+
 .registry .row-title {
   display: block;
   color: var(--reg-mute);
@@ -615,9 +619,48 @@ html[data-light] .registry {
     justify-content: space-between;
   }
 
-  .registry th,
-  .registry td {
-    padding-inline: 4px;
+  .registry table,
+  .registry tbody,
+  .registry tbody tr,
+  .registry tbody td {
+    display: block;
+  }
+
+  .registry table {
+    min-width: 0;
+  }
+
+  /* Keep the column headers available to assistive technology. */
+  .registry thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .registry tbody tr {
+    padding: 1rem 0.75rem;
+    border-bottom: 1px solid var(--reg-line);
+  }
+
+  .registry tbody td {
+    padding: 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .registry tbody td + td {
+    margin-top: 0.65rem;
+  }
+
+  .registry .registry-cell-label {
+    display: block;
+    margin-bottom: 0.15rem;
+    color: var(--reg-mute);
+    font-size: 0.8rem;
+    font-weight: 500;
   }
 
   .registry .severe-list {
