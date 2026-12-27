@@ -101,7 +101,7 @@ test("production deploys queue without replacing pending work and only publish r
 
 test("the release actions and the shipped Wrangler dependency graph are immutable", () => {
   assert.deepEqual([...checks.matchAll(/^        uses: (\S+)/gm)].map((match) => match[1]), [
-    "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+    "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
   ]);
