@@ -58,8 +58,10 @@ Límites deliberados del preflight:
   contenido local, no que Cloudflare lo aplique en el borde.
 - No comprueba DNS, TLS, dominio personalizado, redirecciones, caché ni
   despliegues de vista previa.
-- La CSP no está activa en esta fase; el preflight no la exige ni simula su
-  aplicación.
+- El preflight no comprueba la CSP. Tras `npm run build`, comprueba los hashes
+  del artefacto y la aplicación de la política con
+  `npm run test:e2e -- tests/csp.spec.ts`. La prueba aplica localmente la cabecera
+  de `_headers` porque Astro Preview no la sirve.
 
 ## Cloudflare Pages: subir el artefacto exacto
 
@@ -148,11 +150,11 @@ Basado en `docs/legal-research.md` y en los textos provisionales publicados:
   servir producción, confirmar que todos los subdominios reales y previstos
   funcionan por HTTPS; valorar si se necesita `preload` solo tras decisión
   expresa. El preflight solo verifica el texto del archivo, no la respuesta TLS.
-- **CSP:** no hay CSP en esta fase. Antes de un despliegue real, con
-  autorización, diseñar una política compatible con los scripts y estilos
-  estáticos de Astro, probar primero en `Content-Security-Policy-Report-Only`,
-  revisar bloqueos y pasar a modo informativo solo tras validarla. Cualquier
-  cambio de cabeceras requiere actualizar el preflight y repetir la verificación.
+- **CSP:** `public/_headers` define una política de bloqueo por defecto con
+  hashes SHA-256 para los bloques inline de scripts y estilos. Si un build
+  cambia esos bloques, actualiza los hashes y repite la prueba de CSP. Los
+  atributos `style` se permiten para las visualizaciones y las barras de
+  estadísticas.
 
 ## Lista de verificación y reversión
 
@@ -175,8 +177,8 @@ Basado en `docs/legal-research.md` y en los textos provisionales publicados:
 - [ ] `/robots.txt`, `/sitemap-index.xml` y los sitemaps responden y usan
       `https://brechasrd.com`; las páginas esperadas aparecen en el sitemap.
 - [ ] Las cabeceras respondidas incluyen las directivas defensivas de
-      `_headers`; comprobar HSTS y confirmar que la CSP sigue siendo un
-      seguimiento pendiente o la política aprobada.
+      `_headers`; comprobar HSTS y confirmar que Cloudflare sirve la política
+      aprobada en `Content-Security-Policy`.
 - [ ] Vista previa y `*.pages.dev` tienen el acceso previsto; no se comparten
       como URL pública de producción.
 - [ ] Comportamiento de `www` y del dominio personalizado coincide con la

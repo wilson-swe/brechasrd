@@ -1,5 +1,8 @@
-# Cabeceras defensivas para Cloudflare Pages (sin CSP en esta fase).
+# Cabeceras defensivas para Cloudflare Pages.
+# Los hashes corresponden al contenido exacto de los bloques inline emitidos en dist/.
+# Los atributos style se permiten para las visualizaciones y las barras de estadísticas.
 /*
+  Content-Security-Policy: default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'; script-src 'self' 'sha256-MbRXZH2kZ6FkjyAPKAAJX/iE78w+75hrZTBLn8FLUIU=' 'sha256-TwMSyWeaAHLo7Ik8RRIrVswbRj5fQL1UK5pl94aHeI4=' 'sha256-hW0jxb5Wsyrx7cd4h1KjLQi7SlTNmcbLFpVccJpDSkg=' 'sha256-lkEp9Ga1x2Iyciuk7RApNuZssk3qirXB8VYC1Zwb1fM=' 'sha256-tev+fGX122CpKDEIEKYvCInzo2NVeat3QGqHSWAoEyY='; script-src-attr 'none'; style-src 'self' 'sha256-Ght1FgK5gw8SnE/ocf8fXP8d0ZI4R/NmIus5kUF+7iE=' 'sha256-o35UYBoeLt5i2OSMETieiXxAAfmRlikeP2lwXTo0Gy4='; style-src-attr 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
