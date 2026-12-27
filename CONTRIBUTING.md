@@ -63,8 +63,12 @@ variables ni en el repositorio. Los valores solo deben ser URLs públicas.
   datos comprometidas ni enlaces de descarga a esos volcados.
 - Los registros deben validar contra los esquemas del proyecto y respetar los
   criterios de `DATA_POLICY.md`.
-- No envíes posibles incidentes por issues o pull requests públicos; usa el
-  canal privado configurado cuando exista.
+- Envía avisos nuevos o alegaciones no públicas únicamente al canal privado
+  indicado en `DATA_POLICY.md`, nunca por issues ni pull requests públicos.
+- Un pull request público puede proponer, solo para «En verificación», señales
+  ya públicas que hayan pasado revisión editorial y estén redactadas sin
+  material sensible. No se incorporan al registro verificado ni se omite
+  ninguna aprobación vigente.
 
 ## Alcance de licencias
 

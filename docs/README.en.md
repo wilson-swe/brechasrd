@@ -12,16 +12,16 @@ the Dominican Republic.**
 
 BrechasRD is an independent civic editorial project focused on phishing,
 scams, data breaches and digital threats affecting the Dominican Republic. It
-publishes only incidents supported by verifiable public sources, avoids
-exposing personal data and keeps registry data clearly separate from the
-source code license.
+includes only incidents supported by verifiable public sources in its verified
+registry and may show unverified signals separately in «En verificación». It
+avoids exposing personal data and keeps registry data clearly separate from
+the source code license.
 
 > **Phase 1 (MVP), published at [brechasrd.com](https://brechasrd.com).** The
 > public registry currently contains nine verified incident records; the
 > evidence is documented in [`incident-verification.md`](./incident-verification.md).
 > If no verified records exist, the site shows an intentional empty state and
-> never fabricates incidents, statistics or affected organizations. The report
-> intake channel is not enabled in this phase.
+> never fabricates incidents, statistics or affected organizations.
 
 ## Features
 
@@ -122,8 +122,17 @@ the project's data policy.
 - Report vulnerabilities privately as described in [`SECURITY.md`](../SECURITY.md).
 - For corrections, privacy or editorial contact, email
   [contacto@brechasrd.com](mailto:contacto@brechasrd.com).
-- Never submit potential incidents through public issues or pull requests, and
-  never include leaked personal data, credentials or breached database dumps.
+- Send new tips and non-public allegations only to the private reporting email
+  listed in [`DATA_POLICY.md`](../DATA_POLICY.md), never through public GitHub
+  issues, pull requests or discussions.
+- A public pull request may propose an unverified signal only for the separate
+  «En verificación» section, and only if the allegation is already public, has
+  passed editorial review and is written without sensitive material. A pull
+  request does not add the signal to the verified registry, replace required
+  approvals or authorize publication.
+- Do not share sensitive evidence or personal data in public GitHub spaces.
+  Never submit leaked personal data, credentials, breached database dumps or
+  links to those dumps, even through private channels.
 
 ## Data, brand and license
 
