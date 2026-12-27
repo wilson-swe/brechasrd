@@ -103,7 +103,7 @@ test("the release actions and the shipped Wrangler dependency graph are immutabl
   assert.deepEqual([...checks.matchAll(/^        uses: (\S+)/gm)].map((match) => match[1]), [
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
-    "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
   ]);
   assert.deepEqual([...deploy.matchAll(/^        uses: (.+)$/gm)].map((match) => match[1]), [
     "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
