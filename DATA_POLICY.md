@@ -28,7 +28,22 @@ No se publica:
   contacto privados.
 - Contenido de bases de datos filtradas, listados de cuentas o enlaces de
   descarga a material comprometido.
-- Afirmaciones no contrastadas, rumores ni atribuciones sin evidencia.
+- Afirmaciones no contrastadas, rumores ni atribuciones sin evidencia **como hechos verificados**; solo pueden mostrarse en la sección separada «En verificación» con su estado y fuentes, nunca en el registro verificado.
+
+### Señales en verificación
+
+El sitio puede mostrar una sección pública separada llamada «En verificación» con
+señales y reclamaciones que todavía no cumplen los criterios de verificación.
+Estas señales:
+
+- Se etiquetan como `En verificación` o `No verificado` y nunca como
+  `Verificado`.
+- No forman parte del registro verificado, del RSS, de los casos graves ni de
+  las estadísticas públicas.
+- Deben indicar la fuente pública y, cuando exista, la negativa o aclaración de
+  la institución.
+- No incluyen datos personales, credenciales, volcados ni enlaces de descarga.
+- Se actualizan o retiran cuando cambie la evidencia.
 
 ## Criterios de verificación y publicación
 

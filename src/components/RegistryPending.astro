@@ -1,0 +1,46 @@
+---
+import { STATUS_LABELS } from "../lib/incidents";
+import { pendingIncidents } from "./RegistryData";
+import { formatIncidentDate } from "./RegistryModel";
+
+const pending = pendingIncidents;
+---
+{pending.length > 0 && (
+  <section class="pending-registry" id="en-verificacion">
+    <header class="pending-header">
+      <p class="pending-kicker">Señales no confirmadas</p>
+      <h2>En verificación</h2>
+      <p class="pending-lead">
+        Estas señales provienen de reportes públicos, actores de amenazas o investigaciones en curso.
+        <strong>No están confirmadas</strong> ni forman parte del registro verificado ni de las estadísticas.
+        Se muestran con su estado y fuentes para dar contexto; si cambian las fuentes, se actualizan o retiran.
+      </p>
+    </header>
+    <ul class="pending-list" role="list">
+      {pending.map((incident) => (
+        <li>
+          <article class="pending-card" aria-labelledby={`pending-title-${incident.slug}`}>
+            <div class="pending-top">
+              <span class="pending-status" data-status={incident.status}>{STATUS_LABELS[incident.status]}</span>
+              <time datetime={incident.incidentDate}>{formatIncidentDate(incident.incidentDate)}</time>
+            </div>
+            <h3 id={`pending-title-${incident.slug}`}>{incident.title}</h3>
+            <p class="pending-org">{incident.organization}</p>
+            <p class="pending-meta">{incident.sector} · {incident.type}</p>
+            <p class="pending-summary">{incident.summary}</p>
+            <p class="pending-data"><strong>Datos señalados:</strong> {incident.compromisedData.join(", ")}</p>
+            <p class="pending-sources">
+              <strong>Fuentes:</strong>
+              {incident.sources.map((source, index) => (
+                <>
+                  {index > 0 && " · "}
+                  <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
+                </>
+              ))}
+            </p>
+          </article>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

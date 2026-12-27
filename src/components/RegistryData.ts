@@ -7,3 +7,7 @@ import {
 export const publicIncidents: RegistryIncident[] = filterIncidents(incidents, {
   status: "verificado",
 }).map(toRegistryIncident);
+
+export const pendingIncidents: RegistryIncident[] = incidents
+  .filter((incident) => incident.status !== "verificado")
+  .map(toRegistryIncident);

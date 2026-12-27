@@ -8,7 +8,7 @@ Capa de datos del registro público de BrechasRD.com (T2, S3–S4, S6).
 
 ## Estado actual del registro (S3)
 
-`src/data/incidents.json` contiene 9 incidentes verificados (2022–2026), con fuentes públicas y sin datos personales filtrados. No hay estadísticas ni organizaciones afectadas inventadas. Si el arreglo queda vacío, `incidents` es `[]` y la UI muestra un estado vacío profesional. Los ejemplos de las pruebas usan organizaciones y fuentes ficticias (`example.org`) y nunca personas reales.
+`src/data/incidents.json` contiene 12 incidentes verificados y 20 señales en verificación o no verificadas (32 entradas en total), con fuentes públicas y sin datos personales filtrados. Las señales no verificadas se muestran solo en la sección pública separada «En verificación» y quedan excluidas del registro verificado, del RSS, de los casos graves y de las estadísticas. No hay estadísticas ni organizaciones afectadas inventadas. Si el arreglo queda vacío, `incidents` es `[]` y la UI muestra un estado vacío profesional. Los ejemplos de las pruebas usan organizaciones y fuentes ficticias (`example.org`) y nunca personas reales.
 
 No publiques datos personales filtrados ni enlaces de descarga a bases de datos comprometidas (S7): las fuentes deben apuntar a reportes, avisos o comunicados legítimos.
 
@@ -20,6 +20,7 @@ No publiques datos personales filtrados ni enlaces de descarga a bases de datos 
 | `parseIncidents` | `(input: unknown) => Incident[]` | Valida el arreglo completo, acumula todos los errores y devuelve una copia ordenada sin mutar la entrada. Lanza `Error("Invalid incident data: ...")` si hay problemas. |
 | `filterIncidents` | `(items: readonly Incident[], filters?: IncidentFilters) => Incident[]` | Filtra y busca sin mutar ni reordenar la lista recibida. |
 | `STATUS_LABELS` | `Record<IncidentStatus, string>` | Etiquetas en español para la UI: `Verificado`, `En verificación`, `No verificado`. |
+| `pendingIncidents` | `RegistryIncident[]` | Señales con estado distinto de `verificado`; alimentan solo la sección «En verificación». |
 
 ### Campos de `Incident`
 
@@ -77,7 +78,7 @@ Las fechas `from`/`to` inválidas lanzan `Error("Invalid filter date: ...")`. Un
 
 Agrega objetos que cumplan el esquema en `src/data/incidents.json` solo cuando existan fuentes verificables. `incidents` se valida al importar el módulo: un JSON inválido hace fallar la carga y el build.
 
-`organizationKind` (`empresa` or `institucion`) and `risk` (`bajo`, `medio`, `alto`, `muy-alto`) are optional. Do not infer missing classifications; an absent risk is not evaluated. Drafts must not enter the public dataset or client bundle.
+`organizationKind` (`empresa` or `institucion`) and `risk` (`bajo`, `medio`, `alto`, `muy-alto`) are optional. Do not infer missing classifications; an absent risk is not evaluated. Las señales en verificación o no verificadas se publican únicamente en la sección separada «En verificación», con su estado visible y sin entrar al catálogo verificado, RSS, casos graves ni estadísticas.
 
 ## Flujo de fuentes aprobadas y publicación (capa preparada, inactiva)
 

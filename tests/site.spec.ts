@@ -772,3 +772,15 @@ test('home atmosphere follows scroll and respects reduced motion', async ({ page
   await expect(page.locator('.atmos-link').first()).toHaveCSS('animation-name', 'none');
   await expect.poll(() => atmosphere.evaluate(el => el.style.getPropertyValue('--atmos-scroll'))).toBe('');
 });
+
+test('home shows pending signals in a separate non-verified section', async ({ page }) => {
+  await page.goto('/');
+  const pending = page.locator('#en-verificacion');
+  await expect(pending).toBeVisible();
+  await expect(pending.getByRole('heading', { name: 'En verificación' })).toBeVisible();
+  await expect(pending.getByText('No están confirmadas', { exact: false })).toBeVisible();
+  await expect(pending.locator('.pending-card')).toHaveCount(20);
+  await expect(pending.locator('.pending-status')).toHaveCount(20);
+  await expect(pending.getByText(/ITLA investiga presunto incidente/)).toBeVisible();
+  await expect(page.getByRole('table').getByText(/ITLA investiga presunto incidente/)).toHaveCount(0);
+});
