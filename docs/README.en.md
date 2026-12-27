@@ -18,10 +18,10 @@ avoids exposing personal data and keeps registry data clearly separate from
 the source code license.
 
 > **Phase 1 (MVP), published at [brechasrd.com](https://brechasrd.com).** The
-> public registry currently contains nine verified incident records; the
-> evidence is documented in [`incident-verification.md`](./incident-verification.md).
-> If no verified records exist, the site shows an intentional empty state and
-> never fabricates incidents, statistics or affected organizations.
+> evidence for verified incident records is documented in
+> [`incident-verification.md`](./incident-verification.md).
+> If no verified records exist, verified-record views show an intentional empty
+> state. The site never fabricates incidents, statistics or affected organizations.
 
 ## Features
 
@@ -30,7 +30,9 @@ the source code license.
 - Recent severe incidents block based only on real records.
 - Individual incident pages when published records are available.
 - **Alertas** page for documented digital threats.
-- **Estadísticas** derived only from verified registry records.
+- Homepage charts distinguish verified records from pending or unverified
+  signals by color and label, and show the combined total of records and signals.
+  The standalone **Estadísticas** page (`/estadisticas/`) counts only verified records.
 - **Metodología** describing verification, correction and removal criteria.
 - **Reportar** email channel to aviso@brechasrd.com; warns that the email is not anonymous or encrypted and provides no automatic form.
 - Mobile-first responsive interface with dark and light themes, accessible

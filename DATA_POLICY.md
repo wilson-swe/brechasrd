@@ -8,10 +8,14 @@ reutiliza.
 ## Principios
 
 - No se inventan incidentes, estadísticas ni organizaciones afectadas. Si no
-  existen registros verificados, el sitio muestra un estado vacío profesional.
+  existen registros verificados, las vistas de fichas verificadas muestran un
+  estado vacío profesional.
 - No se publican datos personales filtrados, credenciales, volcados de bases de
   datos comprometidas ni enlaces de descarga a esos volcados.
-- Las estadísticas se derivan únicamente de registros reales y verificados.
+- La página de estadísticas (`/estadisticas/`) solo cuenta fichas verificadas.
+  Las gráficas de portada pueden contar fichas verificadas y señales en
+  verificación o no verificadas, distinguiéndolas con colores y etiquetas.
+  Su suma se presenta como total de fichas y señales, no como total verificado.
 - Los registros públicos describen el incidente con el mínimo de información
   necesario y sin exponer a personas afectadas.
 
@@ -39,7 +43,8 @@ Estas señales:
 - Se etiquetan como `En verificación` o `No verificado` y nunca como
   `Verificado`.
 - No forman parte del registro verificado, del RSS, de los casos graves ni de
-  las estadísticas públicas.
+  las estadísticas de `/estadisticas/`. En las gráficas de portada solo cuentan
+  como señales no confirmadas, incluso cuando se incluyen en el total combinado.
 - Deben indicar la fuente pública y, cuando exista, la negativa o aclaración de
   la institución.
 - No incluyen datos personales, credenciales, volcados ni enlaces de descarga.

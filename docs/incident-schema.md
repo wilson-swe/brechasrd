@@ -8,9 +8,15 @@ Capa de datos del registro público de BrechasRD.com (T2, S3–S4, S6).
 
 ## Estado actual del registro (S3)
 
-`src/data/incidents.json` contiene 12 incidentes verificados y 20 señales en verificación o no verificadas (32 entradas en total), con fuentes públicas y sin datos personales filtrados. Las señales no verificadas se muestran solo en la sección pública separada «En verificación» y quedan excluidas del registro verificado, del RSS, de los casos graves y de las estadísticas. No hay estadísticas ni organizaciones afectadas inventadas. Si el arreglo queda vacío, `incidents` es `[]` y la UI muestra un estado vacío profesional. Los ejemplos de las pruebas usan organizaciones y fuentes ficticias (`example.org`) y nunca personas reales.
+`src/data/incidents.json` contiene 12 incidentes verificados, 20 señales en verificación y 4 señales no verificadas (36 entradas en total), con fuentes públicas y sin datos personales filtrados. Las fichas de señales no verificadas se muestran solo en la sección pública separada «En verificación» y quedan excluidas del registro verificado, del RSS, de los casos graves y de `/estadisticas/`. Las gráficas de portada las cuentan por separado, con color y etiqueta distintos, y las incluyen en el total combinado de fichas y señales. No hay estadísticas ni organizaciones afectadas inventadas. Si el arreglo queda vacío, `incidents` es `[]` y la UI muestra un estado vacío profesional. Los ejemplos de las pruebas usan organizaciones y fuentes ficticias (`example.org`) y nunca personas reales.
 
 No publiques datos personales filtrados ni enlaces de descarga a bases de datos comprometidas (S7): las fuentes deben apuntar a reportes, avisos o comunicados legítimos.
+
+## Contrato de presentación (`src/components/RegistryData.ts`)
+
+| Export | Tipo / firma | Descripción |
+| --- | --- | --- |
+| `pendingIncidents` | `RegistryIncident[]` | Señales con estado distinto de `verificado`; esta lista alimenta la sección «En verificación». Las gráficas de portada cuentan las señales a partir de `incidents`. |
 
 ## Contrato exportado (`src/lib/incidents.ts`)
 
@@ -20,7 +26,6 @@ No publiques datos personales filtrados ni enlaces de descarga a bases de datos 
 | `parseIncidents` | `(input: unknown) => Incident[]` | Valida el arreglo completo, acumula todos los errores y devuelve una copia ordenada sin mutar la entrada. Lanza `Error("Invalid incident data: ...")` si hay problemas. |
 | `filterIncidents` | `(items: readonly Incident[], filters?: IncidentFilters) => Incident[]` | Filtra y busca sin mutar ni reordenar la lista recibida. |
 | `STATUS_LABELS` | `Record<IncidentStatus, string>` | Etiquetas en español para la UI: `Verificado`, `En verificación`, `No verificado`. |
-| `pendingIncidents` | `RegistryIncident[]` | Señales con estado distinto de `verificado`; alimentan solo la sección «En verificación». |
 
 ### Campos de `Incident`
 
@@ -78,7 +83,7 @@ Las fechas `from`/`to` inválidas lanzan `Error("Invalid filter date: ...")`. Un
 
 Agrega objetos que cumplan el esquema en `src/data/incidents.json` solo cuando existan fuentes verificables. `incidents` se valida al importar el módulo: un JSON inválido hace fallar la carga y el build.
 
-`organizationKind` (`empresa` or `institucion`) and `risk` (`bajo`, `medio`, `alto`, `muy-alto`) are optional. Do not infer missing classifications; an absent risk is not evaluated. Las señales en verificación o no verificadas se publican únicamente en la sección separada «En verificación», con su estado visible y sin entrar al catálogo verificado, RSS, casos graves ni estadísticas.
+`organizationKind` (`empresa` or `institucion`) and `risk` (`bajo`, `medio`, `alto`, `muy-alto`) are optional. Do not infer missing classifications; an absent risk is not evaluated. Las fichas de señales en verificación o no verificadas se publican únicamente en la sección separada «En verificación», con su estado visible y sin entrar al catálogo verificado, RSS, casos graves ni `/estadisticas/`. Su inclusión en los recuentos de portada no las convierte en fichas verificadas.
 
 ## Flujo de fuentes aprobadas y publicación (capa preparada, inactiva)
 
@@ -90,4 +95,4 @@ Preparación para datos reales sin activar ninguna fuente ni inventar incidentes
 - `src/lib/discovery.ts` — descubrimiento privado de leads desde RSS/Atom (metadatos mínimos, filtro por palabras clave, límite diario y rechazo de contenido no seguro); la cola privada `.ingest/leads.json` no se incluye en el bundle público ni en el repositorio.
 - Pruebas: `tests/ingestion.test.ts` y `tests/discovery.test.ts` (incluidos en `npm test`).
 
-`src/data/incidents.json` contiene 9 casos verificados (2022–2026) publicados el 26 de diciembre de 2026 con aprobaciones unipersonales y la fuente editorial `editorial-research`; se excluyeron los reclamos sin confirmación de entidad o autoridad. El descubrimiento de leads en `.ingest/` sigue siendo privado y publicar cualquier ficha nueva requiere revisión y aprobación explícita (`docs/ingestion-research.md`).
+El descubrimiento de leads en `.ingest/` sigue siendo privado y publicar cualquier ficha nueva requiere revisión y aprobación explícita (`docs/ingestion-research.md`).

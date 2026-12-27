@@ -30,10 +30,11 @@ verificado incluye únicamente incidentes sustentados por fuentes públicas
 verificables; «En verificación» muestra señales no confirmadas por separado.
 El sitio evita exponer datos personales y separa los datos del código.
 
-El catálogo público contiene **9 fichas verificadas**; su evidencia y las
-salvedades editoriales constan en [`docs/incident-verification.md`](docs/incident-verification.md).
-Si no existen registros verificados, la interfaz muestra un estado vacío
-profesional y **no inventa incidentes, estadísticas ni organizaciones afectadas**.
+La evidencia de las fichas verificadas y las salvedades editoriales constan en
+[`docs/incident-verification.md`](docs/incident-verification.md).
+Si no existen registros verificados, las vistas de fichas verificadas muestran
+un estado vacío profesional. El sitio **no inventa incidentes, estadísticas ni
+organizaciones afectadas**.
 El canal de reportes es por correo a aviso@brechasrd.com y no es anónimo ni cifrado.
 
 ## Características
@@ -44,7 +45,7 @@ El canal de reportes es por correo a aviso@brechasrd.com y no es anónimo ni cif
 | **Situación reciente** | Bloque de las brechas más graves de los últimos 30 días, alimentado solo por registros reales. |
 | **Fichas** | Página individual por incidente con metadatos, datos afectados y referencias públicas cuando existan registros publicados. |
 | **Alertas** | Espacio para avisos documentados sobre phishing, estafas y amenazas digitales en RD. |
-| **Estadísticas** | Cálculos derivados exclusivamente de fichas verificadas del registro. |
+| **Estadísticas** | La portada distingue por color y etiqueta las fichas verificadas de las señales en verificación o no verificadas y muestra el total de fichas y señales. La página `/estadisticas/` solo cuenta fichas verificadas. |
 | **Metodología** | Criterios públicos de verificación, corrección y retiro de registros. |
 | **Reportar** | Canal por correo a aviso@brechasrd.com; advierte que el correo no es anónimo ni cifrado y no incluye formulario de envío automático. |
 | **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible, transiciones animadas y respeto por `prefers-reduced-motion`. En móvil, el menú se cierra con Escape, al tocar fuera o al mover el foco fuera de él. |
