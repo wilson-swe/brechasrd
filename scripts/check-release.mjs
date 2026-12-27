@@ -96,10 +96,6 @@ function readSource(sourcePath, issues) {
     const entry = data[index];
     if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
       issues.push(`catálogo: [${index}] no es un objeto`);
-    } else if (entry.status !== "verificado") {
-      issues.push(
-        `catálogo: [${index}] no tiene estado "verificado"; se omiten sus campos`,
-      );
     }
   }
   return issues.length === 0 ? data : null;

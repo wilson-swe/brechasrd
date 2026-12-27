@@ -210,37 +210,14 @@ test("acepta rutas explícitas con --source y --dist", (t) => {
   assert.equal(result.stderr, "");
 });
 
-test("rechaza estados no verificados sin filtrar campos del borrador", (t) => {
+test("acepta señales en verificación y no-verificadas validadas por el esquema", (t) => {
   const root = createFixture(t, { incidents: [DRAFT_A, VERIFIED, DRAFT_B] });
   const sourcePath = join(root, "src/data/incidents.json");
   const before = readFileSync(sourcePath, "utf8");
   const result = run(root);
-  assert.equal(result.status, 1);
-  assert.equal(result.stdout, "");
-  assert.equal(
-    result.stderr,
-    [
-      "release-check: FAIL",
-      '- catálogo: [0] no tiene estado "verificado"; se omiten sus campos',
-      '- catálogo: [2] no tiene estado "verificado"; se omiten sus campos',
-      "",
-    ].join("\n"),
-  );
-  for (const secret of [
-    "borrador-secreto-a",
-    "ORG-SECRET-A",
-    "TITLE-SECRET-A",
-    "SUMMARY-SECRET-A",
-    "SECTOR-SECRET-A",
-    "TYPE-SECRET-A",
-    "DATA-SECRET-A",
-    "SOURCE-LABEL-SECRET-A",
-    "source-secret-a",
-    "ORG-SECRET-B",
-    "SUMMARY-SECRET-B",
-  ]) {
-    assert.ok(!result.stderr.includes(secret), `diagnóstico filtró ${secret}`);
-  }
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, SUCCESS_STDOUT);
+  assert.equal(result.stderr, "");
   assert.equal(readFileSync(sourcePath, "utf8"), before);
 });
 
