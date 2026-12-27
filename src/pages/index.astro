@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import RegistryAtmosphere from "../components/RegistryAtmosphere.astro";
 import RegistryMasthead from "../components/RegistryMasthead.astro";
+import RegistryPending from "../components/RegistryPending.astro";
 import RegistryRecent from "../components/RegistryRecent.astro";
 import RegistryStatistics from "../components/RegistryStatistics.astro";
 import RegistryTable from "../components/RegistryTable.astro";
@@ -11,6 +12,7 @@ import "../styles/registry.css";
 import "../styles/risk-bars.css";
 import "../styles/home-stats.css";
 import "../styles/home-atmosphere.css";
+import "../styles/pending.css";
 
 const severe = recentSevereIncidents(publicIncidents);
 ---
@@ -20,6 +22,7 @@ const severe = recentSevereIncidents(publicIncidents);
     <RegistryMasthead />
     <RegistryRecent incidents={severe} />
     <RegistryTable incidents={publicIncidents} />
+    <RegistryPending />
     <RegistryStatistics />
   </div>
 </Base>
