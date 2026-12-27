@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Incident } from '../src/lib/incidents.ts';
-import { summarizeStatistics } from '../src/lib/statistics.ts';
+import { summarizeHomeStatistics, summarizeStatistics } from '../src/lib/statistics.ts';
 
 function record(fields: Partial<Incident> = {}): Incident {
   return {
@@ -38,6 +38,29 @@ test('la mesa cuenta fichas verificadas, no años sin fichas ni fechas de public
     bySector: [['Salud', 2], ['Energía', 1], ['Gobierno', 1]],
     byType: [['Exposición de datos', 2], ['Ransomware', 2]],
     withAffectedPeople: 2,
+  });
+  assert.deepEqual(catalog, snapshot);
+});
+
+test('las gráficas del inicio separan verificadas y señales en verificación por año y tipo', () => {
+  const catalog = [
+    record({ incidentDate: '2025-02-01', type: 'Ransomware' }),
+    record({ incidentDate: '2026-03-01', type: 'Filtración de datos', status: 'en-verificacion' }),
+    record({ incidentDate: '2026-04-01', type: 'Ransomware', status: 'no-verificado' }),
+  ];
+  const snapshot = structuredClone(catalog);
+  assert.deepEqual(summarizeHomeStatistics(catalog), {
+    verified: 1,
+    pending: 2,
+    total: 3,
+    byYear: [
+      { label: '2025', verified: 1, pending: 0, total: 1 },
+      { label: '2026', verified: 0, pending: 2, total: 2 },
+    ],
+    byType: [
+      { label: 'Ransomware', verified: 1, pending: 1, total: 2 },
+      { label: 'Filtración de datos', verified: 0, pending: 1, total: 1 },
+    ],
   });
   assert.deepEqual(catalog, snapshot);
 });
