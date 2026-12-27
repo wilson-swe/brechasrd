@@ -67,7 +67,7 @@ import '../styles/pwa.css';
     button.addEventListener('click', async () => {
       if (prompting) return;
       if (!promptRequest) {
-        setInstructionsOpen(instructions.hidden);
+        setInstructionsOpen(Boolean(instructions.hidden));
         return;
       }
 
