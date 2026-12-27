@@ -750,3 +750,25 @@ test('home includes a verified statistics chart and link to the full page', asyn
   await expect(stats.getByRole('link', { name: /Ver estadísticas completas/ })).toHaveAttribute('href', '/estadisticas/');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test('home includes a decorative cyber atmosphere without affecting layout', async ({ page }) => {
+  await page.goto('/');
+  const atmosphere = page.locator('[data-home-atmosphere]');
+  await expect(atmosphere).toHaveAttribute('aria-hidden', 'true');
+  await expect(atmosphere).toHaveCSS('pointer-events', 'none');
+  await expect(atmosphere.locator('[data-atmos-map] svg')).toHaveCount(1);
+  await expect(atmosphere.locator('[data-atmos-network] .atmos-node')).toHaveCount(18);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('home atmosphere follows scroll and respects reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const atmosphere = page.locator('[data-home-atmosphere]');
+  await expect.poll(() => atmosphere.evaluate(el => el.style.getPropertyValue('--atmos-scroll'))).toBe('0.000');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => atmosphere.evaluate(el => Number(el.style.getPropertyValue('--atmos-scroll')))).toBeGreaterThan(0.5);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.atmos-link').first()).toHaveCSS('animation-name', 'none');
+  await expect.poll(() => atmosphere.evaluate(el => el.style.getPropertyValue('--atmos-scroll'))).toBe('');
+});
