@@ -1,0 +1,256 @@
+.registry {
+  position: relative;
+  isolation: isolate;
+}
+
+.home-atmosphere {
+  --atmos-scroll: 0;
+  --atmos-line: color-mix(in srgb, var(--reg-ink) 11%, transparent);
+  --atmos-node: color-mix(in srgb, var(--reg-ink) 24%, transparent);
+  --atmos-map-fill: color-mix(in srgb, var(--reg-ink) 4%, transparent);
+  --atmos-map-edge: color-mix(in srgb, var(--reg-ink) 5%, transparent);
+  --atmos-map-stroke: color-mix(in srgb, var(--reg-ink) 20%, transparent);
+  --atmos-map-pulse: color-mix(in srgb, var(--reg-ink) 42%, transparent);
+  --atmos-hud: color-mix(in srgb, var(--reg-ink) 24%, transparent);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+}
+
+.atmos-viewport {
+  position: sticky;
+  top: 0;
+  block-size: 100vh;
+  overflow: hidden;
+}
+
+html[data-theme="light"] .home-atmosphere {
+  --atmos-line: color-mix(in srgb, var(--reg-ink) 10%, transparent);
+  --atmos-hud: color-mix(in srgb, var(--reg-ink) 22%, transparent);
+  --atmos-node: color-mix(in srgb, var(--reg-ink) 20%, transparent);
+  --atmos-map-fill: color-mix(in srgb, var(--reg-ink) 3%, transparent);
+  --atmos-map-edge: color-mix(in srgb, var(--reg-ink) 4%, transparent);
+  --atmos-map-stroke: color-mix(in srgb, var(--reg-ink) 16%, transparent);
+  --atmos-map-pulse: color-mix(in srgb, var(--reg-ink) 34%, transparent);
+}
+
+.atmos-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--reg-ink) 13%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 72% 62% at 62% 30%, #000 5%, transparent 76%);
+  opacity: .55;
+}
+
+.atmos-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: -18vh;
+  block-size: 18vh;
+  background: linear-gradient(to bottom, transparent 68%, color-mix(in srgb, var(--reg-ink) 3%, transparent) 100%);
+  opacity: .55;
+  animation: atmos-scan 16s linear infinite;
+}
+
+.atmos-scan::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, var(--atmos-hud) 22%, var(--atmos-hud) 78%, transparent);
+}
+
+.atmos-hud {
+  position: absolute;
+  inset-inline: clamp(8px, 1.4vw, 20px);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--atmos-hud);
+  font: 500 .62rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.atmos-hud--top {
+  inset-block-start: clamp(8px, 1.4vh, 16px);
+}
+
+.atmos-network {
+  position: absolute;
+  inset-block-start: clamp(-3rem, -2vh, -1rem);
+  inset-inline: -4%;
+  block-size: min(48vh, 32rem);
+  opacity: .9;
+  transform: translate3d(0, calc(var(--atmos-scroll) * 24px), 0) scale(calc(1 - var(--atmos-scroll) * .04));
+  transform-origin: 50% 25%;
+}
+
+.atmos-network svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.atmos-link {
+  fill: none;
+  stroke: var(--atmos-line);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  vector-effect: non-scaling-stroke;
+  animation: atmos-link 9s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.55s);
+}
+
+.atmos-node {
+  fill: var(--atmos-node);
+  stroke: var(--atmos-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: atmos-node 7s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.45s);
+}
+
+.atmos-map-stage {
+  position: absolute;
+  inset-block-start: clamp(6rem, 17vh, 12rem);
+  inset-inline-end: clamp(-2rem, 1vw, 4rem);
+  width: min(64vw, 46rem);
+  aspect-ratio: 640 / 420;
+  opacity: .86;
+  mask-image: radial-gradient(ellipse 72% 68% at 56% 50%, #000 18%, transparent 80%);
+  transform: perspective(1100px) rotateX(calc(57deg + var(--atmos-scroll) * -11deg)) rotateY(calc(-11deg + var(--atmos-scroll) * 9deg)) rotateZ(calc(-12deg + var(--atmos-scroll) * 4deg)) translate3d(calc(var(--atmos-scroll) * -28px), calc(var(--atmos-scroll) * 86px), 0);
+  transform-origin: 56% 46%;
+}
+
+html[data-theme="light"] .atmos-map-stage {
+  opacity: .64;
+}
+
+.atmos-map-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.atmos-map-edge {
+  fill: var(--atmos-map-edge);
+  stroke: var(--atmos-map-stroke);
+  stroke-width: .7;
+  vector-effect: non-scaling-stroke;
+}
+
+.atmos-map-surface {
+  fill: var(--atmos-map-fill);
+  stroke: var(--atmos-map-stroke);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.atmos-map-texture {
+  fill: url(#atmos-dots);
+  stroke: none;
+  opacity: .55;
+}
+
+.atmos-map-dot {
+  fill: var(--atmos-map-stroke);
+}
+
+.atmos-map-scan-outline {
+  fill: none;
+  stroke: var(--atmos-map-pulse);
+  stroke-width: .7;
+  stroke-dasharray: 2 6;
+  opacity: .45;
+  vector-effect: non-scaling-stroke;
+}
+
+.atmos-map-island {
+  fill: var(--atmos-map-fill);
+  stroke: var(--atmos-map-stroke);
+  stroke-width: .8;
+  vector-effect: non-scaling-stroke;
+}
+
+.atmos-map-pulse {
+  fill: var(--atmos-map-pulse);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: atmos-pulse 6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -1.4s);
+}
+
+@keyframes atmos-link {
+  0%, 8% { stroke-dashoffset: 1; opacity: 0; }
+  38% { stroke-dashoffset: 0; opacity: .58; }
+  68% { stroke-dashoffset: 0; opacity: .2; }
+  100% { stroke-dashoffset: 1; opacity: 0; }
+}
+
+@keyframes atmos-node {
+  0%, 100% { opacity: .24; transform: scale(.9); }
+  50% { opacity: .8; transform: scale(1.12); }
+}
+
+@keyframes atmos-pulse {
+  0%, 100% { opacity: .35; transform: scale(.85); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes atmos-scan {
+  from { transform: translateY(0); }
+  to { transform: translateY(135vh); }
+}
+
+@media (max-width: 780px) {
+  .home-atmosphere {
+    --atmos-map-stroke: color-mix(in srgb, var(--reg-ink) 15%, transparent);
+  }
+
+  .atmos-scan,
+  .atmos-hud--top {
+    display: none;
+  }
+
+  .atmos-network {
+    block-size: min(36vh, 22rem);
+    opacity: .64;
+  }
+
+  .atmos-map-stage {
+    inset-block-start: clamp(6rem, 22vh, 11rem);
+    inset-inline-end: -26%;
+    width: min(118vw, 34rem);
+    opacity: .5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atmos-link,
+  .atmos-node,
+  .atmos-map-pulse,
+  .atmos-scan {
+    animation: none;
+  }
+
+  .atmos-scan {
+    display: none;
+  }
+
+  .atmos-link {
+    opacity: .35;
+    stroke-dashoffset: 0;
+  }
+}
