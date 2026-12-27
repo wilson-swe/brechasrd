@@ -42,7 +42,7 @@ node scripts/check-release.mjs --source src/data/incidents.json --dist dist
 | Catálogo fuente | JSON válido, esquema de incidentes y **todos** los registros con estado `"verificado"`. |
 | Páginas esperadas | `/`, `/alertas/`, `/estadisticas/`, `/metodologia/`, `/privacidad/`, `/aviso-legal/` y `/reportar/` existen en `dist/`. |
 | Origen de producción | `canonical` y `og:url` de cada página usan exactamente `https://brechasrd.com` con barra final. |
-| Páginas informativas | `/reportar/` indica que el canal no está disponible y no contiene `form`, `input` ni `textarea`; privacidad, metodología y aviso legal mantienen los avisos de pendientes. |
+| Páginas informativas | `/reportar/` indica el canal por correo `aviso@brechasrd.com`, advierte que no es anónimo ni cifrado y no contiene `form`, `input` ni `textarea`; privacidad, metodología y aviso legal mantienen los avisos de pendientes. |
 | `robots.txt` y sitemap | `robots.txt` permite el rastreo y apunta a `https://brechasrd.com/sitemap-index.xml`; el índice y sus sitemaps referencian solo el origen de producción e incluyen las páginas esperadas. |
 | `_headers` | Existe en `dist/` y el bloque `/*` conserva las cabeceras defensivas esperadas, incluida HSTS con `includeSubDomains`. |
 | Activos | `huella.svg` y `huella-social.png` están presentes. |
@@ -129,9 +129,10 @@ Basado en `docs/legal-research.md` y en los textos provisionales publicados:
       primarias verificadas, corroboración cuando corresponda, oportunidad de
       respuesta, segunda revisión y control de titular, resumen y metadatos
       sociales. El catálogo permanece vacío de incidentes no verificados.
-- [ ] **Canal de reportes:** no habilitar recepción ni formularios hasta
-      aprobar gobernanza, aviso previo, control de acceso, retención y prueba
-      de supresión. La página `/reportar/` debe seguir siendo informativa.
+- [ ] **Canal de reportes:** el canal actual es por correo a
+      `aviso@brechasrd.com`, sin cifrado ni anonimato; no habilitar formularios
+      ni recepción automática hasta aprobar gobernanza, aviso previo, control
+      de acceso, retención y prueba de supresión.
 
 ## Seguimientos de HSTS y CSP antes del despliegue real
 

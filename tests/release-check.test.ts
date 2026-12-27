@@ -44,11 +44,11 @@ const PAGE_EXTRAS: Record<string, string> = {
   "/metodologia/":
     "<h1>Metodología</h1><p>Utiliza el canal privado de rectificación en contacto@brechasrd.com o el reporte privado del repositorio; no uses canales públicos para enviar datos personales.</p>",
   "/privacidad/":
-    "<h1>Privacidad</h1><p>Responsable: Wilson Terrero, Estados Unidos. El registro no requiere cuenta y el canal de reportes no está habilitado. Contacto: contacto@brechasrd.com.</p>",
+    "<h1>Privacidad</h1><p>Responsable: Wilson Terrero, Estados Unidos. El canal de reportes es por correo a aviso@brechasrd.com y no es anónimo ni cifrado. Contacto: contacto@brechasrd.com.</p>",
   "/aviso-legal/":
     "<h1>Aviso legal</h1><p>Operado por Wilson Terrero, con ubicación en Estados Unidos. Escribe a contacto@brechasrd.com o utiliza el reporte privado del repositorio para correcciones.</p>",
   "/reportar/":
-    "<h1>Reportar un incidente</h1><p>Canal de recepción aún no disponible. Esta página no solicita ni transmite información.</p>",
+    "<h1>Avisar de una brecha de seguridad</h1><p>El correo no es anónimo ni cifrado. Escribe a aviso@brechasrd.com.</p>",
 };
 
 const DRAFT_A = {

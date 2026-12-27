@@ -32,7 +32,7 @@ source code license.
 - **Alertas** page for documented digital threats.
 - **Estadísticas** derived only from verified registry records.
 - **Metodología** describing verification, correction and removal criteria.
-- **Reportar** informational page; no submission is enabled in the MVP.
+- **Reportar** email channel to aviso@brechasrd.com; warns that the email is not anonymous or encrypted and provides no automatic form.
 - Mobile-first responsive interface with dark and light themes, accessible
   shadcn/ui controls built as React islands, animated state transitions and
   `prefers-reduced-motion` support.
@@ -99,7 +99,7 @@ invent a URL or contact channel.
 | Variable | Purpose |
 | --- | --- |
 | `PUBLIC_GITHUB_URL` | Public repository URL when available. |
-| `PUBLIC_REPORT_URL` | Reserved for a future phase; report intake remains disabled in the MVP. |
+| `PUBLIC_REPORT_URL` | Reserved for a future phase; the current channel is email only and is not anonymous or encrypted. |
 
 Never store secrets or credentials in these variables.
 
