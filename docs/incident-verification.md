@@ -1,6 +1,10 @@
 # Verificación de incidentes publicados
 
-**Fecha de comprobación:** 26 de diciembre de 2026. **Alcance:** las 9 fichas publicadas en `src/data/incidents.json` y las 22 URLs de fuentes originales, más copias de archivo web para dos comunicados oficiales. **Naturaleza:** evidencia editorial para decisión de publicación; no es certificación legal ni verificación forense.
+**Fecha de comprobación:** 26 de diciembre de 2026. **Alcance:** las 9 fichas verificadas originales de `src/data/incidents.json` y las 22 URLs de fuentes originales, más copias de archivo web para dos comunicados oficiales. **Naturaleza:** evidencia editorial para decisión de publicación; no es certificación legal ni verificación forense.
+
+## Actualización posterior
+
+El registro incorpora tres fichas verificadas adicionales y veinte señales en verificación o no verificadas, incluidas nuevas reclamaciones públicas de ransomware de 2026 reportadas por Ransomware.live (INTEC, O&M, POLITUR, Central Romana, Plaza Lama, Magna Dominicana, Foodsmart, Martí, AFD y Pollo Cibao) y la presunta filtración de la UCE reportada por VECERT Analyzer. Las tres fichas verificadas se sustentan en comunicados o reportes públicos: Altice Dominicana (exposición parcial de datos, dic. 2026; El Nuevo Diario y La Voz Libre), Bankingly (error de configuración de almacenamiento con ~100,000 clientes dominicanos afectados, 2024; SecurityLab y El Testigo) y MESCYT (correo oficial comprometido, may. 2024; Hoy y De Último Minuto). Las veinte señales restantes se muestran únicamente en la sección separada «En verificación» con su estado, fuentes y, cuando existe, la negativa institucional; no se cuentan como verificadas ni entran en las estadísticas.
 
 ## Método y reglas aplicadas
 

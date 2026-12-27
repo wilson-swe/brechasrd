@@ -1,0 +1,61 @@
+---
+import { STATUS_LABELS } from "../lib/incidents";
+import { pendingIncidents } from "./RegistryData";
+import { formatIncidentDate } from "./RegistryModel";
+import "../styles/pending.css";
+
+interface Props {
+  preview?: boolean;
+}
+
+const { preview = false } = Astro.props;
+const pending = preview ? pendingIncidents.slice(0, 3) : pendingIncidents;
+const Heading = preview ? "h2" : "h1";
+const CardHeading = preview ? "h3" : "h2";
+---
+{(!preview || pending.length > 0) && (
+  <section class:list={["pending-registry", { "pending-registry--page": !preview }]} id="en-verificacion" aria-labelledby="pending-kicker">
+    <header class="pending-header">
+      <p class="pending-kicker" id="pending-kicker">Señales no confirmadas</p>
+      <Heading>En verificación</Heading>
+      <p class="pending-lead">
+        Estas señales provienen de reportes públicos, actores de amenazas o investigaciones en curso.
+        <strong>No están confirmadas</strong> y quedan fuera del registro verificado y de las estadísticas de fichas verificadas.
+        Se muestran con su estado y fuentes para dar contexto; si cambian las fuentes, se actualizan o retiran.
+      </p>
+    </header>
+    {pending.length > 0 ? (
+      <ul class="pending-list" role="list">
+        {pending.map((incident) => (
+          <li>
+            <article class="pending-card" aria-labelledby={`pending-title-${incident.slug}`}>
+              <div class="pending-top">
+                <span class="pending-status" data-status={incident.status}>{STATUS_LABELS[incident.status]}</span>
+                <time datetime={incident.incidentDate}>{formatIncidentDate(incident.incidentDate)}</time>
+              </div>
+              <CardHeading id={`pending-title-${incident.slug}`}>{incident.title}</CardHeading>
+              <p class="pending-org">{incident.organization}</p>
+              <p class="pending-meta">{incident.sector} · {incident.type}</p>
+              <p class="pending-summary">{incident.summary}</p>
+              <p class="pending-data"><strong>Datos señalados:</strong> {incident.compromisedData.join(", ")}</p>
+              <p class="pending-sources">
+                <strong>Fuentes:</strong>
+                {incident.sources.map((source, index) => (
+                  <>
+                    {index > 0 && " · "}
+                    <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
+                  </>
+                ))}
+              </p>
+            </article>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="pending-lead">No hay señales en verificación publicadas.</p>
+    )}
+    {preview && (
+      <a class="pending-more" href="/en-verificacion/">Ver más de En verificación <span aria-hidden="true">→</span></a>
+    )}
+  </section>
+)}

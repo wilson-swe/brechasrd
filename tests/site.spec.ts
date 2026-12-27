@@ -16,6 +16,70 @@ test('public registry is responsive, dark by default, and supports reduced motio
   expect(report.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }))).toEqual([]);
 });
 
+async function expectRegistryRowsToFit(region: Locator, isMobile: boolean) {
+  const table = region.getByRole('table', { name: 'Incidentes publicados' });
+  const labels = ['Fecha', 'Organización', 'Datos afectados', 'Riesgo'];
+  const headers = table.getByRole('columnheader');
+  await expect(headers).toHaveCount(labels.length);
+  for (const [index, label] of labels.entries()) {
+    await expect(headers.nth(index)).toHaveAccessibleName(label);
+  }
+  await expect(headers.first()).toHaveAttribute('aria-sort', 'descending');
+  const firstRow = table.getByRole('row').nth(1);
+  await expect(firstRow.getByRole('cell')).toHaveCount(labels.length);
+
+  const layoutProblems = await region.evaluate((el, mobile) => {
+    const bounds = el.getBoundingClientRect();
+    const problems: string[] = [];
+    if (el.scrollWidth > el.clientWidth) problems.push(`registry scrolls (${el.scrollWidth}px > ${el.clientWidth}px)`);
+    for (const row of el.querySelectorAll<HTMLTableRowElement>('tbody tr')) {
+      const cells = [...row.cells];
+      const tops = cells.map(cell => cell.getBoundingClientRect().top);
+      if (!tops.every((top, index) => !index || (mobile ? top > tops[index - 1] : top === tops[0]))) {
+        problems.push(`incident cells are not ${mobile ? 'stacked' : 'aligned'}: ${row.dataset.slug}`);
+      }
+      for (const cell of cells) {
+        const text = document.createRange();
+        text.selectNodeContents(cell);
+        const cellBox = cell.getBoundingClientRect();
+        for (const { left, right } of text.getClientRects()) {
+          if (left < Math.max(bounds.left, cellBox.left, 0) - 1 ||
+              right > Math.min(bounds.right, cellBox.right, document.documentElement.clientWidth) + 1) {
+            problems.push(`clipped incident content: ${row.dataset.slug}, column ${cell.cellIndex + 1}`);
+            break;
+          }
+        }
+      }
+    }
+    return problems;
+  }, isMobile);
+  expect(layoutProblems).toEqual([]);
+
+  const rowLabels = firstRow.locator('.registry-cell-label');
+  await expect(rowLabels).toHaveText(labels);
+  for (const label of await rowLabels.all()) {
+    await expect(label).toHaveAttribute('aria-hidden', 'true');
+    if (isMobile) await expect(label).toBeVisible();
+    else await expect(label).toBeHidden();
+  }
+}
+
+test('registry incident text fits without horizontal clipping and keeps keyboard access', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const region = page.getByRole('region', { name: 'Tabla del registro' });
+  const filters = page.getByRole('button', { name: 'Filtros', exact: true });
+  await expect(filters).toBeVisible();
+  await expectRegistryRowsToFit(region, isMobile);
+
+  await filters.press('Tab');
+  await expect(region).toBeFocused();
+  await page.keyboard.press('Tab');
+  const incident = region.getByRole('link').first();
+  await expect(incident).toBeFocused();
+  await expect(incident).toHaveCSS('outline-style', 'solid');
+});
+
 test('returning to the registry keeps keyboard navigation without outlining the section', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('table').getByRole('link').first().click();
@@ -326,9 +390,13 @@ test('reduced motion keeps menu, filters, and theme changes immediate', async ({
   await expect(filters).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('reporting page is informative and has no active intake', async ({ page }) => {
+test('reporting page offers an unencrypted email channel with warning and no form', async ({ page }) => {
   await page.goto('/reportar/');
-  await expect(page.getByText('Canal de recepción aún no disponible.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Avisar de una brecha de seguridad', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'El correo no es anónimo ni cifrado', exact: true })).toBeVisible();
+  const links = page.locator('a[href^="mailto:aviso@brechasrd.com"]');
+  await expect(links).toHaveCount(2);
+  for (const link of await links.all()) await expect(link).toHaveAttribute('href', /^mailto:aviso@brechasrd\.com/);
   await expect(page.locator('form')).toHaveCount(0);
 });
 
@@ -459,6 +527,11 @@ for (const failure of ['access', 'write'] as const) {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false, reducedMotion: 'no-preference' });
+  test('static registry incident text fits without horizontal clipping', async ({ page, isMobile }) => {
+    await page.goto('/');
+    await expectRegistryRowsToFit(page.getByRole('region', { name: 'Tabla del registro' }), isMobile);
+  });
+
   test('fingerprint intro leaves the static page uncovered', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator(fingerprintIntro)).toBeHidden();
@@ -684,10 +757,11 @@ test('normal motion animates present registry elements and reduced motion remove
 const publicHtmlRoutes = [
   { path: '/alertas/', title: 'Alertas | brechasrd.com', heading: 'Alertas' },
   { path: '/aviso-legal/', title: 'Aviso legal | brechasrd.com', heading: 'Aviso legal' },
+  { path: '/en-verificacion/', title: 'En verificación | brechasrd.com', heading: 'En verificación' },
   { path: '/estadisticas/', title: 'Estadísticas | brechasrd.com', heading: 'Estadísticas' },
   { path: '/metodologia/', title: 'Metodología | brechasrd.com', heading: 'Metodología' },
   { path: '/privacidad/', title: 'Privacidad | brechasrd.com', heading: 'Privacidad' },
-  { path: '/reportar/', title: 'Reportar un incidente | brechasrd.com', heading: 'Reportar un incidente' },
+  { path: '/reportar/', title: 'Avisar de una brecha de seguridad | brechasrd.com', heading: 'Avisar de una brecha de seguridad' },
 ];
 
 for (const route of publicHtmlRoutes) {
@@ -738,4 +812,99 @@ test('mobile menu Escape closes the navigation and returns focus to its trigger'
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
   await expect(navigation).toBeHidden();
   await expect(menu).toBeFocused();
+});
+
+test('home includes a mixed verified and pending statistics chart', async ({ page }) => {
+  await page.goto('/');
+  const stats = page.locator('.home-stats');
+  await expect(stats.getByRole('heading', { name: 'Estadísticas del registro' })).toBeVisible();
+  await expect(stats.getByRole('heading', { name: 'Fichas por año' })).toBeVisible();
+  await expect(stats.getByRole('heading', { name: 'Por tipo de incidente' })).toBeVisible();
+  await expect(stats.locator('.home-bars')).toHaveCount(2);
+  await expect(stats.locator('.home-bars-segment--verified').first()).toBeVisible();
+  await expect(stats.locator('.home-bars-segment--pending').first()).toBeVisible();
+  await expect(stats.getByRole('list', { name: 'Leyenda de las gráficas' })).toBeVisible();
+  await expect(stats.getByRole('link', { name: /Ver estadísticas completas/ })).toHaveAttribute('href', '/estadisticas/');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('home atmosphere keeps the decorative map visible without a clipped right edge on mobile', async ({ page, isMobile }) => {
+  await page.goto('/');
+  const atmosphere = page.locator('[data-home-atmosphere]');
+  await expect(atmosphere).toHaveAttribute('aria-hidden', 'true');
+  await expect(atmosphere).toHaveCSS('pointer-events', 'none');
+  const stage = atmosphere.locator('[data-atmos-map]');
+  await expect(stage.locator('svg')).toBeInViewport();
+  expect(await stage.evaluate(el => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0);
+  if (isMobile) {
+    const rightGutter = await stage.evaluate(el =>
+      Math.min(el.parentElement!.getBoundingClientRect().right, innerWidth) - el.getBoundingClientRect().right,
+    );
+    expect(rightGutter).toBeGreaterThan(0);
+  }
+  await expect(atmosphere.locator('[data-atmos-network] .atmos-node')).toHaveCount(18);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('home atmosphere tilts the map on scroll and restores its resting pose with reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const atmosphere = page.locator('[data-home-atmosphere]');
+  const map = atmosphere.locator('[data-atmos-map]');
+  await expect.poll(() => atmosphere.evaluate(el => el.style.getPropertyValue('--atmos-scroll'))).toBe('0.000');
+  const restingTransform = await map.evaluate(el => getComputedStyle(el).transform);
+  expect(restingTransform).toMatch(/^matrix3d\(/);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(() => atmosphere.evaluate(el => Number(el.style.getPropertyValue('--atmos-scroll')))).toBeGreaterThan(0.5);
+  await expect(map).not.toHaveCSS('transform', restingTransform);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.atmos-link').first()).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.atmos-map-pulse').first()).toHaveCSS('animation-name', 'none');
+  await expect.poll(() => atmosphere.evaluate(el => el.style.getPropertyValue('--atmos-scroll'))).toBe('');
+  await expect(map).toHaveCSS('transform', restingTransform);
+});
+
+test('la portada muestra tres señales y enlaza con el listado completo por teclado', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const pending = page.getByRole('region', { name: 'Señales no confirmadas', exact: true });
+  await expect(pending.getByRole('heading', { name: 'En verificación', level: 2, exact: true })).toBeVisible();
+  await expect(pending.getByText('No están confirmadas', { exact: false })).toBeVisible();
+  const cards = pending.getByRole('article');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.filter({ has: page.getByRole('heading', { name: /VIVA Dominicana/ }) })).toBeVisible();
+  await expect(page.getByRole('table').getByText(/VIVA Dominicana|Alcaldía de Santiago|ITLA investiga presunto incidente/)).toHaveCount(0);
+  const previewTitles = await cards.getByRole('heading', { level: 3 }).allTextContents();
+
+  const more = pending.getByRole('link', { name: 'Ver más de En verificación', exact: true });
+  await expect(more).toHaveAttribute('href', '/en-verificacion/');
+  await expect(more).toHaveCSS('transition-duration', '0s');
+  await cards.last().getByRole('link').last().press('Tab');
+  await expect(more).toBeFocused();
+  await expect(more).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/en-verificacion\/$/);
+
+  const archive = page.getByRole('main');
+  const allCards = archive.getByRole('article');
+  await expect(allCards).toHaveCount(24);
+  const archiveTitles = await allCards.getByRole('heading', { level: 2 }).allTextContents();
+  expect(archiveTitles.slice(0, 3)).toEqual(previewTitles);
+  const itla = archive.getByRole('article', { name: /ITLA investiga presunto incidente/ });
+  await expect(itla.getByText('No verificado', { exact: true })).toBeVisible();
+  await expect(itla.getByRole('link', { name: 'Listín Diario (9 nov 2026)' })).toBeVisible();
+  const viva = archive.getByRole('article', { name: /VIVA Dominicana/ });
+  await expect(viva.getByText('En verificación', { exact: true })).toBeVisible();
+  await expect(viva.getByRole('link', { name: 'En Evidencia (21 dic 2026)' })).toHaveAttribute('href', 'https://enevidencia.com/noticia/viva-investiga-posible-exposicion-de-datos-de-sus-clientes-ea4bdca5');
+  const santiago = archive.getByRole('article', { name: /Alcaldía de Santiago/ });
+  await expect(santiago.getByText('En verificación', { exact: true })).toBeVisible();
+  await expect(santiago.getByText(/no se vieron afectados los sistemas internos ni los datos/)).toBeVisible();
+  const jce = archive.getByRole('article', { name: 'La JCE niega que sus bases de datos hayan sido vulneradas', exact: true });
+  await expect(jce.getByText('No verificado', { exact: true })).toBeVisible();
+  await expect(jce.getByText(/fecha del reporte público, no la de un incidente confirmado/)).toBeVisible();
+  const senasa = archive.getByRole('article', { name: /Reclamación de diciembre.*SeNaSa/ });
+  await expect(senasa.getByText('En verificación', { exact: true })).toBeVisible();
+  await expect(senasa.getByText(/fecha del reporte público, no la de un incidente confirmado/)).toBeVisible();
+  await expect(archive.getByRole('link', { name: 'Ver más de En verificación', exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

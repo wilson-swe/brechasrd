@@ -57,4 +57,12 @@ Discovering private leads from those two feeds is authorized; editorial approval
 3. **Review privately.** A designated editor records verification, provenance, corroboration, scope, right-of-reply efforts and corrections under `legal-research.md`. Either an independent reviewer approves the evidence and exact public wording (`reviewMode: "independent"`), or, while there is a single maintainer, the editor performs the five-point double check (`reviewMode: "solo"` with all `selfCheck` items). Approvals are version-bound; changes invalidate them.
 4. **Publish separately.** An authorized editor proposes sanitized validated JSON for review in a release candidate. Adapters and their service identities cannot write to the public dataset or trigger deployment. Draft and rejected material never enters the code repository or browser bundle. Prefer stable IDs and deduplication by source and incident; do not invent missing values.
 
+A public pull request is not a lead intake channel. Send new tips and nonpublic
+claims only through the private reporting channel in [`DATA_POLICY.md`](../DATA_POLICY.md).
+A public pull request may propose an already public, editorially reviewed and
+sanitized unverified signal only for the separate «En verificación» section,
+never for the verified registry. Do not include leaked personal data,
+credentials, dumps or links to download them. This does not bypass any existing
+approval or production gate or change the private ingestion workflow.
+
 Keep provider secrets out of the public repository. Add tests for unapproved sources, unsafe URLs, expired approvals and attempts to publish unreviewed data before activation. Start only after explicit authorization and review of the relevant terms, retention and provider setup.

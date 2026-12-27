@@ -1,0 +1,48 @@
+---
+import HomeStatisticsBars from "./HomeStatisticsBars.astro";
+import { formatIncidentDate } from "./RegistryModel";
+import { incidents } from "../lib/incidents";
+import { summarizeHomeStatistics, summarizeStatistics } from "../lib/statistics";
+
+const summary = summarizeHomeStatistics(incidents);
+const { latestPublication } = summarizeStatistics(incidents);
+const firstYear = summary.byYear.at(0)?.label;
+const lastYear = summary.byYear.at(-1)?.label;
+const yearRange = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`;
+---
+<section class="home-stats" aria-labelledby="home-stats-title">
+  <header class="home-stats-head">
+    <div>
+      <p class="home-stats-kicker">
+        Mesa de datos · {summary.total} señales · {summary.verified} verificadas · {summary.pending} en verificación{yearRange ? ` · ${yearRange}` : ""}
+      </p>
+      <h2 id="home-stats-title">Estadísticas del registro</h2>
+      <p class="home-stats-lead">
+        Incluye fichas verificadas y señales en verificación o no verificadas; solo las verificadas están confirmadas. No es una estimación nacional.{latestPublication && (
+          <> Publicación más reciente: <time datetime={latestPublication}>{formatIncidentDate(latestPublication)}</time>.</>
+        )}
+      </p>
+      <ul class="home-stats-legend" aria-label="Leyenda de las gráficas">
+        <li><span class="home-stats-swatch home-stats-swatch--verified" aria-hidden="true"></span>Verificadas ({summary.verified})</li>
+        <li><span class="home-stats-swatch home-stats-swatch--pending" aria-hidden="true"></span>En verificación / no verificado ({summary.pending})</li>
+      </ul>
+    </div>
+    <a class="home-stats-link" href="/estadisticas/">Ver estadísticas completas <span aria-hidden="true">→</span></a>
+  </header>
+  {summary.total > 0 ? (
+    <div class="home-stats-grid">
+      <section class="home-stats-panel" aria-labelledby="home-stats-years">
+        <h3 id="home-stats-years">Fichas por año</h3>
+        <p class="home-stats-note">Incluye fichas y señales de cada año.</p>
+        <HomeStatisticsBars rows={summary.byYear} />
+      </section>
+      <section class="home-stats-panel" aria-labelledby="home-stats-types">
+        <h3 id="home-stats-types">Por tipo de incidente</h3>
+        <p class="home-stats-note">Una clasificación por ficha o señal.</p>
+        <HomeStatisticsBars rows={summary.byType} />
+      </section>
+    </div>
+  ) : (
+    <p class="home-stats-empty">No hay fichas ni señales publicadas para calcular estadísticas.</p>
+  )}
+</section>

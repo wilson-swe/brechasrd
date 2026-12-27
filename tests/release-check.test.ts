@@ -44,11 +44,11 @@ const PAGE_EXTRAS: Record<string, string> = {
   "/metodologia/":
     "<h1>Metodología</h1><p>Utiliza el canal privado de rectificación en contacto@brechasrd.com o el reporte privado del repositorio; no uses canales públicos para enviar datos personales.</p>",
   "/privacidad/":
-    "<h1>Privacidad</h1><p>Responsable: Wilson Terrero, Estados Unidos. El registro no requiere cuenta y el canal de reportes no está habilitado. Contacto: contacto@brechasrd.com.</p>",
+    "<h1>Privacidad</h1><p>Responsable: Wilson Terrero, Estados Unidos. El canal de reportes es por correo a aviso@brechasrd.com y no es anónimo ni cifrado. Contacto: contacto@brechasrd.com.</p>",
   "/aviso-legal/":
     "<h1>Aviso legal</h1><p>Operado por Wilson Terrero, con ubicación en Estados Unidos. Escribe a contacto@brechasrd.com o utiliza el reporte privado del repositorio para correcciones.</p>",
   "/reportar/":
-    "<h1>Reportar un incidente</h1><p>Canal de recepción aún no disponible. Esta página no solicita ni transmite información.</p>",
+    "<h1>Avisar de una brecha de seguridad</h1><p>El correo no es anónimo ni cifrado. Escribe a aviso@brechasrd.com.</p>",
 };
 
 const DRAFT_A = {
@@ -210,37 +210,14 @@ test("acepta rutas explícitas con --source y --dist", (t) => {
   assert.equal(result.stderr, "");
 });
 
-test("rechaza estados no verificados sin filtrar campos del borrador", (t) => {
+test("acepta señales en verificación y no-verificadas validadas por el esquema", (t) => {
   const root = createFixture(t, { incidents: [DRAFT_A, VERIFIED, DRAFT_B] });
   const sourcePath = join(root, "src/data/incidents.json");
   const before = readFileSync(sourcePath, "utf8");
   const result = run(root);
-  assert.equal(result.status, 1);
-  assert.equal(result.stdout, "");
-  assert.equal(
-    result.stderr,
-    [
-      "release-check: FAIL",
-      '- catálogo: [0] no tiene estado "verificado"; se omiten sus campos',
-      '- catálogo: [2] no tiene estado "verificado"; se omiten sus campos',
-      "",
-    ].join("\n"),
-  );
-  for (const secret of [
-    "borrador-secreto-a",
-    "ORG-SECRET-A",
-    "TITLE-SECRET-A",
-    "SUMMARY-SECRET-A",
-    "SECTOR-SECRET-A",
-    "TYPE-SECRET-A",
-    "DATA-SECRET-A",
-    "SOURCE-LABEL-SECRET-A",
-    "source-secret-a",
-    "ORG-SECRET-B",
-    "SUMMARY-SECRET-B",
-  ]) {
-    assert.ok(!result.stderr.includes(secret), `diagnóstico filtró ${secret}`);
-  }
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, SUCCESS_STDOUT);
+  assert.equal(result.stderr, "");
   assert.equal(readFileSync(sourcePath, "utf8"), before);
 });
 

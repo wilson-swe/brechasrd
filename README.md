@@ -25,16 +25,17 @@
 ## Propósito
 
 **BrechasRD** es un registro cívico editorial que documenta alertas, phishing,
-estafas y amenazas digitales con impacto en la República Dominicana. Publica
-únicamente incidentes sustentados por fuentes públicas verificables, evita
-exponer datos personales y separa con claridad los datos de los registros del
-código del sitio.
+estafas y amenazas digitales con impacto en la República Dominicana. El registro
+verificado incluye únicamente incidentes sustentados por fuentes públicas
+verificables; «En verificación» muestra señales no confirmadas por separado.
+El sitio evita exponer datos personales y separa los datos del código.
 
-El catálogo público contiene **9 fichas verificadas**; su evidencia y las
-salvedades editoriales constan en [`docs/incident-verification.md`](docs/incident-verification.md).
-Si no existen registros verificados, la interfaz muestra un estado vacío
-profesional y **no inventa incidentes, estadísticas ni organizaciones afectadas**.
-El canal de recepción de reportes no está habilitado en esta fase.
+La evidencia de las fichas verificadas y las salvedades editoriales constan en
+[`docs/incident-verification.md`](docs/incident-verification.md).
+Si no existen registros verificados, las vistas de fichas verificadas muestran
+un estado vacío profesional. El sitio **no inventa incidentes, estadísticas ni
+organizaciones afectadas**.
+El canal de reportes es por correo a aviso@brechasrd.com y no es anónimo ni cifrado.
 
 ## Características
 
@@ -44,9 +45,9 @@ El canal de recepción de reportes no está habilitado en esta fase.
 | **Situación reciente** | Bloque de las brechas más graves de los últimos 30 días, alimentado solo por registros reales. |
 | **Fichas** | Página individual por incidente con metadatos, datos afectados y referencias públicas cuando existan registros publicados. |
 | **Alertas** | Espacio para avisos documentados sobre phishing, estafas y amenazas digitales en RD. |
-| **Estadísticas** | Cálculos derivados exclusivamente de fichas verificadas del registro. |
+| **Estadísticas** | La portada distingue por color y etiqueta las fichas verificadas de las señales en verificación o no verificadas y muestra el total de fichas y señales. La página `/estadisticas/` solo cuenta fichas verificadas. |
 | **Metodología** | Criterios públicos de verificación, corrección y retiro de registros. |
-| **Reportar** | Página informativa del futuro canal privado; en el MVP no solicita ni transmite información. |
+| **Reportar** | Canal por correo a aviso@brechasrd.com; advierte que el correo no es anónimo ni cifrado y no incluye formulario de envío automático. |
 | **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible, transiciones animadas y respeto por `prefers-reduced-motion`. En móvil, el menú se cierra con Escape, al tocar fuera o al mover el foco fuera de él. |
 | **App instalable** | Acceso desde la pantalla de inicio; requiere conexión y no envía notificaciones. |
 | **Accesibilidad y SEO** | Objetivo WCAG 2.2 AA, HTML semántico, Open Graph, sitemap, `robots.txt` y cabeceras defensivas. |
@@ -97,7 +98,7 @@ brechasrd/
 | --- | --- |
 | **Datos** | `src/data/incidents.json` se valida con esquemas estrictos en `src/lib/incidents.ts`. |
 | **Presentación** | Componentes Astro y estilos con tokens de color, tipografía editorial y modo claro/oscuro. |
-| **Publicación** | Build estático en `dist/`, pensado para Cloudflare Pages. El repositorio no despliega automáticamente. |
+| **Publicación** | Build estático en `dist/`. Tras configurar el entorno de producción, GitHub Actions sube el artefacto validado a Cloudflare Pages. |
 | **Calidad** | Pruebas unitarias con `node --test` y pruebas de navegador con Playwright + axe-core. |
 | **CI** | GitHub Actions ejecuta `check`, pruebas, build y E2E con permisos de solo lectura. |
 
@@ -110,7 +111,7 @@ brechasrd/
 - **Datos JSON validados** con esquemas propios, sin servicio externo.
 - **Playwright** y `@axe-core/playwright` para pruebas de extremo a extremo y accesibilidad.
 - **GitHub Actions** para integración continua.
-- **Cloudflare Pages** como objetivo de despliegue estático (sin credenciales ni publicación automática en el repositorio).
+- **Cloudflare Pages** para servir el sitio estático, con secretos de despliegue fuera del repositorio.
 - **Licencia MIT** únicamente para el código fuente.
 
 ## Instalación y desarrollo
@@ -175,8 +176,14 @@ solo lectura y ejecuta en orden:
 3. `npm run build`
 4. `npm run test:e2e`
 
-El CI solo verifica: no publica, no despliega y no utiliza credenciales ni
-secretos. El proyecto **no** incluye despliegue automático a Cloudflare.
+Los pull requests y las ejecuciones manuales de CI solo verifican; no acceden
+a los secretos de Cloudflare ni despliegan. Solo un `push` a `main` cuyo commit
+GitHub confirme como resultado de un PR fusionado puede publicar. Con la
+autorización escrita del operador registrada antes del merge, el workflow
+valida y sube el mismo `dist/` al proyecto existente `brechasrd`.
+La automatización no está activa hasta que el responsable configure el entorno
+y sus secretos en GitHub. Consulta la [configuración de producción y la vía
+manual de respaldo](docs/deploy-cloudflare.md).
 
 ## Contribuciones
 
@@ -189,9 +196,15 @@ proyecto.
 - Reporta vulnerabilidades en privado según [`SECURITY.md`](SECURITY.md).
 - Para correcciones, privacidad o contacto editorial escribe a
   [contacto@brechasrd.com](mailto:contacto@brechasrd.com).
-- No envíes posibles incidentes por issues o pull requests públicos.
-- No incluyas datos personales filtrados, credenciales ni volcados de bases de
-  datos comprometidas.
+- Envía avisos nuevos o alegaciones no públicas únicamente al canal privado
+  [aviso@brechasrd.com](mailto:aviso@brechasrd.com), nunca por issues ni pull
+  requests públicos.
+- Un pull request público puede proponer, solo para «En verificación», señales
+  ya públicas que hayan pasado revisión editorial y estén redactadas sin
+  material sensible, conforme a [`DATA_POLICY.md`](DATA_POLICY.md) y sin omitir
+  ninguna aprobación vigente.
+- No incluyas datos personales filtrados, credenciales, volcados de bases de
+  datos comprometidas ni enlaces de descarga a esos volcados.
 
 Antes de enviar cambios, verifica con `npm run check`, `npm test`,
 `npm run build` y `npm run test:e2e`, y adjunta la evidencia en la descripción.

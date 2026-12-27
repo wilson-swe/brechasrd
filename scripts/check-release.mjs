@@ -96,10 +96,6 @@ function readSource(sourcePath, issues) {
     const entry = data[index];
     if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
       issues.push(`catálogo: [${index}] no es un objeto`);
-    } else if (entry.status !== "verificado") {
-      issues.push(
-        `catálogo: [${index}] no tiene estado "verificado"; se omiten sus campos`,
-      );
     }
   }
   return issues.length === 0 ? data : null;
@@ -174,11 +170,11 @@ function checkPageContent(filePath, pagePath, html, issues) {
   const display = displayPath(filePath);
   if (pagePath === "/reportar/") {
     if (
-      !html.includes("Canal de recepción aún no disponible.") ||
-      !html.includes("no solicita ni transmite información")
+      !html.includes("El correo no es anónimo ni cifrado") ||
+      !html.includes("aviso@brechasrd.com")
     ) {
       issues.push(
-        `reportar: ${display} no indica que el canal no está disponible y es inerte`,
+        `reportar: ${display} debe advertir que el correo no es anónimo ni cifrado y mostrar aviso@brechasrd.com`,
       );
     }
     if (/<(?:form|input|textarea)\b/i.test(html)) {
@@ -189,12 +185,14 @@ function checkPageContent(filePath, pagePath, html, issues) {
   }
   if (
     pagePath === "/privacidad/" &&
-    (!html.includes("el canal de reportes no está habilitado") ||
+    (!html.includes("El canal de reportes es por correo a") ||
+      !html.includes("aviso@brechasrd.com") ||
+      !html.includes("no es anónimo ni cifrado") ||
       !html.includes("Wilson Terrero, Estados Unidos") ||
       !html.includes("contacto@brechasrd.com"))
   ) {
     issues.push(
-      `privacidad: ${display} debe mantener el canal de reportes deshabilitado e identificar al responsable`,
+      `privacidad: ${display} debe indicar el canal de reportes por correo no cifrado e identificar al responsable`,
     );
   }
   if (

@@ -12,16 +12,16 @@ the Dominican Republic.**
 
 BrechasRD is an independent civic editorial project focused on phishing,
 scams, data breaches and digital threats affecting the Dominican Republic. It
-publishes only incidents supported by verifiable public sources, avoids
-exposing personal data and keeps registry data clearly separate from the
-source code license.
+includes only incidents supported by verifiable public sources in its verified
+registry and may show unverified signals separately in «En verificación». It
+avoids exposing personal data and keeps registry data clearly separate from
+the source code license.
 
 > **Phase 1 (MVP), published at [brechasrd.com](https://brechasrd.com).** The
-> public registry currently contains nine verified incident records; the
-> evidence is documented in [`incident-verification.md`](./incident-verification.md).
-> If no verified records exist, the site shows an intentional empty state and
-> never fabricates incidents, statistics or affected organizations. The report
-> intake channel is not enabled in this phase.
+> evidence for verified incident records is documented in
+> [`incident-verification.md`](./incident-verification.md).
+> If no verified records exist, verified-record views show an intentional empty
+> state. The site never fabricates incidents, statistics or affected organizations.
 
 ## Features
 
@@ -30,9 +30,11 @@ source code license.
 - Recent severe incidents block based only on real records.
 - Individual incident pages when published records are available.
 - **Alertas** page for documented digital threats.
-- **Estadísticas** derived only from verified registry records.
+- Homepage charts distinguish verified records from pending or unverified
+  signals by color and label, and show the combined total of records and signals.
+  The standalone **Estadísticas** page (`/estadisticas/`) counts only verified records.
 - **Metodología** describing verification, correction and removal criteria.
-- **Reportar** informational page; no submission is enabled in the MVP.
+- **Reportar** email channel to aviso@brechasrd.com; warns that the email is not anonymous or encrypted and provides no automatic form.
 - Mobile-first responsive interface with dark and light themes, accessible
   shadcn/ui controls built as React islands, animated state transitions and
   `prefers-reduced-motion` support.
@@ -64,7 +66,7 @@ database or application server in this phase.
 | --- | --- |
 | Data | `src/data/incidents.json`, validated with strict schemas in `src/lib/incidents.ts`. |
 | UI | Astro components in `src/components/` and token-based CSS in `src/styles/`. |
-| Output | Static build in `dist/`, intended for Cloudflare Pages. No automatic deployment is configured. |
+| Output | Static build in `dist/`. Once the production environment is configured, GitHub Actions uploads the validated artifact to Cloudflare Pages. |
 | Quality | Unit tests with `node --test` and browser tests with Playwright + axe-core. |
 | CI | GitHub Actions runs type checks, tests, build and E2E with read-only permissions. |
 
@@ -99,7 +101,7 @@ invent a URL or contact channel.
 | Variable | Purpose |
 | --- | --- |
 | `PUBLIC_GITHUB_URL` | Public repository URL when available. |
-| `PUBLIC_REPORT_URL` | Reserved for a future phase; report intake remains disabled in the MVP. |
+| `PUBLIC_REPORT_URL` | Reserved for a future phase; the current channel is email only and is not anonymous or encrypted. |
 
 Never store secrets or credentials in these variables.
 
@@ -108,7 +110,14 @@ Never store secrets or credentials in these variables.
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on pushes to
 `main`, pull requests and manual dispatch. It uses Node.js 24 and read-only
 permissions, then runs `npm run check`, `npm test`, `npm run build` and
-`npm run test:e2e`. CI only verifies; it does not deploy or publish.
+`npm run test:e2e`. Pull requests and manual runs only verify; they do not
+receive Cloudflare secrets or deploy. Only a push to `main` that GitHub confirms
+is the result of a merged PR can publish. Record written operator authorization
+before merging. The workflow runs the release preflight and, if all checks pass,
+uploads that same validated `dist/` to the existing `brechasrd` Pages project.
+Automatic deployment
+is not active until the maintainer configures the GitHub production environment
+and its secrets. See the [setup and manual fallback](deploy-cloudflare.md).
 
 ## Contributing
 
@@ -122,8 +131,17 @@ the project's data policy.
 - Report vulnerabilities privately as described in [`SECURITY.md`](../SECURITY.md).
 - For corrections, privacy or editorial contact, email
   [contacto@brechasrd.com](mailto:contacto@brechasrd.com).
-- Never submit potential incidents through public issues or pull requests, and
-  never include leaked personal data, credentials or breached database dumps.
+- Send new tips and non-public allegations only to the private reporting email
+  listed in [`DATA_POLICY.md`](../DATA_POLICY.md), never through public GitHub
+  issues, pull requests or discussions.
+- A public pull request may propose an unverified signal only for the separate
+  «En verificación» section, and only if the allegation is already public, has
+  passed editorial review and is written without sensitive material. A pull
+  request does not add the signal to the verified registry, replace required
+  approvals or authorize publication.
+- Do not share sensitive evidence or personal data in public GitHub spaces.
+  Never submit leaked personal data, credentials, breached database dumps or
+  links to those dumps, even through private channels.
 
 ## Data, brand and license
 

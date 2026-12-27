@@ -1,5 +1,316 @@
 [
   {
+    "slug": "viva-posible-exposicion-2026",
+    "organization": "VIVA Dominicana",
+    "organizationKind": "empresa",
+    "title": "VIVA Dominicana investiga una posible exposición de datos de clientes",
+    "incidentDate": "2026-12-21",
+    "publishedDate": "2026-12-21",
+    "summary": "Según En Evidencia, el 21 de diciembre de 2026 VIVA Dominicana activó sus protocolos e investiga una posible exposición no autorizada de datos de clientes. No se ha confirmado que se hayan expuesto datos ni qué información pudo verse comprometida.",
+    "sector": "Telecomunicaciones",
+    "type": "Exposición de datos",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "sin confirmar"
+    ],
+    "sources": [
+      {
+        "label": "En Evidencia (21 dic 2026)",
+        "url": "https://enevidencia.com/noticia/viva-investiga-posible-exposicion-de-datos-de-sus-clientes-ea4bdca5"
+      }
+    ]
+  },
+  {
+    "slug": "alcaldia-santiago-acceso-portal-2026",
+    "organization": "Alcaldía de Santiago",
+    "organizationKind": "institucion",
+    "title": "Alcaldía de Santiago informa de un acceso no autorizado a su portal público",
+    "incidentDate": "2026-12-21",
+    "publishedDate": "2026-12-21",
+    "summary": "El Nuevo Diario y CDN reportaron el 21 de diciembre de 2026 que la Alcaldía de Santiago corrigió la aparición de un mensaje no autorizado en el portal público. Según la Alcaldía, no se vieron afectados los sistemas internos ni los datos.",
+    "sector": "Gobierno",
+    "type": "Acceso no autorizado",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "sin datos comprometidos, según la Alcaldía"
+    ],
+    "sources": [
+      {
+        "label": "El Nuevo Diario",
+        "url": "https://elnuevodiario.com.do/alcaldia-de-santiago-informa-sobre-acceso-no-autorizado-a-su-portal-web/"
+      },
+      {
+        "label": "CDN",
+        "url": "https://cdn.com.do/nacionales/alcaldia-de-santiago-corrige-acceso-no-autorizado-a-su-portal-web/"
+      }
+    ]
+  },
+  {
+    "slug": "altice-exposicion-parcial-2026",
+    "organization": "Altice Dominicana",
+    "organizationKind": "empresa",
+    "title": "Altice Dominicana reporta exposición parcial de datos de clientes",
+    "incidentDate": "2026-12-14",
+    "publishedDate": "2026-12-19",
+    "summary": "Altice Dominicana comunicó a sus clientes una exposición parcial de datos ocurrida el 14 de diciembre de 2026 y anunció medidas adicionales de seguridad. La empresa indicó que no identificó exposición de credenciales de acceso, datos de tráfico ni información de servicios contratados, y que los datos parciales expuestos no permiten acceder a cuentas, realizar transacciones ni conocer comunicaciones.",
+    "sector": "Telecomunicaciones",
+    "type": "Exposición de datos",
+    "status": "verificado",
+    "compromisedData": [
+      "datos parciales de clientes (no detallados)"
+    ],
+    "sources": [
+      {
+        "label": "El Nuevo Diario (19 dic 2026)",
+        "url": "https://elnuevodiario.com.do/altice-anuncia-un-reforzamiento-de-la-seguridad-de-sus-sistemas-tras-exposicion-parcial-de-datos/"
+      },
+      {
+        "label": "La Voz Libre (19 dic 2026)",
+        "url": "https://lavozlibre.do/dominicanas/altice-blinda-sus-sistemas-internos-tras-detectar-exposicion-parcial-de-datos/"
+      }
+    ]
+  },
+  {
+    "slug": "jce-negativa-reporte-diciembre-2026",
+    "organization": "Junta Central Electoral (JCE)",
+    "organizationKind": "institucion",
+    "title": "La JCE niega que sus bases de datos hayan sido vulneradas",
+    "incidentDate": "2026-12-14",
+    "publishedDate": "2026-12-14",
+    "summary": "Según Acento, el 14 de diciembre de 2026 la JCE negó que sus bases de datos hubieran sido vulneradas, en respuesta a afirmaciones difundidas en redes sociales. No se ha confirmado ninguna exposición vinculada a esta afirmación. Se indica la fecha del reporte público, no la de un incidente confirmado. La afirmación podría estar relacionada con reportes anteriores o reutilizar datos ya mencionados; no se ha establecido un incidente distinto.",
+    "sector": "Gobierno",
+    "type": "Filtración de datos",
+    "status": "no-verificado",
+    "compromisedData": [
+      "sin confirmar"
+    ],
+    "sources": [
+      {
+        "label": "Acento — comunicado de la JCE (14 dic 2026)",
+        "url": "https://acento.com.do/actualidad/jce-reitera-que-sus-bases-de-datos-no-han-sido-vulneradas-ante-informaciones-difundidas-en-redes-sociales-9808268.html"
+      }
+    ]
+  },
+  {
+    "slug": "senasa-reclamacion-diciembre-2026",
+    "organization": "Seguro Nacional de Salud (SeNaSa)",
+    "organizationKind": "institucion",
+    "title": "Reclamación de diciembre sobre una presunta extracción de datos del SeNaSa",
+    "incidentDate": "2026-12-12",
+    "publishedDate": "2026-12-12",
+    "summary": "En Evidencia reportó el 12 de diciembre de 2026 que jarol1488 afirmó haber extraído 4,2 millones de registros vinculados al SeNaSa. La extracción y la cifra no están confirmadas. Se indica la fecha del reporte público, no la de un incidente confirmado. La afirmación podría estar relacionada con reportes anteriores o reutilizar datos ya mencionados; no se ha establecido un incidente distinto.",
+    "sector": "Salud",
+    "type": "Filtración de datos",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "sin confirmar"
+    ],
+    "sources": [
+      {
+        "label": "En Evidencia — reporte de la reclamación (12 dic 2026)",
+        "url": "https://enevidencia.com/noticia/hacker-jarol1488-reaparece-y-asegura-haber-extraido-4-2-millones-de-registros-de-7bf6e0fd"
+      }
+    ]
+  },
+  {
+    "slug": "intec-presunto-ransomware-2026",
+    "organization": "Instituto Tecnológico de Santo Domingo (INTEC)",
+    "organizationKind": "institucion",
+    "title": "Presunto ransomware LockBit5 contra el portal de formularios del INTEC",
+    "incidentDate": "2026-12-09",
+    "publishedDate": "2026-12-10",
+    "summary": "LockBit5 incluyó el subdominio formularios.intec.edu.do del INTEC en su portal de filtraciones con un plazo fijado para el 24 de diciembre de 2026. La reclamación fue reportada por monitores públicos de ransomware y no ha sido confirmada oficialmente por la institución ni se ha verificado el volumen o contenido de los datos.",
+    "sector": "Educación",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos de formularios y solicitudes (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Kalir Brief (10 dic 2026)",
+        "url": "https://pulse.kalir.io/en/brief/lockbit5-publica-al-intec-de-republica-a3362327"
+      },
+      {
+        "label": "Tropicalnews",
+        "url": "https://tropicalnews.net/tecnologia/lockbit-5-0-fija-plazo-a-institucion-educativa-y-reaviva-alerta-por-ransomware-en-republica-dominicana/"
+      },
+      {
+        "label": "Ransomware.live (mapa RD)",
+        "url": "https://www.ransomware.live/map/DO"
+      }
+    ]
+  },
+  {
+    "slug": "diecom-presunto-ransomware-2026",
+    "organization": "Dirección de Estrategia y Comunicación Gubernamental (DIECOM)",
+    "organizationKind": "institucion",
+    "title": "Presunto ransomware de booba project contra DIECOM con 85 GB de datos",
+    "incidentDate": "2026-12-01",
+    "publishedDate": "2026-12-01",
+    "summary": "El grupo de ransomware booba project incluyó a DIECOM en su sitio de filtraciones y afirmó haber robado 85 GB de datos de administración gubernamental. La reclamación no ha sido confirmada por la institución ni por una fuente independiente.",
+    "sector": "Gobierno",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos administrativos gubernamentales (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Kalir Brief (1 dic 2026)",
+        "url": "https://pulse.kalir.io/es/brief/ransomware-booba-project-publica-a-la-55e02454"
+      },
+      {
+        "label": "Ransomware.live",
+        "url": "https://www.ransomware.live/id/RElFQ09NQEJvb2JhIFByb2plY3Q"
+      }
+    ]
+  },
+  {
+    "slug": "om-university-presunto-ransomware-2026",
+    "organization": "Universidad O&M",
+    "organizationKind": "institucion",
+    "title": "Presunto ransomware contra Universidad O&M",
+    "incidentDate": "2026-11-22",
+    "publishedDate": "2026-11-22",
+    "summary": "La Universidad O&M aparece en el listado público de Ransomware.live como víctima de un presunto ataque de ransomware descubierto el 22 de noviembre de 2026.",
+    "sector": "Educación",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos no detallados (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Ransomware.live (mapa RD)",
+        "url": "https://www.ransomware.live/map/DO"
+      }
+    ]
+  },
+  {
+    "slug": "uce-presunta-filtracion-2026",
+    "organization": "Universidad Central del Este (UCE)",
+    "organizationKind": "institucion",
+    "title": "Presunta filtración de 36,335 registros de estudiantes de la UCE",
+    "incidentDate": "2026-11-11",
+    "publishedDate": "2026-11-12",
+    "summary": "VECERT Analyzer alertó sobre una presunta filtración de 36,335 registros vinculados a estudiantes de la UCE que incluirían perfiles, credenciales y contraseñas de la plataforma Moodle. El actor ReiKernel habría anunciado la información en foros clandestinos; la autenticidad, el alcance y una intrusión directa a los servidores de la universidad no han sido confirmados oficialmente.",
+    "sector": "Educación",
+    "type": "Filtración de datos",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "credenciales de acceso y contraseñas de Moodle (presuntas)",
+      "datos de estudiantes (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "El Testigo (12 nov 2026)",
+        "url": "https://eltestigo.com/alertan-sobre-presunta-filtracion-de-mas-de-36000-registros-de-estudiantes-de-la-universidad-central-del-este"
+      }
+    ]
+  },
+  {
+    "slug": "itla-presunto-incidente-2026",
+    "organization": "Instituto Tecnológico de Las Américas (ITLA)",
+    "organizationKind": "institucion",
+    "title": "ITLA investiga presunto incidente de ciberseguridad; luego indica que no evidencia extracción",
+    "incidentDate": "2026-11-07",
+    "publishedDate": "2026-11-07",
+    "summary": "El ITLA informó que investigaba un presunto incidente de ciberseguridad tras reportes sobre una posible filtración de datos personales y académicos de unos 23,000 estudiantes. Días después, la institución comunicó que las investigaciones técnicas no evidenciaban extracción de información de sus sistemas.",
+    "sector": "Educación",
+    "type": "Filtración de datos",
+    "status": "no-verificado",
+    "compromisedData": [
+      "datos personales y académicos de estudiantes (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Listín Diario (7 nov 2026)",
+        "url": "https://listindiario.com/la-republica/20261107/itla-investiga-supuesto-hackeo-robo-datos-estudiantes_929270.html"
+      },
+      {
+        "label": "Listín Diario (9 nov 2026)",
+        "url": "https://listindiario.com/la-republica/20261109/itla-informa-ver-identificada-evidencia-exfiltracion-informacion_929409.html"
+      }
+    ]
+  },
+  {
+    "slug": "edesur-presuntos-registros-2026",
+    "organization": "Edesur Dominicana",
+    "organizationKind": "empresa",
+    "title": "Presunta filtración de más de 500,000 registros de clientes de Edesur",
+    "incidentDate": "2026-10-29",
+    "publishedDate": "2026-10-29",
+    "summary": "El actor K3RN3L_P4N1C afirmó tener más de 500,000 registros de clientes de Edesur Dominicana y publicó una muestra en un foro. Los datos incluirían nombres, cédulas, direcciones, teléfonos, correos, estados de cuenta y montos de deuda. Edesur no ha confirmado la autenticidad ni la procedencia; no se ha establecido relación con el incidente de 2025.",
+    "sector": "Energía",
+    "type": "Filtración de datos",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "nombres, cédulas, direcciones, teléfonos, correos y deudas (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "El Testigo (29 oct 2026)",
+        "url": "https://eltestigo.com/denuncian-presunta-filtracion-de-mas-de-500000-registros-de-clientes-de-edesur-dominicana"
+      }
+    ]
+  },
+  {
+    "slug": "conape-presunta-filtracion-2026",
+    "organization": "Consejo Nacional de la Persona Envejeciente (CONAPE)",
+    "organizationKind": "institucion",
+    "title": "Presunta filtración de 6 millones de registros del CONAPE",
+    "incidentDate": "2026-10-26",
+    "publishedDate": "2026-10-26",
+    "summary": "El actor sqx afirmó haber filtrado una base de datos de unos 6 millones de registros vinculados al CONAPE con datos personales, de contacto, médicos y familiares. La autenticidad, el tamaño y la relación con la institución no han sido verificados independientemente.",
+    "sector": "Gobierno",
+    "type": "Filtración de datos",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos personales, médicos y de contacto (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Kalir Brief (26 oct 2026)",
+        "url": "https://pulse.kalir.io/es/brief/filtracion-de-6-millones-de-registros-22949571"
+      },
+      {
+        "label": "TechNadu (26 oct 2026)",
+        "url": "https://www.technadu.com/conape-data-leak-hacker-claims-6-million-dominican-republic-senior-records/644418/"
+      }
+    ]
+  },
+  {
+    "slug": "policia-nacional-spgd-presunta-2026",
+    "organization": "Policía Nacional",
+    "organizationKind": "institucion",
+    "title": "Presunta filtración de datos del Sistema de Gestión de Denuncias (SPGD)",
+    "incidentDate": "2026-09-18",
+    "publishedDate": "2026-09-18",
+    "summary": "El actor identificado como jarol1488 afirmó haber extraído y publicado unos 10,000 registros del Sistema de Gestión de Denuncias de la Policía Nacional; reportes posteriores mencionan millones de registros de denuncias. La autenticidad de los datos, el alcance y la existencia de una intrusión no han sido confirmados oficialmente. VECERT Analyzer emitió una alerta sobre la reclamación.",
+    "sector": "Gobierno",
+    "type": "Filtración de datos",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos personales de denuncias (presuntos)",
+      "registros del SPGD (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "El Día",
+        "url": "https://eldia.com.do/alerta-por-supuesta-filtracion-de-10000-registros-del-sistema-de-denuncias-de-la-policia-nacional/"
+      },
+      {
+        "label": "Nuevo Día Punta Cana",
+        "url": "https://www.nuevodiapuntacana.com/noticias/ntc-18-09-26-ll"
+      },
+      {
+        "label": "7dias.com.do (21 sep 2026)",
+        "url": "https://7dias.com.do/2026/09/21/hackeo-masivo-en-rd-alerta-por-supuesta-filtracion-de-millones-de-identidades-pone-bajo-la-lupa-la-seguridad-de-los-datos/"
+      }
+    ]
+  },
+  {
     "slug": "claro-exposicion-datos-2026",
     "organization": "Claro Dominicana",
     "title": "Exposición no autorizada de datos de clientes de Claro Dominicana",
@@ -28,6 +339,269 @@
       {
         "label": "El Día (17 sep 2026)",
         "url": "https://eldia.com.do/tienes-un-numero-claro-esto-recomienda-indotel-tras-la-filtracion-de-datos-de-clientes/"
+      }
+    ]
+  },
+  {
+    "slug": "jce-presunta-filtracion-7-millones-2026",
+    "organization": "Junta Central Electoral (JCE)",
+    "organizationKind": "institucion",
+    "title": "Presunta filtración de 7.15 millones de registros de la JCE (la institución lo niega)",
+    "incidentDate": "2026-08-25",
+    "publishedDate": "2026-08-25",
+    "summary": "El actor sarcantremen afirmó haber obtenido unos 7.15 millones de registros y 6.76 millones de imágenes vinculadas a la JCE. La institución negó que sus bases de datos hayan sido vulneradas. La autenticidad de la supuesta base y su origen no han sido confirmados.",
+    "sector": "Gobierno",
+    "type": "Filtración de datos",
+    "status": "no-verificado",
+    "compromisedData": [
+      "datos personales y fotografías de cédula (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "El Testigo (25 ago 2026)",
+        "url": "https://eltestigo.com/presunto-hacker-afirma-haber-extraido-7-15-millones-de-registros-vinculados-a-la-jce"
+      },
+      {
+        "label": "El Nacional",
+        "url": "https://elnacional.com.do/nacionales/hackearon-jce-organo-electoral-responde-rumores-redes-sociales_588851.html"
+      }
+    ]
+  },
+  {
+    "slug": "jce-registro-civil-presunta-filtracion-2026",
+    "organization": "Junta Central Electoral (JCE)",
+    "organizationKind": "institucion",
+    "title": "Presunta exposición de 105,000 registros del Registro Civil de la JCE (la institución lo niega)",
+    "incidentDate": "2026-07-22",
+    "publishedDate": "2026-07-22",
+    "summary": "El usuario sc4r_0x00 afirmó haber publicado unos 105,000 registros del Registro Civil de la JCE con nombres, municipio, oficina, libro, año, folio, acta de nacimiento y nacionalidad de los padres. La JCE negó haber sufrido un incidente de ciberseguridad y calificó la afirmación como falsa.",
+    "sector": "Gobierno",
+    "type": "Filtración de datos",
+    "status": "no-verificado",
+    "compromisedData": [
+      "datos del Registro Civil (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "El Testigo (22 jul 2026)",
+        "url": "https://eltestigo.com/usuario-afirma-haber-expuesto-105000-registros-del-registro-civil-de-la-jce-en-un-foro-de-ciberseguridad"
+      },
+      {
+        "label": "El Testigo — negativa de la JCE",
+        "url": "https://eltestigo.com/jce-niega-filtracion-de-datos-del-registro-civil-y-asegura-que-no-ha-sufrido-incidentes-de-ciberseguridad"
+      }
+    ]
+  },
+  {
+    "slug": "magna-dominicana-presunto-ransomware-2026",
+    "organization": "Magna Dominicana",
+    "organizationKind": "empresa",
+    "title": "Presunto ransomware contra Magna Dominicana",
+    "incidentDate": "2026-07-11",
+    "publishedDate": "2026-07-11",
+    "summary": "Magna Dominicana aparece en el listado público de Ransomware.live como víctima de un presunto ataque de ransomware descubierto el 11 de julio de 2026; la reclamación no ha sido confirmada oficialmente.",
+    "sector": "Comercio",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos no detallados (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Ransomware.live (mapa RD)",
+        "url": "https://www.ransomware.live/map/DO"
+      }
+    ]
+  },
+  {
+    "slug": "politur-presunto-ransomware-2026",
+    "organization": "Policía de Turismo (POLITUR)",
+    "organizationKind": "institucion",
+    "title": "Presunto ransomware contra Policía de Turismo (POLITUR)",
+    "incidentDate": "2026-06-25",
+    "publishedDate": "2026-06-25",
+    "summary": "La Dirección Central de Policía de Turismo (POLITUR) aparece en el listado público de Ransomware.live como víctima de un presunto ataque de ransomware descubierto el 25 de junio de 2026; la reclamación no ha sido confirmada oficialmente.",
+    "sector": "Gobierno",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos no detallados (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Ransomware.live (mapa RD)",
+        "url": "https://www.ransomware.live/map/DO"
+      }
+    ]
+  },
+  {
+    "slug": "central-romana-presunto-ransomware-2026",
+    "organization": "Central Romana Corporation",
+    "organizationKind": "empresa",
+    "title": "Presunto ransomware contra Central Romana Corporation",
+    "incidentDate": "2026-06-11",
+    "publishedDate": "2026-06-11",
+    "summary": "Central Romana Corporation aparece en el listado público de Ransomware.live como víctima de un presunto ataque de ransomware descubierto el 11 de junio de 2026; la reclamación no ha sido confirmada oficialmente.",
+    "sector": "Agroindustria",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos no detallados (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Ransomware.live (mapa RD)",
+        "url": "https://www.ransomware.live/map/DO"
+      }
+    ]
+  },
+  {
+    "slug": "plaza-lama-presunto-ransomware-2026",
+    "organization": "Plaza Lama",
+    "organizationKind": "empresa",
+    "title": "Presunto ransomware contra Plaza Lama",
+    "incidentDate": "2026-06-08",
+    "publishedDate": "2026-06-08",
+    "summary": "Plaza Lama aparece en el listado público de Ransomware.live como víctima de un presunto ataque de ransomware descubierto el 8 de junio de 2026; la reclamación no ha sido confirmada oficialmente.",
+    "sector": "Comercio",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos no detallados (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Ransomware.live (mapa RD)",
+        "url": "https://www.ransomware.live/map/DO"
+      }
+    ]
+  },
+  {
+    "slug": "senasa-presunta-venta-datos-2026",
+    "organization": "Seguro Nacional de Salud (SeNaSa)",
+    "organizationKind": "institucion",
+    "title": "Presunta venta de datos de 4.5 millones de afiliados del SeNaSa",
+    "incidentDate": "2026-06-07",
+    "publishedDate": "2026-06-07",
+    "summary": "El actor alecc157 afirmó en foros de la dark web poseer 4.5 millones de registros relacionados con el SeNaSa y una base de datos de aproximadamente 3.1 millones de personas con datos de salud, grupos sanguíneos y vacunación. SeNaSa no ha confirmado la autenticidad ni el alcance; reportes posteriores atribuyen otra reclamación a jarol1488.",
+    "sector": "Salud",
+    "type": "Filtración de datos",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos de afiliados, historiales médicos y vacunación (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Debate (7 jun 2026)",
+        "url": "https://debate.do/2026/06/07/un-hacker-en-dark-web-afirma-tener-4-5-millones-de-datos-de-senasa-a-la-venta/"
+      },
+      {
+        "label": "Brinztech",
+        "url": "https://www.brinztech.com/breach-alerts/brinztech-amer-regional-threat-alert-over-3-million-public-health-records-and-protected-health-information-phi-liquidated-senasa-dominican-republic/"
+      }
+    ]
+  },
+  {
+    "slug": "foodsmart-presunto-ransomware-2026",
+    "organization": "Foodsmart Dominicana",
+    "organizationKind": "empresa",
+    "title": "Presunto ransomware contra Foodsmart Dominicana",
+    "incidentDate": "2026-05-05",
+    "publishedDate": "2026-05-05",
+    "summary": "Foodsmart Dominicana aparece en el listado público de Ransomware.live como víctima de un presunto ataque de ransomware descubierto el 5 de mayo de 2026; la reclamación no ha sido confirmada oficialmente.",
+    "sector": "Alimentos",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos no detallados (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Ransomware.live (mapa RD)",
+        "url": "https://www.ransomware.live/map/DO"
+      }
+    ]
+  },
+  {
+    "slug": "marti-presunto-ransomware-2026",
+    "organization": "Grupo Martí",
+    "organizationKind": "empresa",
+    "title": "Presunto ransomware contra Grupo Martí",
+    "incidentDate": "2026-04-14",
+    "publishedDate": "2026-04-14",
+    "summary": "Grupo Martí aparece en el listado público de Ransomware.live como víctima de un presunto ataque de ransomware descubierto el 14 de abril de 2026; la reclamación no ha sido confirmada oficialmente.",
+    "sector": "Comercio",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos no detallados (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Ransomware.live (mapa RD)",
+        "url": "https://www.ransomware.live/map/DO"
+      }
+    ]
+  },
+  {
+    "slug": "afd-presunto-ransomware-2026",
+    "organization": "Alcoholes Finos Dominicanos (AFD)",
+    "organizationKind": "empresa",
+    "title": "Presunto ransomware contra Alcoholes Finos Dominicanos (AFD)",
+    "incidentDate": "2026-03-14",
+    "publishedDate": "2026-03-14",
+    "summary": "Alcoholes Finos Dominicanos (AFD) aparece en el listado público de Ransomware.live como víctima de un presunto ataque de ransomware descubierto el 14 de marzo de 2026; la reclamación no ha sido confirmada oficialmente.",
+    "sector": "Industria",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos no detallados (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Ransomware.live (mapa RD)",
+        "url": "https://www.ransomware.live/map/DO"
+      }
+    ]
+  },
+  {
+    "slug": "pollo-cibao-presunto-ransomware-2026",
+    "organization": "Pollo Cibao",
+    "organizationKind": "empresa",
+    "title": "Presunto ransomware contra Pollo Cibao",
+    "incidentDate": "2026-02-21",
+    "publishedDate": "2026-02-21",
+    "summary": "Pollo Cibao aparece en el listado público de Ransomware.live como víctima de un presunto ataque de ransomware descubierto el 21 de febrero de 2026; la reclamación no ha sido confirmada oficialmente.",
+    "sector": "Alimentos",
+    "type": "Ransomware",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos no detallados (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "Ransomware.live (mapa RD)",
+        "url": "https://www.ransomware.live/map/DO"
+      }
+    ]
+  },
+  {
+    "slug": "ciudadanos-dominicanos-presunta-filtracion-2026",
+    "organization": "No determinada",
+    "title": "Presunta filtración de 6.1 millones de datos de ciudadanos dominicanos y 4.1 millones de fotos",
+    "incidentDate": "2026-02-13",
+    "publishedDate": "2026-02-13",
+    "summary": "Se reportó la circulación de una supuesta base de datos con unos 6.1 millones de registros de ciudadanos dominicanos y 4.1 millones de fotografías, con datos como cédula, nombres, estado civil, fecha y lugar de nacimiento, sexo, tipo de sangre y ocupación. No se ha confirmado qué institución estaría vinculada ni la autenticidad del conjunto.",
+    "sector": "No determinado",
+    "type": "Filtración de datos",
+    "status": "en-verificacion",
+    "compromisedData": [
+      "datos personales, cédula, fecha de nacimiento, tipo de sangre y fotografías (presuntos)"
+    ],
+    "sources": [
+      {
+        "label": "El Veedor Digital (13 feb 2026)",
+        "url": "https://elveedordigital.com/filtran-base-de-datos-de-ciudadanos-dominicanos-con-mas-de-6-1-millones-de-registros-y-4-1-millones-de-fotos/"
       }
     ]
   },
@@ -80,6 +654,60 @@
       {
         "label": "NewsChu (18 mar 2025)",
         "url": "https://newschu.substack.com/p/hunters-international-ransomware"
+      }
+    ]
+  },
+  {
+    "slug": "mescyt-correo-comprometido-2024",
+    "organization": "Ministerio de Educación Superior, Ciencia y Tecnología (MESCYT)",
+    "organizationKind": "institucion",
+    "title": "Hackean un correo electrónico oficial del MESCYT",
+    "incidentDate": "2024-05-28",
+    "publishedDate": "2024-05-28",
+    "summary": "El MESCYT informó que uno de sus correos electrónicos oficiales fue hackeado y pidió a la ciudadanía y a instituciones relacionadas que evitaran enviar datos, descargar archivos o compartir información sensible desde esa cuenta.",
+    "sector": "Gobierno",
+    "type": "Acceso no autorizado",
+    "status": "verificado",
+    "compromisedData": [
+      "cuenta de correo electrónico institucional"
+    ],
+    "sources": [
+      {
+        "label": "Hoy (28 may 2024)",
+        "url": "https://hoy.com.do/el-pais/hackean-correo-del-mescyt_1001614.html"
+      },
+      {
+        "label": "De Último Minuto",
+        "url": "https://deultimominuto.com/nacionales/mescyt-emite-advertencia-tras-hackeo-de-uno-de-sus-correos-electronicos/"
+      }
+    ]
+  },
+  {
+    "slug": "bankingly-exposicion-datos-2024",
+    "organization": "Bankingly",
+    "organizationKind": "empresa",
+    "title": "Bankingly expone datos de unos 100,000 clientes dominicanos por error de configuración",
+    "incidentDate": "2024-05-24",
+    "publishedDate": "2024-10-03",
+    "summary": "Una configuración incorrecta de contenedores de Azure Blob Storage en la plataforma de banca digital Bankingly expuso datos personales de casi 135,000 clientes de instituciones financieras de América Latina; la mayoría de los afectados, alrededor de 100,000, eran de República Dominicana. La exposición fue identificada por Cybernews el 24 de mayo de 2024 y reportada en octubre; incluyó nombres, usuarios de aplicaciones financieras, correos y teléfonos.",
+    "sector": "Servicios financieros",
+    "type": "Exposición de datos",
+    "status": "verificado",
+    "compromisedData": [
+      "nombres completos",
+      "usuarios de aplicaciones financieras",
+      "correos electrónicos",
+      "teléfonos",
+      "teléfonos laborales"
+    ],
+    "sources": [
+      {
+        "label": "SecurityLab (3 oct 2024)",
+        "url": "https://www.securitylab.lat/news/552631.php"
+      },
+      {
+        "label": "El Testigo",
+        "url": "https://eltestigo.com/una-filtracion-de-datos-afecta-a-las-instituciones-financieras-de-america-latina-incluida-republica-dominicana"
       }
     ]
   },
