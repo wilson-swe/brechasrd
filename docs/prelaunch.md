@@ -3,8 +3,10 @@
 El artefacto estático puede validarse sin red antes de autorizar el despliegue.
 Esta preparación **no despliega, no modifica DNS ni habilita el canal de
 reportes**; solo comprueba el catálogo fuente y el build que se subirá a
-Cloudflare Pages. El despliegue real y cualquier cambio de DNS requieren
-autorización explícita del operador.
+Cloudflare Pages. La autorización escrita del operador y las aprobaciones
+aplicables se obtienen antes de fusionar el PR a `main`: ese merge puede
+activar el despliegue.
+La carga manual y los cambios de DNS conservan su autorización separada.
 
 Para publicar una versión aprobada en `brechasrd.com`, sigue el
 [procedimiento de despliegue de producción en Cloudflare Pages](deploy-cloudflare.md).
@@ -21,9 +23,9 @@ node scripts/check-release.mjs
 
 Resultado esperado: salida `release-check: OK` y código `0`. Si devuelve `1`,
 el artefacto no es publicable; si devuelve `2`, los argumentos son inválidos.
-No corregir un fallo del catálogo incorporando borradores al build: el
-preflight falla cerrado ante cualquier estado distinto de `"verificado"` y no
-muestra los campos de esos registros.
+No corregir un fallo del catálogo incorporando borradores al build. El
+preflight exige el esquema del catálogo público y no reemplaza la revisión
+editorial de fichas verificadas ni de señales.
 
 Ayuda y rutas alternativas:
 
@@ -42,10 +44,10 @@ node scripts/check-release.mjs --source src/data/incidents.json --dist dist
 
 | Área | Comprobación |
 | --- | --- |
-| Catálogo fuente | JSON válido, esquema de incidentes y **todos** los registros con estado `"verificado"`. |
+| Catálogo fuente | JSON válido conforme al esquema de incidentes; los estados admitidos son `verificado`, `en-verificacion` y `no-verificado`. |
 | Páginas esperadas | `/`, `/alertas/`, `/estadisticas/`, `/metodologia/`, `/privacidad/`, `/aviso-legal/` y `/reportar/` existen en `dist/`. |
 | Origen de producción | `canonical` y `og:url` de cada página usan exactamente `https://brechasrd.com` con barra final. |
-| Páginas informativas | `/reportar/` indica el canal por correo `aviso@brechasrd.com`, advierte que no es anónimo ni cifrado y no contiene `form`, `input` ni `textarea`; privacidad, metodología y aviso legal mantienen los avisos de pendientes. |
+| Páginas informativas | `/reportar/` indica el canal por correo `aviso@brechasrd.com`, advierte que no es anónimo ni cifrado y no contiene `form`, `input` ni `textarea`; privacidad, metodología y aviso legal identifican al responsable o indican el canal de rectificación, según corresponda. |
 | `robots.txt` y sitemap | `robots.txt` permite el rastreo y apunta a `https://brechasrd.com/sitemap-index.xml`; el índice y sus sitemaps referencian solo el origen de producción e incluyen las páginas esperadas. |
 | `_headers` | Existe en `dist/` y el bloque `/*` conserva las cabeceras defensivas esperadas, incluida HSTS con `includeSubDomains`. |
 | Activos | `huella.svg` y `huella-social.png` están presentes. |
@@ -67,7 +69,7 @@ Cloudflare no reconstruye ni publica automáticamente código distinto.
 
 | Ajuste | Valor y procedencia |
 | --- | --- |
-| Tipo de proyecto | Cloudflare Pages con carga directa de archivos (sin despliegue automático desde Git). |
+| Tipo de proyecto | Cloudflare Pages con carga directa de archivos; Pages no reconstruye desde Git. |
 | Directorio raíz | Raíz del repositorio. |
 | Comando de build | `npm run build` (definido en `package.json`). |
 | Directorio de salida | `dist` (configuración de Astro en `astro.config.mjs`). |
@@ -75,10 +77,12 @@ Cloudflare no reconstruye ni publica automáticamente código distinto.
 | Gestor de paquetes | npm con `package-lock.json` versionado. |
 | Verificación previa | `node scripts/check-release.mjs` con salida `release-check: OK` y código `0`. |
 
-Si en el futuro se conecta una integración Git de Pages, debe fijar Node 24,
-usar `npm run build` y publicar `dist`; aun así el artefacto desplegado debe
-corresponder al commit validado. El repositorio y su CI **no configuran ningún
-despliegue automático**.
+Una vez configurados los secretos del entorno `production`, GitHub Actions
+hace Direct Upload únicamente para un `push` a `main` que GitHub confirme como
+resultado de un PR fusionado y que pase todas las comprobaciones, incluido
+este preflight. Se usa el `dist/` de esa misma
+ejecución; no conectar una segunda integración de despliegue desde Git en
+Pages. Consulta la [configuración y el respaldo manual](deploy-cloudflare.md).
 
 ### Vista previa: indexación y acceso
 
@@ -152,16 +156,16 @@ Basado en `docs/legal-research.md` y en los textos provisionales publicados:
 
 ## Lista de verificación y reversión
 
-### Antes de desplegar (con autorización escrita)
+### Antes de desplegar
 
-- [ ] Aprobaciones anteriores completadas o aceptadas explícitamente.
-- [ ] Checkout limpio del commit que se va a publicar; CI de ese commit en
-      verde (el preflight no repite suites ya verificadas).
-- [ ] Node.js 24, `npm ci`, `npm run build` y
-      `node scripts/check-release.mjs` con código `0`.
-- [ ] Revisar que `dist/` sea el artefacto exacto validado y que no se suba
-      ningún otro build.
-- [ ] Confirmar que el destino no activa despliegues automáticos no deseados.
+- [ ] Registrar la autorización escrita del operador y las aprobaciones
+      aplicables antes de fusionar el PR a `main` o realizar una carga manual.
+- [ ] Confirmar que el commit exacto tenga los checks y preflight en verde,
+      no solo el del PR. En GitHub Actions se comprueban antes de la carga;
+      para el respaldo manual, seguir el procedimiento con checkout limpio y
+      Node.js 24 de [`deploy-cloudflare.md`](deploy-cloudflare.md).
+- [ ] Usar el mismo `dist/` validado y confirmar el proyecto `brechasrd` en
+      Cloudflare Pages, sin una segunda integración de despliegue.
 
 ### Smoke test tras el despliegue autorizado
 

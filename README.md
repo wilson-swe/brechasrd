@@ -98,7 +98,7 @@ brechasrd/
 | --- | --- |
 | **Datos** | `src/data/incidents.json` se valida con esquemas estrictos en `src/lib/incidents.ts`. |
 | **Presentación** | Componentes Astro y estilos con tokens de color, tipografía editorial y modo claro/oscuro. |
-| **Publicación** | Build estático en `dist/`, pensado para Cloudflare Pages. El repositorio no despliega automáticamente. |
+| **Publicación** | Build estático en `dist/`. Tras configurar el entorno de producción, GitHub Actions sube el artefacto validado a Cloudflare Pages. |
 | **Calidad** | Pruebas unitarias con `node --test` y pruebas de navegador con Playwright + axe-core. |
 | **CI** | GitHub Actions ejecuta `check`, pruebas, build y E2E con permisos de solo lectura. |
 
@@ -111,7 +111,7 @@ brechasrd/
 - **Datos JSON validados** con esquemas propios, sin servicio externo.
 - **Playwright** y `@axe-core/playwright` para pruebas de extremo a extremo y accesibilidad.
 - **GitHub Actions** para integración continua.
-- **Cloudflare Pages** como objetivo de despliegue estático (sin credenciales ni publicación automática en el repositorio).
+- **Cloudflare Pages** para servir el sitio estático, con secretos de despliegue fuera del repositorio.
 - **Licencia MIT** únicamente para el código fuente.
 
 ## Instalación y desarrollo
@@ -176,8 +176,14 @@ solo lectura y ejecuta en orden:
 3. `npm run build`
 4. `npm run test:e2e`
 
-El CI solo verifica: no publica, no despliega y no utiliza credenciales ni
-secretos. El proyecto **no** incluye despliegue automático a Cloudflare.
+Los pull requests y las ejecuciones manuales de CI solo verifican; no acceden
+a los secretos de Cloudflare ni despliegan. Solo un `push` a `main` cuyo commit
+GitHub confirme como resultado de un PR fusionado puede publicar. Con la
+autorización escrita del operador registrada antes del merge, el workflow
+valida y sube el mismo `dist/` al proyecto existente `brechasrd`.
+La automatización no está activa hasta que el responsable configure el entorno
+y sus secretos en GitHub. Consulta la [configuración de producción y la vía
+manual de respaldo](docs/deploy-cloudflare.md).
 
 ## Contribuciones
 

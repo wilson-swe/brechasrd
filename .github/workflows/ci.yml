@@ -10,23 +10,28 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   check:
     name: Checks (Node 24)
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    concurrency:
+      group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+      cancel-in-progress: true
+    outputs:
+      merged-pr: ${{ steps.provenance.outputs.matched }}
+      pages-artifact: ${{ steps.package.outputs.name }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
       - name: Setup Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
 
@@ -52,3 +57,107 @@ jobs:
 
       - name: End-to-end tests
         run: npm run test:e2e
+
+      - name: Confirm the commit came from a merged PR to main
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        id: provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" |
+            jq -es --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              any(.[][]; .merge_commit_sha == $sha and .merged_at != null
+                and .base.ref == "main" and .base.repo.full_name == $repo)
+            ' >/dev/null; then
+            echo '::error::Could not confirm this commit as the result of a merged PR to main.'
+            exit 1
+          fi
+          echo 'matched=true' >> "$GITHUB_OUTPUT"
+
+      - name: Release preflight
+        if: ${{ steps.provenance.outputs.matched == 'true' }}
+        run: node scripts/check-release.mjs
+
+      - name: Package the validated dist
+        if: ${{ steps.provenance.outputs.matched == 'true' }}
+        id: package
+        run: |
+          release="$RUNNER_TEMP/pages-release"
+          mkdir -p "$release/tools"
+          for file in package.json package-lock.json; do
+            git show "$GITHUB_SHA:.github/wrangler-tools/$file" > "$release/tools/$file"
+          done
+          tar -czf "$release/pages-dist.tar.gz" dist
+          cd "$release"
+          sha256sum pages-dist.tar.gz tools/package.json tools/package-lock.json > pages-dist.sha256
+          printf 'name=pages-dist-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the validated dist
+        if: ${{ steps.provenance.outputs.matched == 'true' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: |
+            ${{ runner.temp }}/pages-release/pages-dist.tar.gz
+            ${{ runner.temp }}/pages-release/pages-dist.sha256
+            ${{ runner.temp }}/pages-release/tools/package.json
+            ${{ runner.temp }}/pages-release/tools/package-lock.json
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy Cloudflare Pages (production)
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.check.outputs.merged-pr == 'true' }}
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: pages-production
+      queue: max
+    steps:
+      - name: Setup Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+
+      - name: Download the validated dist from this run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.check.outputs.pages-artifact }}
+          path: ${{ runner.temp }}/pages-release
+
+      - name: Verify and unpack the archive
+        working-directory: ${{ runner.temp }}/pages-release
+        run: |
+          sha256sum --check pages-dist.sha256
+          tar -xzf pages-dist.tar.gz
+
+      - name: Install Wrangler
+        working-directory: ${{ runner.temp }}/pages-release
+        run: npm ci --prefix ./tools --ignore-scripts --no-audit --no-fund
+
+      - name: Confirm the run still targets the tip of main
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
+            echo 'main has moved; this run will not deploy.'
+            exit 0
+          fi
+          echo 'current=true' >> "$GITHUB_OUTPUT"
+
+      - name: Deploy to Cloudflare Pages
+        if: ${{ steps.head.outputs.current == 'true' }}
+        working-directory: ${{ runner.temp }}/pages-release
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo '::error::Configure the two Cloudflare secrets in the GitHub production environment before deploying.'
+            exit 1
+          fi
+          "$RUNNER_TEMP/pages-release/tools/node_modules/.bin/wrangler" pages deploy dist --project-name=brechasrd --branch=main --commit-hash="$GITHUB_SHA"

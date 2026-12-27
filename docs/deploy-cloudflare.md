@@ -1,10 +1,61 @@
 # Despliegue de producción de BrechasRD
 
-Publicación **manual** por Direct Upload en Cloudflare Pages: subir `dist/` al
-proyecto **`brechasrd`**, rama de producción **`main`**, para servir
-**https://brechasrd.com**. [GitHub Actions](../.github/workflows/ci.yml) verifica
-el código, pero no despliega. Este procedimiento no cambia DNS, dominios ni la
-configuración de Pages.
+La publicación usa Direct Upload en Cloudflare Pages, al proyecto existente
+**`brechasrd`**, rama de producción **`main`**, para servir
+**https://brechasrd.com**. El [workflow de GitHub Actions](../.github/workflows/ci.yml)
+no cambia DNS, dominios ni la configuración de Pages. El despliegue automático
+no está activo hasta completar la configuración siguiente.
+
+## Configuración del despliegue automático
+
+1. Antes de activarlo, confirmar con el operador el proyecto y la rama de
+   producción existentes. Mantener la protección de `main`: exigir PR incluso a
+   administradores, prohibir force pushes y exigir revisión y el check
+   `Checks (Node 24)`. Limitar quién puede modificar el workflow o publicar en
+   esa rama. Antes de fusionar un PR, registrar la autorización escrita del
+   operador y las [aprobaciones legales, editoriales y operativas
+   aplicables](prelaunch.md). El workflow comprueba el merge, no la autorización.
+2. En GitHub, ir a **Settings → Environments**, crear `production` y permitir
+   despliegues solo desde la rama **`main`** bajo **Deployment branches and tags**
+   (seleccionar la rama; no permitir etiquetas). Si una publicación requiere
+   aprobación separada, configurar revisores del entorno o aplazar el merge
+   hasta obtener esa aprobación.
+3. Siguiendo la [guía oficial de Cloudflare](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/),
+   el administrador autorizado configura un token dedicado con **Account →
+   Cloudflare Pages → Edit**, limitado a la cuenta del proyecto `brechasrd`, sin
+   acceso a DNS ni permisos adicionales. Ese permiso de Pages se limita a la
+   cuenta, no a un único proyecto. Guardar el token como `CLOUDFLARE_API_TOKEN`
+   y el identificador de la cuenta como `CLOUDFLARE_ACCOUNT_ID` en **Environment
+   secrets** de `production`, no como secretos generales del repositorio. No
+   compartir los valores en chats, PR, issues ni logs; gestionar su caducidad y
+   rotación desde los paneles autorizados.
+4. Tras completar la configuración, CI ejecuta los checks en Node.js 24. En
+   un `push` a `main`, consulta la API de GitHub para confirmar que el SHA es el
+   resultado de un PR fusionado en `main` de este repositorio. Si no puede
+   confirmarlo, falla sin publicar. Una vez confirmado, ejecuta
+   `node scripts/check-release.mjs`. El job de producción verifica los SHA-256
+   del archivo `dist/` y los dos archivos de dependencias de Wrangler, e
+   instala Wrangler con `npm ci --ignore-scripts` sin reconstruir `dist/`.
+   Los PR y **Run workflow** no despliegan ni cancelan checks de pushes a `main`.
+5. Confirmar el resultado en **Actions → CI → Deploy Cloudflare Pages
+   (production)** y completar el [smoke test de producción](#4-comprobar-lo-que-realmente-quedó-publicado).
+   Un job omitido no es una publicación; si faltan los secretos o falla una
+   comprobación, no dar el despliegue por realizado.
+
+GitHub Actions pone en cola los despliegues automáticos de producción sin
+reemplazar los pendientes al llegar uno nuevo (hasta el límite de GitHub).
+Cuando le toca publicar a un job, vuelve a comprobar la punta de `main` tras
+preparar Wrangler: si el SHA ya no coincide, no publica. Esta comprobación y
+la carga de Cloudflare no son atómicas: un merge posterior a la comprobación
+puede ocurrir mientras se publica la versión anterior. Verificar qué commit
+quedó publicado antes de dar el despliegue por terminado.
+
+## Respaldo manual por Direct Upload
+
+Usar esta vía si la automatización está deshabilitada o falla, con el visto
+bueno escrito del operador. Antes de cargar, coordinar con el operador para
+que no haya despliegues automáticos en curso o pendientes: la concurrencia de
+GitHub Actions no cubre las cargas manuales.
 
 ## 1. Confirmar qué se va a publicar
 
