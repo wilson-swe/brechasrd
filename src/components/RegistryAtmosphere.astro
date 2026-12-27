@@ -1,0 +1,92 @@
+---
+// Dominican Republic outline simplified from Natural Earth (public domain).
+const nodes = [
+  [70, 160], [100, 70], [110, 250], [160, 150],
+  [280, 80], [300, 170], [250, 240], [340, 130],
+  [470, 60], [500, 150], [460, 250], [540, 100],
+  [680, 90], [720, 190], [660, 250], [760, 140],
+  [840, 120], [830, 210],
+] as const;
+
+const links = [
+  [0, 4], [0, 5], [0, 6], [1, 4], [1, 7], [2, 6], [2, 5],
+  [3, 4], [3, 5], [3, 7], [4, 8], [4, 9], [4, 11],
+  [5, 8], [5, 9], [5, 10], [5, 11], [6, 10], [6, 9],
+  [7, 8], [7, 11], [8, 12], [8, 15], [9, 12], [9, 13],
+  [9, 15], [10, 14], [10, 13], [11, 12], [11, 15],
+  [12, 16], [12, 17], [13, 16], [13, 17], [14, 17],
+  [15, 16], [15, 17],
+] as const;
+
+const edgeOffsets = [28, 24, 20, 16, 12, 8, 4];
+---
+<div class="home-atmosphere" aria-hidden="true" data-home-atmosphere>
+  <div class="atmos-viewport">
+  <div class="atmos-grid"></div>
+  <div class="atmos-scan"></div>
+  <div class="atmos-hud atmos-hud--top">
+    <span>RED / RD</span>
+    <span>{nodes.length} NODOS · {links.length} ENLACES</span>
+  </div>
+  <div class="atmos-network" data-atmos-network>
+    <svg viewBox="0 0 900 320" preserveAspectRatio="xMidYMin slice" focusable="false">
+      <g class="atmos-links">
+        {links.map(([from, to], index) => {
+          const [x1, y1] = nodes[from];
+          const [x2, y2] = nodes[to];
+          return <path class="atmos-link" pathLength="1" style={`--i:${index}`} d={`M${x1} ${y1}L${x2} ${y2}`} />;
+        })}
+      </g>
+      <g class="atmos-nodes">
+        {nodes.map(([cx, cy], index) => (
+          <circle class="atmos-node" cx={cx} cy={cy} r={index % 3 === 0 ? 4 : 3} style={`--i:${index}`} />
+        ))}
+      </g>
+    </svg>
+  </div>
+  <div class="atmos-map-stage" data-atmos-map>
+    <svg viewBox="0 0 640 420" focusable="false">
+      <defs>
+        <path id="rd-outline" d="M56.3 331.4L57 304.2L61.4 293.1L57.3 281.5L39.1 269.2L27.9 253.3L18 239.2L20.2 237.1L40.1 236.5L47.1 231.3L60.4 216.9L63.1 205.3L62 196.5L53.3 186L49.9 175L60.6 165.3L74.6 151.3L76.6 145.9L76.3 140.5L59.9 125.7L58.8 119.3L66.4 103.2L65.7 92.6L58.1 59.3L54.5 54.4L61.8 51.6L66.6 41.7L72.9 32.8L81.4 28.1L91 25.1L110.2 25.4L136.6 33.1L144.1 32.9L169.5 25.9L190.6 22.1L210.4 26.5L218.5 32.5L234.8 42L243.1 44.9L268.9 44.7L276 45.6L297.7 61.3L316 67.6L326.7 67.9L345.7 61.8L355.1 62L366 75.6L368.1 94.8L377.1 112.3L391 123.5L459.4 118.8L474.6 128L469.4 135.6L459.7 139.7L427.2 137.9L413 138.8L410.2 146.4L410.1 153.4L429.1 155.1L447.8 158.6L466.8 164.3L486.1 168.1L507.8 170.7L529.3 174.7L565 188.6L604.5 220L615 227.1L622 236.9L618.7 249L604.6 268.9L596.6 275.3L584.9 279.2L577 287.3L569.3 301.2L564.5 302.4L559 301.8L549.5 293.9L542.8 281.8L523.7 270.5L501.1 272L467.7 265.3L447.5 268.5L427.3 269.2L406.6 265.8L385.8 264.6L365.1 268.9L345 276.2L337.6 280.8L324.6 292.1L317.8 296.3L268.8 302L254.7 293.7L241.7 282.3L222.8 280.8L195.5 289.6L178.4 292.7L171.5 296.5L169.5 300.8L169.4 316.6L165.5 326.3L138.9 362.6L123.9 388.3L117.8 396.2L110.6 397.9L97.5 383.2L89.2 377.8L78.8 375.2L74.4 367.3L74.6 356.2L71.9 345.4L65.5 336.9L56.3 331.4Z" />
+        <pattern id="atmos-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+          <circle class="atmos-map-dot" cx="2" cy="2" r="0.9" />
+        </pattern>
+      </defs>
+      {edgeOffsets.map((offset) => <use href="#rd-outline" class="atmos-map-edge" transform={`translate(0 ${offset})`} />)}
+      <use href="#rd-outline" class="atmos-map-surface" />
+      <use href="#rd-outline" class="atmos-map-texture" />
+      <use href="#rd-outline" class="atmos-map-scan-outline" />
+      <g class="atmos-map-points">
+        <circle class="atmos-map-pulse" cx="359" cy="256" r="3" style="--i:0" />
+        <circle class="atmos-map-pulse" cx="233" cy="95" r="3" style="--i:1" />
+        <circle class="atmos-map-pulse" cx="596" cy="238" r="3" style="--i:2" />
+      </g>
+    </svg>
+  </div>
+  </div>
+</div>
+
+<script>
+  const atmosphere = document.querySelector<HTMLElement>("[data-home-atmosphere]");
+  if (atmosphere) {
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (reduceMotion.matches) {
+        atmosphere.style.removeProperty("--atmos-scroll");
+        return;
+      }
+      const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      const progress = Math.min(1, Math.max(0, scrollY / max));
+      atmosphere.style.setProperty("--atmos-scroll", progress.toFixed(3));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    reduceMotion.addEventListener("change", schedule);
+  }
+</script>
