@@ -1,0 +1,27 @@
+---
+import type { HomeStatisticRow } from "../lib/statistics";
+
+interface Props {
+  rows: readonly HomeStatisticRow[];
+}
+
+const { rows } = Astro.props;
+const maxTotal = rows.reduce((max, row) => Math.max(max, row.total), 0) || 1;
+---
+<ul class="home-bars" role="list">
+  {rows.map((row) => (
+    <li>
+      <span class="home-bars-label">{row.label}</span>
+      <strong class="home-bars-total">{row.total}</strong>
+      <span class="home-bars-track" aria-hidden="true">
+        {row.verified > 0 && (
+          <span class="home-bars-segment home-bars-segment--verified" style={`inline-size:${(row.verified / maxTotal) * 100}%`}></span>
+        )}
+        {row.pending > 0 && (
+          <span class="home-bars-segment home-bars-segment--pending" style={`inline-size:${(row.pending / maxTotal) * 100}%`}></span>
+        )}
+      </span>
+      <span class="sr-only">{row.total} señales: {row.verified} verificadas y {row.pending} en verificación o no verificadas.</span>
+    </li>
+  ))}
+</ul>

@@ -12,6 +12,49 @@ function countBy(records: readonly Incident[], labelFor: (record: Incident) => s
 const byCountThenLabel = ([a, countA]: [string, number], [b, countB]: [string, number]) =>
   countB - countA || a.localeCompare(b, 'es-DO');
 
+export interface HomeStatisticRow {
+  label: string;
+  verified: number;
+  pending: number;
+  total: number;
+}
+
+export function summarizeHomeStatistics(incidents: readonly Incident[]) {
+  const verifiedRecords = filterIncidents(incidents, { status: 'verificado' });
+  const pendingRecords = incidents.filter((incident) => incident.status !== 'verificado');
+  const countRows = (labelFor: (record: Incident) => string): HomeStatisticRow[] => {
+    const counts = new Map<string, { verified: number; pending: number }>();
+    for (const record of verifiedRecords) {
+      const label = labelFor(record);
+      const entry = counts.get(label) ?? { verified: 0, pending: 0 };
+      entry.verified += 1;
+      counts.set(label, entry);
+    }
+    for (const record of pendingRecords) {
+      const label = labelFor(record);
+      const entry = counts.get(label) ?? { verified: 0, pending: 0 };
+      entry.pending += 1;
+      counts.set(label, entry);
+    }
+    return [...counts.entries()].map(([label, entry]) => ({
+      label,
+      verified: entry.verified,
+      pending: entry.pending,
+      total: entry.verified + entry.pending,
+    }));
+  };
+
+  return {
+    verified: verifiedRecords.length,
+    pending: pendingRecords.length,
+    total: verifiedRecords.length + pendingRecords.length,
+    byYear: countRows(({ incidentDate }) => incidentDate.slice(0, 4))
+      .sort((a, b) => a.label.localeCompare(b.label)),
+    byType: countRows(({ type }) => type)
+      .sort((a, b) => b.total - a.total || a.label.localeCompare(b.label, 'es-DO')),
+  };
+}
+
 export function summarizeStatistics(incidents: readonly Incident[]) {
   const records = filterIncidents(incidents, { status: 'verificado' });
   const latestPublication = records.reduce<string | null>(
