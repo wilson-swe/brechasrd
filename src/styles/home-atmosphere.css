@@ -129,7 +129,7 @@ html[data-theme="light"] .home-atmosphere {
   aspect-ratio: 640 / 420;
   opacity: .86;
   mask-image: radial-gradient(ellipse 72% 68% at 56% 50%, #000 18%, transparent 80%);
-  transform: perspective(1100px) rotateX(calc(57deg + var(--atmos-scroll) * -11deg)) rotateY(calc(-11deg + var(--atmos-scroll) * 9deg)) rotateZ(calc(-12deg + var(--atmos-scroll) * 4deg)) translate3d(calc(var(--atmos-scroll) * -28px), calc(var(--atmos-scroll) * 86px), 0);
+  transform: perspective(1100px) rotateX(calc(52deg + var(--atmos-scroll) * -9deg)) rotateY(calc(-8deg + var(--atmos-scroll) * 7deg)) rotateZ(calc(-8deg + var(--atmos-scroll) * 3deg)) translate3d(calc(var(--atmos-scroll) * -24px), calc(var(--atmos-scroll) * 80px), 0);
   transform-origin: 56% 46%;
 }
 
