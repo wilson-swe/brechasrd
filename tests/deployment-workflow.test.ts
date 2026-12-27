@@ -102,11 +102,11 @@ test("production deploys queue without replacing pending work and only publish r
 test("the release actions and the shipped Wrangler dependency graph are immutable", () => {
   assert.deepEqual([...checks.matchAll(/^        uses: (\S+)/gm)].map((match) => match[1]), [
     "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-    "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
   ]);
   assert.deepEqual([...deploy.matchAll(/^        uses: (.+)$/gm)].map((match) => match[1]), [
-    "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
   ]);
   assert.match(checks, /git show "\$GITHUB_SHA:\.github\/wrangler-tools\/\$file" > "\$release\/tools\/\$file"/);
