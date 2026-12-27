@@ -6,6 +6,12 @@
 
 El registro incorpora tres fichas verificadas adicionales y veinte señales en verificación o no verificadas, incluidas nuevas reclamaciones públicas de ransomware de 2026 reportadas por Ransomware.live (INTEC, O&M, POLITUR, Central Romana, Plaza Lama, Magna Dominicana, Foodsmart, Martí, AFD y Pollo Cibao) y la presunta filtración de la UCE reportada por VECERT Analyzer. Las tres fichas verificadas se sustentan en comunicados o reportes públicos: Altice Dominicana (exposición parcial de datos, dic. 2026; El Nuevo Diario y La Voz Libre), Bankingly (error de configuración de almacenamiento con ~100,000 clientes dominicanos afectados, 2024; SecurityLab y El Testigo) y MESCYT (correo oficial comprometido, may. 2024; Hoy y De Último Minuto). Las veinte señales restantes se muestran únicamente en la sección separada «En verificación» con su estado, fuentes y, cuando existe, la negativa institucional; no se cuentan como verificadas ni entran en las estadísticas.
 
+### Valoraciones editoriales de mayo de 2024
+
+- **MESCYT — bajo:** se comunicó el compromiso de una cuenta de correo institucional; las fuentes citadas no establecen una exposición amplia de datos. La valoración es provisional y no descarta impactos no documentados.
+- **Bankingly — alto:** las fuentes citadas reportan exposición de datos personales y usuarios de aplicaciones financieras a gran escala. La cifra de alrededor de 100.000 clientes dominicanos es una estimación publicada, no un conteo verificado de forma independiente por este proyecto.
+- **Altice, Edesur (2025) y MSP:** el riesgo permanece sin evaluar por la incertidumbre sobre el alcance o la atribución. Esto no significa ausencia de riesgo.
+
 ## Método y reglas aplicadas
 
 - Se consultaron las URLs públicas directamente por HTTP el 26 de diciembre de 2026 (estado, fecha visible, título y texto), sin autenticación, sin acceder a sitios de filtraciones ni a volcados, y sin reproducir datos personales. Dos fuentes secundarias enlazadas (Resecurity y NewsChu) muestran en su propia página muestras de datos; no se copió ninguna y se registra como riesgo de enlace más abajo.

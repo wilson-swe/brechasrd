@@ -42,6 +42,20 @@ test("production registry exposes exactly the verified catalog records (S3)", ()
   assert.deepEqual(toClientRecords(publicIncidents).map((record) => record.slug), verified.map((record) => record.slug));
 });
 
+test("los riesgos editoriales evaluados se publican sin inferir los casos inciertos", () => {
+  for (const [slug, expected] of [
+    ["mescyt-correo-comprometido-2024", "bajo"],
+    ["bankingly-exposicion-datos-2024", "alto"],
+    ["altice-exposicion-parcial-2026", undefined],
+    ["edesur-ransomware-2025", undefined],
+    ["salud-publica-filtracion-vacunacion-2024", undefined],
+  ] as const) {
+    const incident = publicIncidents.find((item) => item.slug === slug);
+    assert.ok(incident, `Falta ${slug} en el registro público`);
+    assert.equal(getRisk(incident), expected);
+  }
+});
+
 test("metadatos: no infiere organización ni riesgo y muestra No evaluado (S3)", () => {
   const banco = registryFixture({
     organization: "Banco Ficticio Nacional",

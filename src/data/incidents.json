@@ -659,6 +659,7 @@
   },
   {
     "slug": "mescyt-correo-comprometido-2024",
+    "risk": "bajo",
     "organization": "Ministerio de Educación Superior, Ciencia y Tecnología (MESCYT)",
     "organizationKind": "institucion",
     "title": "Hackean un correo electrónico oficial del MESCYT",
@@ -684,6 +685,7 @@
   },
   {
     "slug": "bankingly-exposicion-datos-2024",
+    "risk": "alto",
     "organization": "Bankingly",
     "organizationKind": "empresa",
     "title": "Bankingly expone datos de unos 100,000 clientes dominicanos por error de configuración",
