@@ -6,6 +6,9 @@ reportes**; solo comprueba el catálogo fuente y el build que se subirá a
 Cloudflare Pages. El despliegue real y cualquier cambio de DNS requieren
 autorización explícita del operador.
 
+Para publicar una versión aprobada en `brechasrd.com`, sigue el
+[procedimiento de despliegue de producción en Cloudflare Pages](deploy-cloudflare.md).
+
 ## Ruta rápida
 
 Ejecutar desde la raíz del repositorio con Node.js 24 (`>=24 <25`):
