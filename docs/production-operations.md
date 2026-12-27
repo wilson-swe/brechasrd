@@ -23,8 +23,9 @@ repite esos procedimientos: los enlaza como compuertas de lanzamiento.
    cualquier recurso de producción.
 2. Usar **SQLite local y D1** para decidir si hace falta migrar; no migrar por
    defecto.
-3. Preparar **CI/CD, variables, backups y rollback** sin conectar credenciales
-   ni activar despliegues automáticos.
+3. Preparar **CI/CD, variables, backups y rollback**. Activar el despliegue
+   público solo después de registrar las aprobaciones e instalar los secretos
+   del entorno de producción mediante los paneles autorizados.
 4. Revisar **Costes y agotamiento de cuotas** con el propietario de la cuenta.
 5. Completar el **Checklist final** con evidencia y aprobación por compuerta.
 6. Cualquier cambio de dominio, DNS, plan de pago, recurso o publicación
@@ -55,7 +56,7 @@ compartidas y sin ruta automática del plano privado al plano público.
 
 | Componente | Decisión de planificación | Estado actual | Límite de esta unidad |
 | --- | --- | --- | --- |
-| Sitio público | Astro estático en `dist/` sobre Cloudflare Pages, carga directa del artefacto validado y sin Functions ni bindings privados. | Build estático existente; sin despliegue automático. | No se subió ningún artefacto ni se creó proyecto de Pages. |
+| Sitio público | Astro estático en `dist/` sobre Cloudflare Pages, carga directa del artefacto validado y sin Functions ni bindings privados. | Proyecto `brechasrd` existente; automatización pendiente de configuración del entorno de GitHub. | La activación se gestiona según [`deploy-cloudflare.md`](deploy-cloudflare.md). |
 | Datos públicos | `src/data/incidents.json`, activos de `public/`, páginas generadas, RSS, `robots.txt` y sitemaps; publicación solo por revisión y PR. | Catálogo versionado y validado por esquema. | No se editaron datos públicos. |
 | Worker privado | Proceso separado para recepción/revisión privada futura y tareas programadas autorizadas; sin escritura directa al catálogo público ni a Pages. | No existe implementación de producción ni despliegue. | No se creó Worker, ruta ni cron. |
 | D1 privada | Candidata por defecto para almacenamiento privado remoto si se activa el Worker; base separada por entorno, sin datos públicos ni reales antes de aprobarse. | No existe base D1 ni migración ejecutada. | No se creó D1, no se importaron datos y no se verificó migración. |
@@ -222,30 +223,26 @@ accedió a ninguna cuenta ni se ejecutaron esas pruebas.
 
 ### Estado actual y principio de control
 
-El workflow existente [`.github/workflows/ci.yml`](../.github/workflows/ci.yml)
-ejecuta en Node.js 24 `check`, pruebas, build y E2E con permisos `contents:
-read`. No usa credenciales, no publica y no despliega. Esa garantía se mantiene.
-
-Propuesta de CI/CD futuro, **sin implementar en esta unidad**:
-
-- **CI:** sigue siendo la compuerta de verificación del commit exacto. Incluye
-  las pruebas y el preflight público enlazado desde [`prelaunch.md`](prelaunch.md).
-- **CD público:** solo manual, desde un commit validado, con aprobación de un
-  entorno protegido y el mismo artefacto `dist/` verificado. Nada se despliega
-  automáticamente en `push`. Los detalles de carga y smoke test están en
-  [`prelaunch.md`](prelaunch.md).
-- **CD privado:** flujo separado, con aprobación explícita, credenciales
-  distintas de Pages, migraciones D1 revisadas aparte del código del Worker y
-  prueba de denegación/autorización antes de exponerlo. Ningún despliegue
-  privado puede escribir el catálogo público ni disparar Pages.
+- **CI:** [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) ejecuta
+  `check`, pruebas, build y E2E en Node.js 24 con permisos de solo lectura.
+  Este job no recibe credenciales de Cloudflare. En `push` a `main` comprueba
+  el PR fusionado con `pull-requests: read` y ejecuta el preflight del commit
+  exacto antes de empaquetar `dist/`.
+- **CD público:** tras configurar el entorno `production`, solo un `push` a
+  `main` confirmado como resultado de fusionar un PR puede iniciar la carga
+  directa del `dist/` validado. Registrar la autorización escrita del operador
+  y las aprobaciones aplicables antes del merge. La configuración del entorno, el
+  respaldo manual y el smoke test están en [`deploy-cloudflare.md`](deploy-cloudflare.md).
+- **CD privado:** sigue pendiente. Será un flujo separado, con aprobación
+  explícita, credenciales distintas de Pages, migraciones D1 revisadas aparte
+  del código del Worker y prueba de denegación/autorización antes de exponerlo.
+  Ningún despliegue privado puede escribir el catálogo público ni disparar Pages.
 - **DNS:** nunca forma parte de CI/CD. Cualquier cambio de dominio o DNS sigue
   siendo una operación manual, separada y autorizada.
 
-No se crean aquí workflows, scripts de despliegue ni comandos listos para
-ejecutar. Antes de implementar CD se deben definir tokens con alcance mínimo,
-entorno protegido con revisores, rotación, registro de auditoría y prueba de
-rollback. Toda credencial debe quedar fuera del repositorio y de los
-artefactos.
+Antes de activar el CD público, verificar el alcance del token, la protección
+del entorno, el registro de auditoría, la rotación y el procedimiento de
+rollback. Toda credencial queda fuera del repositorio y de los artefactos.
 
 ### Variables y secretos
 
@@ -253,8 +250,8 @@ artefactos.
 | --- | --- | --- | --- |
 | Build público | `PUBLIC_GITHUB_URL` | Existe como variable opcional. | URL pública; nunca secreto ni dato privado. |
 | Build público | `PUBLIC_REPORT_URL` | Existe como variable opcional reservada. | URL pública; no habilita la recepción ni debe usarse para afirmar que el canal está activo. |
-| CI actual | Sin secretos de Cloudflare. | Configurado en el workflow existente. | Mantener permisos de solo lectura y CI sin despliegue. |
-| CD futuro | Credenciales de Cloudflare en entorno protegido (por ejemplo, token y cuenta) | No configuradas. | Nombres y alcance se fijarán al implementar; nunca en `PUBLIC_*` ni en el repo; token mínimo, caducidad y rotación. |
+| CI | Sin secretos de Cloudflare. | Configurado en el workflow. | Mantener permisos de solo lectura y separar del job de despliegue. |
+| CD público | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Configuración a cargo del operador; ver [`deploy-cloudflare.md`](deploy-cloudflare.md). | Solo secretos del entorno `production`; nunca en `PUBLIC_*` ni en el repo. |
 | Worker privado futuro | Binding de plataforma a D1 privada | No configurado. | Separar por entorno; no compartir con producción pública; sin acceso desde Pages. |
 | Worker privado futuro | Variables/secretos de Access y entorno (por ejemplo, dominio del equipo, `AUD` y entorno) | No configurados; nombres propuestos. | Nombres definitivos en la implementación; valores secretos fuera de Git; validar el JWT de Access en el Worker y no confiar solo en cabeceras. |
 | Local | Variables de proceso o archivo privado ignorado fuera del repo | No crear secretos en el repo. | Usar directorio privado fuera del árbol; nunca versionar `.env` ni credenciales. |
@@ -432,5 +429,6 @@ Referencias internas:
 - [`docs/phase4-sources.md`](phase4-sources.md): prototipo aislado de
   adaptadores.
 - [`DATA_POLICY.md`](../DATA_POLICY.md): política de datos y publicación.
-- [`.github/workflows/ci.yml`](../.github/workflows/ci.yml): CI actual sin
-  despliegue ni credenciales.
+- [`.github/workflows/ci.yml`](../.github/workflows/ci.yml): CI sin secretos y
+  despliegue de Pages en un job separado para pushes a `main` confirmados como
+  resultado de fusionar un PR.

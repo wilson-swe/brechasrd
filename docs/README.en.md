@@ -66,7 +66,7 @@ database or application server in this phase.
 | --- | --- |
 | Data | `src/data/incidents.json`, validated with strict schemas in `src/lib/incidents.ts`. |
 | UI | Astro components in `src/components/` and token-based CSS in `src/styles/`. |
-| Output | Static build in `dist/`, intended for Cloudflare Pages. No automatic deployment is configured. |
+| Output | Static build in `dist/`. Once the production environment is configured, GitHub Actions uploads the validated artifact to Cloudflare Pages. |
 | Quality | Unit tests with `node --test` and browser tests with Playwright + axe-core. |
 | CI | GitHub Actions runs type checks, tests, build and E2E with read-only permissions. |
 
@@ -110,7 +110,14 @@ Never store secrets or credentials in these variables.
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on pushes to
 `main`, pull requests and manual dispatch. It uses Node.js 24 and read-only
 permissions, then runs `npm run check`, `npm test`, `npm run build` and
-`npm run test:e2e`. CI only verifies; it does not deploy or publish.
+`npm run test:e2e`. Pull requests and manual runs only verify; they do not
+receive Cloudflare secrets or deploy. Only a push to `main` that GitHub confirms
+is the result of a merged PR can publish. Record written operator authorization
+before merging. The workflow runs the release preflight and, if all checks pass,
+uploads that same validated `dist/` to the existing `brechasrd` Pages project.
+Automatic deployment
+is not active until the maintainer configures the GitHub production environment
+and its secrets. See the [setup and manual fallback](deploy-cloudflare.md).
 
 ## Contributing
 
