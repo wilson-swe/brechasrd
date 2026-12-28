@@ -15,13 +15,27 @@ import "../styles/home-atmosphere.css";
 
 const severe = recentSevereIncidents(publicIncidents);
 ---
-<Base title="brechasrd.com">
+<Base
+  title="Brechas de datos en República Dominicana"
+  description="Consulta fichas verificadas sobre brechas de datos e incidentes de ciberseguridad en República Dominicana, con fuentes públicas y señales no confirmadas por separado."
+>
   <div class="registry">
     <RegistryAtmosphere />
     <RegistryMasthead />
-    <RegistryRecent incidents={severe} />
+    <RegistryRecent incidents={severe} latest={publicIncidents[0]} />
     <RegistryTable incidents={publicIncidents} />
-    <RegistryPending preview />
+    <section class="incident-section" aria-labelledby="sobre-brechasrd" itemscope itemtype="https://schema.org/WebSite">
+      <h2 id="sobre-brechasrd">¿Qué es BrechasRD?</h2>
+      <p itemprop="description">
+        <a itemprop="url" href={new URL('/', Astro.site).href}><span itemprop="name">BrechasRD</span></a> es un registro editorial independiente de brechas de datos
+        e incidentes de ciberseguridad en República Dominicana. El registro verificado reúne fichas
+        respaldadas por fuentes públicas. Las señales de <a class="underline" href="/en-verificacion/">En verificación</a>{" "}
+        no son incidentes confirmados. Consulta <a class="underline" href="/metodologia/">cómo verificamos y corregimos las fichas</a>.
+      </p>
+    </section>
+    <div data-nosnippet>
+      <RegistryPending preview />
+    </div>
     <RegistryStatistics />
   </div>
 </Base>
