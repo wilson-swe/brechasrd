@@ -113,13 +113,17 @@ Cloudflare que necesita autorización explícita. Antes de tocarlos, confirmar:
 No cambiar el origen canónico a una URL de vista previa para «probar» el
 despliegue.
 
-## Aprobaciones pendientes antes de autorizar el despliegue
+## Aprobaciones y revisiones operativas pendientes
 
-Estos puntos requieren decisión humana y no pueden resolverse solo con código.
-Basado en `docs/legal-research.md` y en los textos provisionales publicados:
+El sitio y el canal de correo ya están publicados. Esta lista conserva controles
+pendientes para su operación y cambios futuros; su publicación no demuestra que
+se hayan completado. Estos puntos requieren decisión humana y no pueden
+resolverse solo con código. Basado en `docs/legal-research.md` y en los textos
+provisionales publicados:
 
-- [ ] **Operador y responsable legal:** nombre legal, domicilio y responsable
-      de privacidad; actualizar aviso legal y privacidad.
+- [ ] **Operador y responsable legal:** el aviso y la política publicados
+      identifican al operador y una ubicación general. Confirmar con asesoría los
+      datos y la identificación del responsable de privacidad que correspondan.
 - [ ] **Canal privado de rectificación y derechos:** canal atendido, responsable
       de revisión, procedimiento y plazos de respuesta; sustituir los avisos de
       «pendiente» por información verificada.
@@ -134,10 +138,11 @@ Basado en `docs/legal-research.md` y en los textos provisionales publicados:
 - [ ] **Nombre, marca e identidad:** búsqueda de signos en ONAPI, uso del
       nombre BrechasRD, titularidad y derechos de autoría/vectorización de la
       huella, y confirmación de ausencia de afiliación con Brechas.es.
-- [ ] **Aprobación editorial:** antes de publicar la primera ficha, fuentes
-      primarias verificadas, corroboración cuando corresponda, oportunidad de
-      respuesta, segunda revisión y control de titular, resumen y metadatos
-      sociales. El catálogo permanece vacío de incidentes no verificados.
+- [ ] **Aprobación editorial:** para cada ficha nueva o actualizada, revisar las
+      fuentes, la corroboración cuando corresponda, la oportunidad de respuesta y
+      el titular, resumen y metadatos sociales. El sitio ya publica señales no
+      confirmadas en una sección separada; no forman parte del registro verificado.
+      Confirmar con asesoría los criterios para conservar señales nominativas.
 - [ ] **Canal de reportes:** el canal actual es por correo a
       `aviso@brechasrd.com`, sin cifrado ni anonimato; no habilitar formularios
       ni recepción automática hasta aprobar gobernanza, aviso previo, control
