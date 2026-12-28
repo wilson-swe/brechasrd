@@ -6,7 +6,7 @@
     "title": "VIVA Dominicana investiga una posible exposición de datos de clientes",
     "incidentDate": "2026-12-21",
     "publishedDate": "2026-12-21",
-    "summary": "Según En Evidencia, el 21 de diciembre de 2026 VIVA Dominicana activó sus protocolos e investiga una posible exposición no autorizada de datos de clientes. No se ha confirmado que se hayan expuesto datos ni qué información pudo verse comprometida.",
+    "summary": "Según El Testigo y En Evidencia, el 21 de diciembre de 2026 VIVA Dominicana activó sus protocolos e investiga una posible exposición no autorizada de datos de clientes. No se ha confirmado que se hayan expuesto datos ni qué información pudo verse comprometida; la empresa no precisó cuántos clientes podrían estar afectados.",
     "sector": "Telecomunicaciones",
     "type": "Exposición de datos",
     "status": "en-verificacion",
@@ -17,6 +17,10 @@
       {
         "label": "En Evidencia (21 dic 2026)",
         "url": "https://enevidencia.com/noticia/viva-investiga-posible-exposicion-de-datos-de-sus-clientes-ea4bdca5"
+      },
+      {
+        "label": "El Testigo — reporte original (21 dic 2026)",
+        "url": "https://eltestigo.com/viva-investiga-posible-exposicion-de-datos-de-sus-clientes"
       }
     ]
   },
@@ -216,7 +220,7 @@
     "title": "ITLA investiga presunto incidente de ciberseguridad; luego indica que no evidencia extracción",
     "incidentDate": "2026-11-07",
     "publishedDate": "2026-11-07",
-    "summary": "El ITLA informó que investigaba un presunto incidente de ciberseguridad tras reportes sobre una posible filtración de datos personales y académicos de unos 23,000 estudiantes. Días después, la institución comunicó que las investigaciones técnicas no evidenciaban extracción de información de sus sistemas.",
+    "summary": "El ITLA informó que investigaba un presunto incidente de ciberseguridad tras reportes sobre una posible filtración de datos personales y académicos de unos 23,000 estudiantes. Días después, la institución comunicó que las investigaciones técnicas realizadas junto al Centro Nacional de Ciberseguridad no evidenciaban extracción de información de sus sistemas.",
     "sector": "Educación",
     "type": "Filtración de datos",
     "status": "no-verificado",
