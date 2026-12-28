@@ -34,6 +34,19 @@ test('cada ficha verificada ofrece título, resumen, responsable y citas sin dep
   }
 });
 
+test('privacidad distingue los canales y explica cómo solicitar una corrección', async ({ page }) => {
+  await page.goto('/privacidad/');
+  const main = page.getByRole('main');
+  const notices = main.getByRole('region', { name: 'Avisos de incidentes' });
+  const corrections = main.getByRole('region', { name: 'Correcciones y derechos' });
+  await expect(notices.getByRole('link', { name: 'aviso@brechasrd.com' })).toHaveAttribute('href', 'mailto:aviso@brechasrd.com');
+  await expect(corrections.getByRole('link', { name: 'contacto@brechasrd.com' })).toHaveAttribute('href', 'mailto:contacto@brechasrd.com');
+  await expect(corrections.getByRole('link', { name: 'reporte privado de GitHub' })).toHaveAttribute('href', 'https://github.com/wilson-swe/brechasrd/security/advisories/new');
+  await expect(corrections).toContainText('enlace de la ficha');
+  await expect(corrections).toContainText('credenciales');
+  await expect(corrections).toContainText('datos personales filtrados');
+});
+
 test('la metodología explica la diferencia y ofrece una vía de rectificación', async ({ page }) => {
   await page.goto('/metodologia/');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /fuentes públicas.*rectificación/);
