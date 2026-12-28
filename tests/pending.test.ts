@@ -20,14 +20,28 @@ test('VIVA Dominicana figura solo como señal con una investigación atribuida a
   assert.ok(viva, 'falta la señal de VIVA Dominicana');
   assert.equal(viva.status, 'en-verificacion');
   assert.equal(viva.incidentDate, '2026-12-21');
-  assert.equal(viva.summary, 'Según En Evidencia, el 21 de diciembre de 2026 VIVA Dominicana activó sus protocolos e investiga una posible exposición no autorizada de datos de clientes. No se ha confirmado que se hayan expuesto datos ni qué información pudo verse comprometida.');
+  assert.match(viva.summary, /VIVA Dominicana.*investiga una posible exposición/);
+  assert.match(viva.summary, /No se ha confirmado.*qué información/);
+  assert.match(viva.summary, /no precisó cuántos clientes/);
   assert.deepEqual(viva.compromisedData, ['sin confirmar']);
   assert.equal(viva.affectedPeople, undefined);
   assert.equal(viva.risk, undefined);
   assert.deepEqual(viva.sources, [{
     label: 'En Evidencia (21 dic 2026)',
     url: 'https://enevidencia.com/noticia/viva-investiga-posible-exposicion-de-datos-de-sus-clientes-ea4bdca5',
+  }, {
+    label: 'El Testigo — reporte original (21 dic 2026)',
+    url: 'https://eltestigo.com/viva-investiga-posible-exposicion-de-datos-de-sus-clientes',
   }]);
+});
+
+test('ITLA atribuye sus conclusiones a la investigación con el CNCS sin confirmar una filtración', () => {
+  const itla = pendingIncidents.find(({ slug }) => slug === 'itla-presunto-incidente-2026');
+  assert.ok(itla);
+  assert.equal(itla.status, 'no-verificado');
+  assert.match(itla.summary, /Centro Nacional de Ciberseguridad/);
+  assert.match(itla.summary, /no evidenciaban extracción/);
+  assert.equal(publicIncidents.some(({ slug }) => slug === itla.slug), false);
 });
 
 test('Santiago figura como señal de acceso al portal público, no como filtración de datos', () => {

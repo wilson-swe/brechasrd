@@ -4,15 +4,16 @@ import { formatIncidentDate, getRisk, riskLabel } from "./RegistryModel";
 
 interface Props {
   incidents: readonly RegistryIncident[];
+  latest?: RegistryIncident;
 }
 
-const { incidents } = Astro.props;
+const { incidents, latest } = Astro.props;
 ---
 <section class="highlight" aria-labelledby="graves">
-  <h2 id="graves">Las más graves de los últimos 30 días</h2>
+  <h2 id="graves">Incidentes verificados de mayor riesgo en los últimos 30 días</h2>
   {
     incidents.length > 0 ? (
-      <ul class="severe-list" aria-label="Brechas graves recientes">
+      <ul class="severe-list" aria-label="Incidentes graves verificados recientes">
         {incidents.map((incident) => {
           const risk = getRisk(incident);
           return (
@@ -42,9 +43,17 @@ const { incidents } = Astro.props;
       <div class="empty-highlight">
         <strong><span class="redact">Sin casos graves verificados</span></strong>
         <span class="muted">
-          No hay incidentes publicados para mostrar en este período.
+          No hay casos verificados de riesgo alto o muy alto en este período.{" "}
+          <a class="underline" href="#registro">Consulta el registro completo</a>.
         </span>
       </div>
     )
   }
+  {incidents.length === 0 && latest && (
+    <p class="muted">
+      Último incidente verificado, independientemente de su nivel de riesgo:{" "}
+      <a href={`/brechas/${latest.slug}/`}>{latest.title}</a>{" · "}
+      <time datetime={latest.incidentDate}>{formatIncidentDate(latest.incidentDate)}</time>.
+    </p>
+  )}
 </section>

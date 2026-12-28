@@ -2,6 +2,28 @@
 
 **Fecha de comprobación:** 26 de diciembre de 2026. **Alcance:** las 9 fichas verificadas originales de `src/data/incidents.json` y las 22 URLs de fuentes originales, más copias de archivo web para dos comunicados oficiales. **Naturaleza:** evidencia editorial para decisión de publicación; no es certificación legal ni verificación forense.
 
+## Seguimiento editorial del 27 de diciembre de 2026
+
+Se revisaron las 24 señales del catálogo con las fuentes públicas accesibles que
+ya estaban enlazadas; el mapa de Ransomware.live se consultó una vez para las
+señales que comparten esa fuente. Una lista de presuntas víctimas no confirma por
+sí sola un ataque. Se repasó al menos una fuente por cada ficha verificada. No
+se consultaron bases de datos filtradas. Las fichas conservan sus estados: la
+revisión de una fuente anterior no demuestra que no hayan ocurrido novedades.
+
+- **VIVA:** se añadió [el reporte original de El Testigo](https://eltestigo.com/viva-investiga-posible-exposicion-de-datos-de-sus-clientes),
+  al que remite En Evidencia. Según ese reporte, la empresa no había confirmado
+  los datos afectados ni precisado el número de clientes. Sigue en verificación.
+- **ITLA:** [Listín Diario](https://listindiario.com/la-republica/20261109/itla-informa-ver-identificada-evidencia-exfiltracion-informacion_929409.html)
+  atribuye la revisión técnica al ITLA y al CNCS. Su ausencia de evidencia de
+  extracción no demuestra por sí sola que la alegación sea falsa.
+- **JCE:** sus negativas se mantienen atribuidas a la institución; no se
+  reclasificaron como desmentidos independientes. **INTEC:** el plazo citado en
+  la fuente ya pasó, pero ese hecho no confirma ni desmiente la reclamación.
+- **Limitación:** una fuente secundaria de CONAPE respondió HTTP 403. El buscador
+  limitó algunas consultas, por lo que no se presenta esta revisión como una
+  búsqueda exhaustiva de novedades. No hubo nuevas fichas añadidas ni retiradas.
+
 ## Actualización posterior
 
 El registro incorpora tres fichas verificadas adicionales y veinte señales en verificación o no verificadas, incluidas nuevas reclamaciones públicas de ransomware de 2026 reportadas por Ransomware.live (INTEC, O&M, POLITUR, Central Romana, Plaza Lama, Magna Dominicana, Foodsmart, Martí, AFD y Pollo Cibao) y la presunta filtración de la UCE reportada por VECERT Analyzer. Las tres fichas verificadas se sustentan en comunicados o reportes públicos: Altice Dominicana (exposición parcial de datos, dic. 2026; El Nuevo Diario y La Voz Libre), Bankingly (error de configuración de almacenamiento con ~100,000 clientes dominicanos afectados, 2024; SecurityLab y El Testigo) y MESCYT (correo oficial comprometido, may. 2024; Hoy y De Último Minuto). Las veinte señales restantes se muestran únicamente en la sección separada «En verificación» con su estado, fuentes y, cuando existe, la negativa institucional; no se cuentan como verificadas ni entran en las estadísticas.

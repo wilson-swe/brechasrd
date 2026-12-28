@@ -28,7 +28,7 @@ const kind = getOrganizationKind(incident);
     <nav class="registry-back" aria-label="Migas de pan">
       <a href="/#registro">← Volver al registro</a>
     </nav>
-    <article class="incident">
+    <article class="incident" itemscope itemtype="https://schema.org/Article">
       <header class="incident-header">
         <div class="incident-eyebrow">
           <span class="registry-status">{statusLabel}</span>
@@ -36,7 +36,7 @@ const kind = getOrganizationKind(incident);
             {formatIncidentDate(incident.incidentDate)}
           </time>
         </div>
-        <h1><span class="redact">{incident.title}</span></h1>
+        <h1 itemprop="headline"><span class="redact">{incident.title}</span></h1>
         <p class="incident-org">{incident.organization}</p>
       </header>
 
@@ -52,7 +52,7 @@ const kind = getOrganizationKind(incident);
           </dd>
         </div>
         <div>
-          <dt>Fecha de publicación</dt>
+          <dt>Fecha del reporte público</dt>
           <dd>
             <time datetime={incident.publishedDate}>
               {formatIncidentDate(incident.publishedDate)}
@@ -82,7 +82,7 @@ const kind = getOrganizationKind(incident);
 
       <section class="incident-section" aria-labelledby="resumen">
         <h2 id="resumen">Resumen</h2>
-        <p>{incident.summary}</p>
+        <p itemprop="description">{incident.summary}</p>
       </section>
 
       <section class="incident-section" aria-labelledby="datos-afectados">
@@ -98,7 +98,7 @@ const kind = getOrganizationKind(incident);
           {
             incident.sources.map((source) => (
               <li>
-                <a href={source.url} rel="noopener noreferrer">{source.label}</a>
+                <a itemprop="citation" href={source.url} rel="noopener noreferrer">{source.label}</a>
               </li>
             ))
           }
@@ -107,9 +107,10 @@ const kind = getOrganizationKind(incident);
 
       <footer class="incident-note">
         <p class="muted">
-          Ficha editorial basada en fuentes públicas verificables. No se publican
-          datos personales filtrados ni enlaces de descarga a bases de datos
-          comprometidas.
+          Publicado por <span itemprop="publisher" itemscope itemtype="https://schema.org/Organization"><span itemprop="name">BrechasRD</span></span>,
+          un registro editorial independiente. Esta ficha se basa en fuentes públicas verificables.
+          No publicamos datos personales filtrados ni enlaces a bases de datos comprometidas.
+          Consulta <a class="underline" href="/metodologia/">cómo verificamos y corregimos las fichas</a>.
         </p>
       </footer>
     </article>
