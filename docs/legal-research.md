@@ -1,6 +1,15 @@
 # BrechasRD.com — Investigación legal y protocolo editorial
 
-**Jurisdicción:** República Dominicana. **Fecha de consulta:** 24 de diciembre de 2026. **Estado:** análisis documental y borradores prepublicación; no es un dictamen jurídico. Reconfirmar legislación, sentencias y alcance con asesoría dominicana antes del lanzamiento. La práctica de un sitio español no establece una autorización en RD.
+**Jurisdicción:** República Dominicana. **Fecha de consulta:** 24 de diciembre de 2026. **Estado:** análisis documental y borradores prepublicación; no es un dictamen jurídico. Reconfirmar legislación, sentencias y alcance con asesoría dominicana. La práctica de un sitio español no establece una autorización en RD.
+
+**Estado posterior:** el sitio ya está publicado y recibe avisos por correo no
+anónimo ni cifrado. La política vigente también permite mostrar señales públicas
+no confirmadas en una sección separada. Estas decisiones posteriores no son una
+aprobación legal: la recomendación de este análisis de mantener privadas las
+acusaciones nominativas sin sustento suficiente sigue pendiente de revisión con
+asesoría dominicana. Los pasajes de prepublicación que siguen se conservan como
+contexto histórico, no como descripción del sitio actual. Los controles
+operativos abiertos figuran en [`prelaunch.md`](prelaunch.md).
 
 ## Decisión para el MVP
 
