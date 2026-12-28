@@ -39,6 +39,7 @@ test('privacidad distingue los canales y explica cómo solicitar una corrección
   const main = page.getByRole('main');
   const notices = main.getByRole('region', { name: 'Avisos de incidentes' });
   const corrections = main.getByRole('region', { name: 'Correcciones y derechos' });
+  await expect(main).toContainText('Para funcionar y recordar tus preferencias, el sitio utiliza almacenamiento local y servicios de Cloudflare.');
   await expect(notices.getByRole('link', { name: 'aviso@brechasrd.com' })).toHaveAttribute('href', 'mailto:aviso@brechasrd.com');
   await expect(corrections.getByRole('link', { name: 'contacto@brechasrd.com' })).toHaveAttribute('href', 'mailto:contacto@brechasrd.com');
   await expect(corrections.getByRole('link', { name: 'reporte privado de GitHub' })).toHaveAttribute('href', 'https://github.com/wilson-swe/brechasrd/security/advisories/new');
