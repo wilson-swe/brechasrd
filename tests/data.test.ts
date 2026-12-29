@@ -54,6 +54,7 @@ function sampleIncidents(): Record<string, unknown>[] {
       sector: "Educación",
       type: "Ransomware",
       status: "en-verificacion",
+      publicAlertId: "374f0aa5-b940-4df4-8e06-57db536f8f4f",
       affectedPeople: 10,
       compromisedData: ["documentos"],
       sources: [
@@ -70,6 +71,7 @@ function sampleIncidents(): Record<string, unknown>[] {
       sector: "Gobierno",
       type: "Acceso no autorizado",
       status: "no-verificado",
+      publicAlertId: "c5dc3add-392d-471e-822b-47c244ee09f6",
       compromisedData: ["datos de contacto"],
       sources: [
         { label: "Reporte ficticio C", url: "https://example.org/c" },
@@ -91,9 +93,41 @@ test("estado: valores en español y etiquetas legibles para la UI", () => {
     "no-verificado": "No verificado",
   });
   for (const status of Object.keys(STATUS_LABELS)) {
-    const result = parseIncidents([validIncident({ status })]);
+    const alertId = status === "verificado" ? {} : { publicAlertId: "87585e9c-aa84-4e99-8744-9bdc80487483" };
+    const result = parseIncidents([validIncident({ status, ...alertId })]);
     assert.equal(result[0].status, status);
+    assert.equal(result[0].publicAlertId, alertId.publicAlertId);
   }
+});
+
+test("el catálogo asigna ID UUIDv4 distintos únicamente a las señales no verificadas", () => {
+  const ids = new Set<string>();
+  for (const entry of rawIncidents) {
+    const id = (entry as { publicAlertId?: string }).publicAlertId;
+    if (entry.status === "verificado") {
+      assert.equal(id, undefined);
+    } else {
+      assert.match(id ?? "", /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+      assert.ok(id && !ids.has(id));
+      ids.add(id);
+    }
+  }
+});
+
+test("parseIncidents exige un ID público válido y único sin mutar el catálogo", () => {
+  const record = validIncident({ status: "no-verificado" });
+  const { publicAlertId } = sampleIncidents()[1];
+  const catalogBefore = structuredClone(incidents);
+  for (const [input, message] of [
+    [[record], '[0].publicAlertId: required for nonverified incidents'],
+    [[{ ...record, publicAlertId: record.slug }], '[0].publicAlertId: must be a lowercase UUIDv4'],
+    [[{ ...record, publicAlertId }, validIncident({ slug: "ficticio-otro", publicAlertId })], '[1].publicAlertId: duplicate ID'],
+  ] as const) {
+    const before = structuredClone(input);
+    assert.throws(() => parseIncidents(input), { message: `Invalid incident data: ${message}` });
+    assert.deepEqual(input, before);
+  }
+  assert.deepEqual(incidents, catalogBefore);
 });
 
 test("parseIncidents acepta un registro completo y conserva todos los campos", () => {

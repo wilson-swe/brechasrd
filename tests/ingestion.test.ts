@@ -433,12 +433,16 @@ test("publicación rechaza fuentes fuera del candidato y registros no verificado
       ),
     /Invalid publication data: incident source "https:\/\/example\.org\/otra-url" is not among candidate/,
   );
+  const nonverified = validIncident({
+    status: "en-verificacion",
+    publicAlertId: "e36da1bf-a289-4208-b774-b263d6e11f6a",
+  });
   assert.throws(
     () =>
       publishReviewedCandidates(
         publishInput({
-          proposals: [validProposal({ incident: validIncident({ status: "en-verificacion" }) })],
-          approvals: [validApproval({ approvedIncident: validIncident({ status: "en-verificacion" }) })],
+          proposals: [validProposal({ incident: nonverified })],
+          approvals: [validApproval({ approvedIncident: nonverified })],
         }) as never,
       ),
     /Invalid approval data: \[0\]\.approvedIncident\.status: must be "verificado" before publication/,

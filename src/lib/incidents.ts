@@ -25,6 +25,7 @@ export interface Incident {
   sector: string;
   type: string;
   status: IncidentStatus;
+  publicAlertId?: string;
   organizationKind?: "empresa" | "institucion";
   risk?: "bajo" | "medio" | "alto" | "muy-alto";
   affectedPeople?: number;
@@ -43,6 +44,7 @@ export interface IncidentFilters {
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const PUBLIC_ALERT_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const INCIDENT_KEYS = new Set([
   "slug",
@@ -54,6 +56,7 @@ const INCIDENT_KEYS = new Set([
   "sector",
   "type",
   "status",
+  "publicAlertId",
   "organizationKind",
   "risk",
   "affectedPeople",
@@ -73,6 +76,10 @@ export function isCleanString(value: unknown): value is string {
     value.length > 0 &&
     value.trim() === value
   );
+}
+
+export function isValidPublicAlertId(value: unknown): value is string {
+  return isCleanString(value) && PUBLIC_ALERT_ID_PATTERN.test(value);
 }
 
 export function isValidIsoDate(value: unknown): value is string {
@@ -107,6 +114,7 @@ function validateIncident(
   entry: unknown,
   index: number,
   seenSlugs: Set<string>,
+  seenPublicAlertIds: Set<string>,
   issues: string[],
 ): Incident | null {
   const path = `[${index}]`;
@@ -185,6 +193,19 @@ function validateIncident(
     );
   }
 
+  const publicAlertId = entry.publicAlertId;
+  if (publicAlertId === undefined) {
+    if (status === "en-verificacion" || status === "no-verificado") {
+      issues.push(`${path}.publicAlertId: required for nonverified incidents`);
+    }
+  } else if (!isValidPublicAlertId(publicAlertId)) {
+    issues.push(`${path}.publicAlertId: must be a lowercase UUIDv4`);
+  } else if (seenPublicAlertIds.has(publicAlertId)) {
+    issues.push(`${path}.publicAlertId: duplicate ID`);
+  } else {
+    seenPublicAlertIds.add(publicAlertId);
+  }
+
   const affectedPeople = entry.affectedPeople;
   if (
     affectedPeople !== undefined &&
@@ -261,6 +282,7 @@ function validateIncident(
     sector: entry.sector as string,
     type: entry.type as string,
     status: status as IncidentStatus,
+    ...(typeof publicAlertId === "string" && { publicAlertId }),
     ...(organizationKind !== undefined && { organizationKind: organizationKind as Incident["organizationKind"] }),
     ...(risk !== undefined && { risk: risk as Incident["risk"] }),
     compromisedData: [...(compromisedData as string[])],
@@ -290,10 +312,11 @@ export function parseIncidents(input: unknown): Incident[] {
 
   const issues: string[] = [];
   const seenSlugs = new Set<string>();
+  const seenPublicAlertIds = new Set<string>();
   const parsed: Incident[] = [];
 
   (input as unknown[]).forEach((entry, index) => {
-    const incident = validateIncident(entry, index, seenSlugs, issues);
+    const incident = validateIncident(entry, index, seenSlugs, seenPublicAlertIds, issues);
     if (incident) parsed.push(incident);
   });
 

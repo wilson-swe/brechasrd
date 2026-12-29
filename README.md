@@ -44,14 +44,14 @@ El canal de reportes es por correo a aviso@brechasrd.com y no es anónimo ni cif
 | **Registro** | Portada con pestañas Brechas, Empresas e Instituciones, búsqueda y filtros por fecha, sector, tipo de incidente y estado de verificación. |
 | **Situación reciente** | Bloque de las brechas más graves de los últimos 30 días, alimentado solo por registros reales. |
 | **Fichas** | Página individual por incidente con metadatos, datos afectados y referencias públicas cuando existan registros publicados. |
-| **Alertas** | Espacio para avisos documentados sobre phishing, estafas y amenazas digitales en RD. |
+| **Alertas** | Suscripción opcional en [`/alertas/`](https://brechasrd.com/alertas/) para recibir por correo avisos verificados y no verificados, identificados por estado. Follow.it recibe la dirección de correo y gestiona el envío y las bajas. |
 | **Estadísticas** | La portada distingue por color y etiqueta las fichas verificadas de las señales en verificación o no verificadas y muestra el total de fichas y señales. La página `/estadisticas/` solo cuenta fichas verificadas. |
 | **Metodología** | Criterios públicos de verificación, corrección y retiro de registros. |
 | **Reportar** | Canal por correo a aviso@brechasrd.com; advierte que el correo no es anónimo ni cifrado y no incluye formulario de envío automático. |
 | **Experiencia** | Mobile-first, responsive, tema oscuro por defecto y tema claro, con foco visible, transiciones animadas y respeto por `prefers-reduced-motion`. En móvil, el menú se cierra con Escape, al tocar fuera o al mover el foco fuera de él. |
 | **App instalable** | Acceso desde la pantalla de inicio; requiere conexión y no envía notificaciones. |
 | **Accesibilidad y SEO** | Objetivo WCAG 2.2 AA, HTML semántico, Open Graph, sitemap, `robots.txt` y cabeceras defensivas. |
-| **RSS** | Canal público en [`/rss.xml`](https://brechasrd.com/rss.xml) generado solo con fichas verificadas del catálogo. |
+| **RSS** | El canal público [`/rss.xml`](https://brechasrd.com/rss.xml) incluye todos los estados. Para señales no verificadas solo difunde título, estado explícito, enlace al registro general e ID opaco. |
 | **Privacidad** | Sin cuentas de usuario; el tema se guarda localmente. No se publican datos personales filtrados ni enlaces a bases comprometidas. |
 
 ## Capturas de pantalla

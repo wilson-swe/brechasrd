@@ -243,6 +243,15 @@ html[data-light] .registry {
   background: color-mix(in srgb, #2f9e6b 14%, transparent);
 }
 
+.registry .registry-alerts {
+  margin-bottom: 1rem;
+}
+
+.registry .registry-alerts a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .registry .toolbar {
   display: flex;
   gap: 16px;

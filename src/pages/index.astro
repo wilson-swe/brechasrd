@@ -23,6 +23,7 @@ const severe = recentSevereIncidents(publicIncidents);
     <RegistryAtmosphere />
     <RegistryMasthead />
     <RegistryRecent incidents={severe} latest={publicIncidents[0]} />
+    <p class="registry-alerts"><a href="/alertas/#alert-subscription-heading">Recibir alertas por correo</a></p>
     <RegistryTable incidents={publicIncidents} />
     <section class="incident-section" aria-labelledby="sobre-brechasrd" itemscope itemtype="https://schema.org/WebSite">
       <h2 id="sobre-brechasrd">¿Qué es BrechasRD?</h2>
