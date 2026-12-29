@@ -44,12 +44,15 @@ export function summarizeHomeStatistics(incidents: readonly Incident[]) {
     }));
   };
 
+  const byYear = countRows(({ incidentDate }) => incidentDate.slice(0, 4))
+    .sort((a, b) => b.label.localeCompare(a.label));
+
   return {
     verified: verifiedRecords.length,
     pending: pendingRecords.length,
     total: verifiedRecords.length + pendingRecords.length,
-    byYear: countRows(({ incidentDate }) => incidentDate.slice(0, 4))
-      .sort((a, b) => a.label.localeCompare(b.label)),
+    byYear,
+    maxYearTotal: byYear.reduce((max, row) => Math.max(max, row.total), 0),
     byType: countRows(({ type }) => type)
       .sort((a, b) => b.total - a.total || a.label.localeCompare(b.label, 'es-DO')),
   };

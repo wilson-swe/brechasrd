@@ -828,6 +828,36 @@ test('home includes a mixed verified and pending statistics chart', async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('la portada ordena los años de más reciente a más antiguo y etiqueta los de mayor total', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  const panel = page.getByRole('region', { name: 'Fichas por año' });
+  const rows = panel.getByRole('listitem');
+  const years = (await rows.locator('.home-bars-label').allTextContents()).map(
+    (label) => label.trim().slice(0, 4),
+  );
+  expect(years.length).toBeGreaterThan(1);
+  expect(years).toEqual([...years].sort().reverse());
+
+  const totals = (await rows.locator('.home-bars-total').allTextContents()).map(Number);
+  const max = Math.max(...totals);
+  for (const [index, total] of totals.entries()) {
+    const row = rows.nth(index);
+    const badge = row.getByText('Mayor total', { exact: true });
+    if (total === max) {
+      await expect(badge).toBeVisible();
+      expect(await row.ariaSnapshot()).toContain('Mayor total');
+    } else {
+      await expect(badge).toHaveCount(0);
+    }
+  }
+  await expect(page.getByRole('region', { name: 'Por tipo de incidente' })
+    .getByText('Mayor total', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.home-stats-kicker')).toContainText(`${years.at(-1)}–${years[0]}`);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('home atmosphere keeps the decorative map visible without a clipped right edge on mobile', async ({ page, isMobile }) => {
   await page.goto('/');
   const atmosphere = page.locator('[data-home-atmosphere]');

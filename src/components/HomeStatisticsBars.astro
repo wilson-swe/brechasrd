@@ -3,15 +3,19 @@ import type { HomeStatisticRow } from "../lib/statistics";
 
 interface Props {
   rows: readonly HomeStatisticRow[];
+  highlightedTotal?: number;
 }
 
-const { rows } = Astro.props;
-const maxTotal = rows.reduce((max, row) => Math.max(max, row.total), 0) || 1;
+const { rows, highlightedTotal } = Astro.props;
+const maxTotal = (highlightedTotal ?? rows.reduce((max, row) => Math.max(max, row.total), 0)) || 1;
 ---
 <ul class="home-bars" role="list">
   {rows.map((row) => (
     <li>
-      <span class="home-bars-label">{row.label}</span>
+      <span class="home-bars-label">
+        {row.label}
+        {row.total === highlightedTotal && <small class="home-bars-badge">Mayor total</small>}
+      </span>
       <strong class="home-bars-total">{row.total}</strong>
       <span class="home-bars-track" aria-hidden="true">
         {row.verified > 0 && (
@@ -25,3 +29,16 @@ const maxTotal = rows.reduce((max, row) => Math.max(max, row.total), 0) || 1;
     </li>
   ))}
 </ul>
+
+<style>
+  .home-bars-badge {
+    display: inline-block;
+    max-inline-size: 100%;
+    margin-inline-start: 0.25em;
+    padding-inline: 0.4em;
+    border: 1px solid var(--reg-line);
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: 650;
+  }
+</style>
