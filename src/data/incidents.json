@@ -10,6 +10,7 @@
     "sector": "Telecomunicaciones",
     "type": "Exposición de datos",
     "status": "en-verificacion",
+    "publicAlertId": "143bcb68-7f86-4dc5-833f-18e4f3676988",
     "compromisedData": [
       "sin confirmar"
     ],
@@ -35,6 +36,7 @@
     "sector": "Gobierno",
     "type": "Acceso no autorizado",
     "status": "en-verificacion",
+    "publicAlertId": "fa2c1549-476e-4ac4-918b-37fb84af928c",
     "compromisedData": [
       "sin datos comprometidos, según la Alcaldía"
     ],
@@ -85,6 +87,7 @@
     "sector": "Gobierno",
     "type": "Filtración de datos",
     "status": "no-verificado",
+    "publicAlertId": "dde527a9-f9db-45d5-bd17-702f5ab2f0af",
     "compromisedData": [
       "sin confirmar"
     ],
@@ -106,6 +109,7 @@
     "sector": "Salud",
     "type": "Filtración de datos",
     "status": "en-verificacion",
+    "publicAlertId": "f0b8a9a9-9db0-4e16-9c32-a2c7a7d8e857",
     "compromisedData": [
       "sin confirmar"
     ],
@@ -127,6 +131,7 @@
     "sector": "Educación",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "5d437170-c67f-4807-835d-0d6e0c7dbcc4",
     "compromisedData": [
       "datos de formularios y solicitudes (presuntos)"
     ],
@@ -156,6 +161,7 @@
     "sector": "Gobierno",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "9baea612-e116-486e-b71a-0bdb46229d58",
     "compromisedData": [
       "datos administrativos gubernamentales (presuntos)"
     ],
@@ -181,6 +187,7 @@
     "sector": "Educación",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "44c2af22-85f4-49ce-a4f1-5102d810e639",
     "compromisedData": [
       "datos no detallados (presuntos)"
     ],
@@ -202,6 +209,7 @@
     "sector": "Educación",
     "type": "Filtración de datos",
     "status": "en-verificacion",
+    "publicAlertId": "202709d2-2679-489d-a71d-45aba0d5d681",
     "compromisedData": [
       "credenciales de acceso y contraseñas de Moodle (presuntas)",
       "datos de estudiantes (presuntos)"
@@ -224,6 +232,7 @@
     "sector": "Educación",
     "type": "Filtración de datos",
     "status": "no-verificado",
+    "publicAlertId": "25cb9544-6ba6-4743-9628-36b7fabbc614",
     "compromisedData": [
       "datos personales y académicos de estudiantes (presuntos)"
     ],
@@ -249,6 +258,7 @@
     "sector": "Energía",
     "type": "Filtración de datos",
     "status": "en-verificacion",
+    "publicAlertId": "f4a58ae3-0bb7-46e6-a0a8-576e856195d3",
     "compromisedData": [
       "nombres, cédulas, direcciones, teléfonos, correos y deudas (presuntos)"
     ],
@@ -270,6 +280,7 @@
     "sector": "Gobierno",
     "type": "Filtración de datos",
     "status": "en-verificacion",
+    "publicAlertId": "d209c912-80cd-4542-ac26-70619abf2d22",
     "compromisedData": [
       "datos personales, médicos y de contacto (presuntos)"
     ],
@@ -295,6 +306,7 @@
     "sector": "Gobierno",
     "type": "Filtración de datos",
     "status": "en-verificacion",
+    "publicAlertId": "40ac3032-2445-444a-bcec-b1f9cd94396a",
     "compromisedData": [
       "datos personales de denuncias (presuntos)",
       "registros del SPGD (presuntos)"
@@ -357,6 +369,7 @@
     "sector": "Gobierno",
     "type": "Filtración de datos",
     "status": "no-verificado",
+    "publicAlertId": "9838ac52-3f1f-412a-bca5-0259484b48f5",
     "compromisedData": [
       "datos personales y fotografías de cédula (presuntos)"
     ],
@@ -382,6 +395,7 @@
     "sector": "Gobierno",
     "type": "Filtración de datos",
     "status": "no-verificado",
+    "publicAlertId": "1f428a2e-63de-48e3-8fbe-11fde8fc4114",
     "compromisedData": [
       "datos del Registro Civil (presuntos)"
     ],
@@ -407,6 +421,7 @@
     "sector": "Comercio",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "b09a3232-7450-4f96-99e2-7290889a502e",
     "compromisedData": [
       "datos no detallados (presuntos)"
     ],
@@ -428,6 +443,7 @@
     "sector": "Gobierno",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "1f25d978-3e13-4178-9e09-a4fa3d703c09",
     "compromisedData": [
       "datos no detallados (presuntos)"
     ],
@@ -449,6 +465,7 @@
     "sector": "Agroindustria",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "69bd5769-4bba-4ff6-90ae-f91fab9637d0",
     "compromisedData": [
       "datos no detallados (presuntos)"
     ],
@@ -470,6 +487,7 @@
     "sector": "Comercio",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "84ff1866-ba4d-4357-8ee4-2610ce8a902d",
     "compromisedData": [
       "datos no detallados (presuntos)"
     ],
@@ -491,6 +509,7 @@
     "sector": "Salud",
     "type": "Filtración de datos",
     "status": "en-verificacion",
+    "publicAlertId": "8e26109a-995d-4a0f-8a38-e69956de1cf7",
     "compromisedData": [
       "datos de afiliados, historiales médicos y vacunación (presuntos)"
     ],
@@ -516,6 +535,7 @@
     "sector": "Alimentos",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "0628fbbc-5322-496a-8362-9670ac30719c",
     "compromisedData": [
       "datos no detallados (presuntos)"
     ],
@@ -537,6 +557,7 @@
     "sector": "Comercio",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "dbd1a210-6dbf-4f43-bbdc-a82c14a7ec70",
     "compromisedData": [
       "datos no detallados (presuntos)"
     ],
@@ -558,6 +579,7 @@
     "sector": "Industria",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "bb712e50-9303-4587-a94d-18b7b41d1d8f",
     "compromisedData": [
       "datos no detallados (presuntos)"
     ],
@@ -579,6 +601,7 @@
     "sector": "Alimentos",
     "type": "Ransomware",
     "status": "en-verificacion",
+    "publicAlertId": "9661a80f-f878-48d8-8382-b78ed57e00d1",
     "compromisedData": [
       "datos no detallados (presuntos)"
     ],
@@ -599,6 +622,7 @@
     "sector": "No determinado",
     "type": "Filtración de datos",
     "status": "en-verificacion",
+    "publicAlertId": "ac16abc5-a036-4aac-b511-c23e296b9531",
     "compromisedData": [
       "datos personales, cédula, fecha de nacimiento, tipo de sangre y fotografías (presuntos)"
     ],

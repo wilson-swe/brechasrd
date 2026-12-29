@@ -53,6 +53,7 @@ const PAGE_EXTRAS: Record<string, string> = {
 
 const DRAFT_A = {
   slug: "borrador-secreto-a",
+  publicAlertId: "24859ed9-e497-4e37-b66f-ab8c2bedf905",
   organization: "ORG-SECRET-A",
   title: "TITLE-SECRET-A",
   incidentDate: "2026-01-01",
@@ -68,6 +69,7 @@ const DRAFT_A = {
 const DRAFT_B = {
   ...DRAFT_A,
   slug: "borrador-secreto-b",
+  publicAlertId: "1666db12-61e0-4d82-b446-c5433623862a",
   organization: "ORG-SECRET-B",
   title: "TITLE-SECRET-B",
   summary: "SUMMARY-SECRET-B",
@@ -219,6 +221,17 @@ test("acepta señales en verificación y no-verificadas validadas por el esquema
   assert.equal(result.stdout, SUCCESS_STDOUT);
   assert.equal(result.stderr, "");
   assert.equal(readFileSync(sourcePath, "utf8"), before);
+});
+
+test("rechaza una señal sin ID público sin exponer ni modificar el catálogo", (t) => {
+  const root = createFixture(t, { incidents: [{ ...DRAFT_A, publicAlertId: undefined }] });
+  const sourcePath = join(root, "src/data/incidents.json");
+  const before = readFileSync(sourcePath);
+  const result = run(root);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
+  assert.equal(result.stderr, "release-check: FAIL\n- catálogo: no cumple el esquema de incidentes\n");
+  assert.deepEqual(readFileSync(sourcePath), before);
 });
 
 test("falla cuando falta una página esperada", (t) => {

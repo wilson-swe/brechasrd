@@ -32,7 +32,7 @@ No se publica:
   contacto privados.
 - Contenido de bases de datos filtradas, listados de cuentas o enlaces de
   descarga a material comprometido.
-- Afirmaciones no contrastadas, rumores ni atribuciones sin evidencia **como hechos verificados**; solo pueden mostrarse en la sección separada «En verificación» con su estado y fuentes, nunca en el registro verificado.
+- Afirmaciones no contrastadas, rumores ni atribuciones sin evidencia **como hechos verificados**; nunca se incluyen en el registro verificado. Las fichas de señales solo pueden mostrarse en la sección separada «En verificación» con su estado y fuentes. El RSS se limita a los datos indicados a continuación.
 
 ### Señales en verificación
 
@@ -42,9 +42,13 @@ Estas señales:
 
 - Se etiquetan como `En verificación` o `No verificado` y nunca como
   `Verificado`.
-- No forman parte del registro verificado, del RSS, de los casos graves ni de
-  las estadísticas de `/estadisticas/`. En las gráficas de portada solo cuentan
+- No forman parte del registro verificado, de los casos graves ni de las
+  estadísticas de `/estadisticas/`. En las gráficas de portada solo cuentan
   como señales no confirmadas, incluso cuando se incluyen en el total combinado.
+- El RSS de alertas por correo solo difunde su título, su estado explícito, un
+  enlace al registro general y un identificador opaco. No incluye la ficha,
+  su dirección individual ni otros campos, y no altera las demás restricciones
+  editoriales.
 - Deben indicar la fuente pública y, cuando exista, la negativa o aclaración de
   la institución.
 - No incluyen datos personales, credenciales, volcados ni enlaces de descarga.

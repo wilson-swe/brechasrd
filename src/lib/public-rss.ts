@@ -1,14 +1,11 @@
-import type { Incident } from "./incidents.ts";
-import {
-  isValidIsoDate,
-  toPublicIncidents,
-} from "../components/RegistryModel.ts";
+import { STATUS_LABELS, isValidIsoDate, isValidPublicAlertId, type Incident } from "./incidents.ts";
 
 export const PUBLIC_SITE_ORIGIN = "https://brechasrd.com";
 export const PUBLIC_RSS_CONTENT_TYPE = "application/rss+xml; charset=utf-8";
 
 const CHANNEL_TITLE = "BrechasRD";
 const CHANNEL_LINK = `${PUBLIC_SITE_ORIGIN}/`;
+const REGISTRY_LINK = `${CHANNEL_LINK}#registro`;
 const CHANNEL_DESCRIPTION =
   "Registro público de brechas de datos e incidentes de ciberseguridad en República Dominicana.";
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -53,24 +50,33 @@ function rssPublicationDate(value: unknown): string | undefined {
 }
 
 export function buildPublicRss(items: readonly Incident[]): string {
-  const entries = toPublicIncidents(items).flatMap((incident) => {
-    if (
-      typeof incident.slug !== "string" ||
-      !SLUG_PATTERN.test(incident.slug) ||
-      typeof incident.title !== "string" ||
-      incident.title.trim().length === 0
-    ) {
+  const entries = items.flatMap((incident) => {
+    const { status, title } = incident;
+    if (!Object.hasOwn(STATUS_LABELS, status) || typeof title !== "string" || !title.trim()) {
       return [];
     }
-    const url = canonicalIncidentUrl(incident.slug);
-    const published = rssPublicationDate(incident.publishedDate);
+    const escapedTitle = escapeXml(title);
     const lines = [
       "    <item>",
-      `      <title>${escapeXml(incident.title)}</title>`,
-      `      <link>${escapeXml(url)}</link>`,
-      `      <guid isPermaLink="true">${escapeXml(url)}</guid>`,
+      `      <title>[${STATUS_LABELS[status]}] ${escapedTitle}</title>`,
     ];
-    if (published) lines.push(`      <pubDate>${published}</pubDate>`);
+    if (status === "verificado") {
+      if (typeof incident.slug !== "string" || !SLUG_PATTERN.test(incident.slug)) return [];
+      const url = escapeXml(canonicalIncidentUrl(incident.slug));
+      const published = rssPublicationDate(incident.publishedDate);
+      lines.push(
+        `      <link>${url}</link>`,
+        `      <guid isPermaLink="true">${url}</guid>`,
+      );
+      if (published) lines.push(`      <pubDate>${published}</pubDate>`);
+    } else {
+      const { publicAlertId } = incident;
+      if (!isValidPublicAlertId(publicAlertId)) return [];
+      lines.push(
+        `      <link>${REGISTRY_LINK}</link>`,
+        `      <guid isPermaLink="false">brechasrd:aviso:${publicAlertId}</guid>`,
+      );
+    }
     lines.push("    </item>");
     return [lines.join("\n")];
   });
