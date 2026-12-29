@@ -6,9 +6,9 @@ import { summarizeHomeStatistics, summarizeStatistics } from "../lib/statistics"
 
 const summary = summarizeHomeStatistics(incidents);
 const { latestPublication } = summarizeStatistics(incidents);
-const firstYear = summary.byYear.at(0)?.label;
-const lastYear = summary.byYear.at(-1)?.label;
-const yearRange = firstYear === lastYear ? firstYear : `${firstYear}–${lastYear}`;
+const oldestYear = summary.byYear.at(-1)?.label;
+const newestYear = summary.byYear.at(0)?.label;
+const yearRange = oldestYear === newestYear ? oldestYear : `${oldestYear}–${newestYear}`;
 ---
 <section class="home-stats" aria-labelledby="home-stats-title">
   <header class="home-stats-head">
@@ -34,7 +34,7 @@ const yearRange = firstYear === lastYear ? firstYear : `${firstYear}–${lastYea
       <section class="home-stats-panel" aria-labelledby="home-stats-years">
         <h3 id="home-stats-years">Fichas por año</h3>
         <p class="home-stats-note">Incluye fichas y señales de cada año.</p>
-        <HomeStatisticsBars rows={summary.byYear} />
+        <HomeStatisticsBars rows={summary.byYear} highlightedTotal={summary.maxYearTotal} />
       </section>
       <section class="home-stats-panel" aria-labelledby="home-stats-types">
         <h3 id="home-stats-types">Por tipo de incidente</h3>
