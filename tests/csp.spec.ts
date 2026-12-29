@@ -100,6 +100,50 @@ test('la CSP permite cargar las hojas de estilo de todas las páginas generadas'
   }
 });
 
+test('la suscripción por teclado envía solo el correo a Follow.it con la CSP aplicada', async ({ page, baseURL }) => {
+  await serveWithCsp(page);
+  const localOrigin = new URL(baseURL!).origin;
+  let submissions = 0;
+  await page.route(url => url.origin !== localOrigin, async route => {
+    const request = route.request();
+    if (new URL(request.url()).origin !== 'https://api.follow.it') return route.abort();
+    submissions++;
+    expect(request.method()).toBe('POST');
+    expect([...new URLSearchParams(request.postData() ?? '')]).toEqual([['email', 'prueba@example.invalid']]);
+    await route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: '<h1>Envío simulado</h1>' });
+  });
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Recibir alertas por correo' }).press('Enter');
+
+  const form = page.getByRole('form', { name: 'Alertas por correo' });
+  const email = form.getByLabel('Correo electrónico');
+  const submit = form.getByRole('button', { name: 'Suscribirme' });
+  await expect(email).toBeVisible();
+  await expect(email).toHaveAttribute('autocomplete', 'email');
+  await expect(email).toHaveAccessibleDescription(/Follow\.it/);
+  await expect(page.getByRole('link', { name: 'RSS' })).toHaveAttribute('href', '/rss.xml');
+  await expect(page.getByRole('link', { name: 'Follow.it' })).toHaveAttribute('href', 'https://follow.it/');
+  await expect(submit).toHaveCSS('transition-duration', '0s');
+  await submit.press('Enter');
+  await expect(email).toBeFocused();
+  await expect(email).toHaveCSS('outline-style', 'solid');
+  expect(submissions).toBe(0);
+
+  await email.fill('correo-inválido');
+  await email.press('Enter');
+  await expect(email).toBeFocused();
+  expect(submissions).toBe(0);
+  await email.fill('prueba@example.invalid');
+  await page.keyboard.press('Tab');
+  await expect(submit).toBeFocused();
+  await expect(submit).toHaveCSS('outline-style', 'solid');
+  await submit.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Envío simulado' })).toBeVisible();
+  expect(submissions).toBe(1);
+});
+
 test('bloquea un script inline no autorizado en la respuesta HTML', async ({ page }) => {
   await serveWithCsp(page, '<script id="csp-probe">document.body.dataset.cspProbe = "executed"</script>');
   const response = await page.goto('/');

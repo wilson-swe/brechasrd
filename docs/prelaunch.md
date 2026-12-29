@@ -142,6 +142,8 @@ provisionales publicados:
       fuentes, la corroboración cuando corresponda, la oportunidad de respuesta y
       el titular, resumen y metadatos sociales. El sitio ya publica señales no
       confirmadas en una sección separada; no forman parte del registro verificado.
+      El RSS de alertas solo difunde el título, el estado explícito, el enlace
+      al registro general y un identificador opaco para estas señales.
       Confirmar con asesoría los criterios para conservar señales nominativas.
 - [ ] **Canal de reportes:** el canal actual es por correo a
       `aviso@brechasrd.com`, sin cifrado ni anonimato; no habilitar formularios
@@ -159,7 +161,8 @@ provisionales publicados:
   hashes SHA-256 para los bloques inline de scripts y estilos. Si un build
   cambia esos bloques, actualiza los hashes y repite la prueba de CSP. Los
   atributos `style` se permiten para las visualizaciones y las barras de
-  estadísticas.
+  estadísticas. `form-action` conserva los envíos del propio sitio y permite
+  solo la URL exacta del formulario público de Follow.it como destino externo.
 
 ## Lista de verificación y reversión
 
@@ -184,6 +187,10 @@ provisionales publicados:
 - [ ] Las cabeceras respondidas incluyen las directivas defensivas de
       `_headers`; comprobar HSTS y confirmar que Cloudflare sirve la política
       aprobada en `Content-Security-Policy`.
+- [ ] Confirmar que `/alertas/` ofrece la suscripción y enlaza `/rss.xml`;
+      verificar que el canal incluye todos los estados y no expone campos
+      adicionales de las señales. Las pruebas locales simulan el POST y no
+      envían correo real.
 - [ ] Vista previa y `*.pages.dev` tienen el acceso previsto; no se comparten
       como URL pública de producción.
 - [ ] Comportamiento de `www` y del dominio personalizado coincide con la

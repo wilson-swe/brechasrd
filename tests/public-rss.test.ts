@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { Incident } from "../src/lib/incidents.ts";
+import { incidents, type Incident } from "../src/lib/incidents.ts";
 import {
   PUBLIC_RSS_CONTENT_TYPE,
   buildPublicRss,
   escapeXml,
   publicRssResponse,
 } from "../src/lib/public-rss.ts";
-import { GET } from "../src/pages/rss.xml.ts";
-import { publicIncidents } from "../src/components/RegistryData.ts";
+import { GET, prerender } from "../src/pages/rss.xml.ts";
 
 function incident(overrides: Record<string, unknown> = {}): Incident {
   return {
@@ -32,6 +31,12 @@ function incident(overrides: Record<string, unknown> = {}): Incident {
   } as unknown as Incident;
 }
 
+const ALERT_IDS = [
+  "34ea4f79-baf7-48c6-9f48-dedcc24d47f6",
+  "f098cfe2-7d41-4800-8ce0-c3c7d3a5d493",
+  "cd6fa462-ff76-42f3-9fc5-071488b3334e",
+];
+
 const EMPTY_RSS = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<rss version="2.0">',
@@ -52,7 +57,7 @@ const LIVE_RSS = [
   "    <link>https://brechasrd.com/</link>",
   "    <description>Registro público de brechas de datos e incidentes de ciberseguridad en República Dominicana.</description>",
   "    <item>",
-  "      <title>Aviso ficticio verificado</title>",
+  "      <title>[Verificado] Aviso ficticio verificado</title>",
   "      <link>https://brechasrd.com/brechas/ficticio-caso-verificado/</link>",
   '      <guid isPermaLink="true">https://brechasrd.com/brechas/ficticio-caso-verificado/</guid>',
   "      <pubDate>Tue, 12 Mar 2024 00:00:00 GMT</pubDate>",
@@ -85,45 +90,76 @@ test("publica un RSS vacío exacto, real y sin entradas inventadas", async () =>
   assert.equal(new TextDecoder("utf-8", { fatal: true }).decode(bytes), EMPTY_RSS);
 });
 
-test("publica un RSS vivo exacto con solo registros verificados y campos públicos mínimos", () => {
-  const verified = incident();
-  const draft = incident({
-    slug: "ficticio-borrador-en-verificacion",
-    title: "BORRADOR-SECRETO-EN-VERIFICACION",
-    organization: "ORG-BORRADOR-SECRETA",
-    summary: "RESUMEN-BORRADOR-SECRETO",
-    status: "en-verificacion",
-    sources: [
-      { label: "FUENTE-BORRADOR-SECRETA", url: "https://example.org/borrador" },
-    ],
-  });
-  const unverified = incident({
-    slug: "ficticio-no-verificado",
-    title: "BORRADOR-SECRETO-NO-VERIFICADO",
-    summary: "RESUMEN-NO-VERIFICADO-SECRETO",
-    status: "no-verificado",
-  });
+test("conserva el enlace, GUID y fecha de publicación de la ficha verificada", () => {
+  assert.equal(buildPublicRss([incident()]), LIVE_RSS);
+});
 
-  assert.equal(buildPublicRss([verified, draft, unverified]), LIVE_RSS);
-
-  const response = publicRssResponse([verified, draft, unverified]);
+test("incluye todos los estados y solo difunde título, estado y enlace general para los no verificados", async () => {
+  const items = [
+    incident(),
+    incident({
+      slug: "borrador-interno-uno",
+      publicAlertId: ALERT_IDS[0],
+      title: "Aviso & <boletín>",
+      status: "en-verificacion",
+      publishedDate: "2025-06-21",
+    }),
+    incident({
+      slug: "borrador-interno-dos",
+      publicAlertId: ALERT_IDS[1],
+      title: "Aviso & <boletín>",
+      status: "no-verificado",
+      publishedDate: "2025-07-22",
+    }),
+  ];
+  const before = structuredClone(items);
+  const response = publicRssResponse(items);
+  assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), PUBLIC_RSS_CONTENT_TYPE);
+  const xml = await response.text();
+  const entries = [...xml.matchAll(/^    <item>\n([\s\S]*?)\n    <\/item>$/gm)].map((match) => match[1]);
+  assert.equal(entries.length, 3);
+  assert.equal(entries[0], LIVE_RSS.match(/^    <item>\n([\s\S]*?)\n    <\/item>$/m)?.[1]);
 
-  const live = buildPublicRss([verified, draft, unverified]);
-  for (const hidden of [
-    "BORRADOR-SECRETO-EN-VERIFICACION",
-    "ORG-BORRADOR-SECRETA",
-    "RESUMEN-BORRADOR-SECRETO",
-    "FUENTE-BORRADOR-SECRETA",
-    "BORRADOR-SECRETO-NO-VERIFICADO",
-    "RESUMEN-NO-VERIFICADO-SECRETO",
-    "RESUMEN-PUBLICO-FUERA-DEL-FEED",
-    "DATO-PUBLICO-FUERA-DEL-FEED",
-    "FUENTE-PUBLICA-FUERA-DEL-FEED",
-    "2024-03-10",
-  ]) {
-    assert.equal(live.includes(hidden), false, `el feed filtró ${hidden}`);
-  }
+  ["En verificación", "No verificado"].forEach((status, index) => {
+    const lines = entries[index + 1].split("\n");
+    assert.equal(lines.length, 3, "no debe publicar otros campos del registro");
+    assert.equal(lines[0], `      <title>[${status}] Aviso &amp; &lt;boletín&gt;</title>`);
+    assert.equal(lines[1], "      <link>https://brechasrd.com/#registro</link>");
+    assert.equal(
+      lines[2],
+      `      <guid isPermaLink="false">brechasrd:aviso:${ALERT_IDS[index]}</guid>`,
+      "el GUID debe distinguir alertas con el mismo título sin incluir datos privados",
+    );
+  });
+  assert.deepEqual(items, before);
+});
+
+test("insertar antes un aviso con el mismo título no cambia los GUID anteriores", async () => {
+  const first = incident({ slug: "privado-uno", status: "no-verificado", publicAlertId: ALERT_IDS[0] });
+  const second = incident({ ...first, slug: "privado-dos", publicAlertId: ALERT_IDS[1] });
+  const inserted = incident({ ...first, slug: "privado-tres", publicAlertId: ALERT_IDS[2] });
+  const guids = async (items: Incident[]) =>
+    [...(await publicRssResponse(items).text()).matchAll(/<guid isPermaLink="false">([^<]+)<\/guid>/g)]
+      .map((match) => match[1]);
+
+  const original = await guids([first, second]);
+  const expanded = await guids([inserted, first, second]);
+  assert.deepEqual(expanded.slice(1), original);
+  assert.deepEqual(expanded, [ALERT_IDS[2], ALERT_IDS[0], ALERT_IDS[1]].map((id) => `brechasrd:aviso:${id}`));
+  assert.equal(new Set(expanded).size, 3);
+});
+
+test("no publica estados desconocidos, enlaces de ficha inválidos ni avisos sin ID público válido", () => {
+  const items = [
+    incident({ status: "interno", title: "Aviso interno" }),
+    incident({ slug: "../interno", title: "Ficha con enlace inválido" }),
+    incident({ status: "en-verificacion" }),
+    incident({ status: "no-verificado", publicAlertId: "borrador-interno" }),
+  ];
+  const before = structuredClone(items);
+  assert.equal(buildPublicRss(items), EMPTY_RSS);
+  assert.deepEqual(items, before);
 });
 
 test("escapa el título publicado y conserva la codificación UTF-8", async () => {
@@ -131,7 +167,7 @@ test("escapa el título publicado y conserva la codificación UTF-8", async () =
   const xml = buildPublicRss([incident({ title })]);
   assert.ok(
     xml.includes(
-      "<title>Aviso &amp; &lt;boletín&gt; &quot;ficticio&quot; &apos;seguro&apos;</title>",
+      "<title>[Verificado] Aviso &amp; &lt;boletín&gt; &quot;ficticio&quot; &apos;seguro&apos;</title>",
     ),
   );
   assert.equal(xml.includes("\u0001"), false);
@@ -166,15 +202,14 @@ test("omite pubDate si falta una fecha de publicación válida y nunca usa incid
   );
 });
 
-test("el endpoint estático usa los registros públicos verificados sin mutarlos", async () => {
-  const before = structuredClone(publicIncidents);
+test("el endpoint /rss.xml conserva el prerender y sirve el catálogo completo sin mutarlo", async () => {
+  const before = structuredClone(incidents);
   const response = await GET({} as never);
+  assert.equal(prerender, true);
+  assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), PUBLIC_RSS_CONTENT_TYPE);
-  assert.equal(await response.text(), buildPublicRss(publicIncidents));
-  assert.deepEqual(publicIncidents, before);
-
-  const input = [incident()];
-  const snapshot = structuredClone(input);
-  buildPublicRss(input);
-  assert.deepEqual(input, snapshot);
+  const xml = await response.text();
+  assert.equal(xml, buildPublicRss(before));
+  assert.equal([...xml.matchAll(/<item>/g)].length, before.length);
+  assert.deepEqual(incidents, before);
 });

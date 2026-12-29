@@ -8,7 +8,7 @@ Capa de datos del registro público de BrechasRD.com (T2, S3–S4, S6).
 
 ## Estado actual del registro (S3)
 
-`src/data/incidents.json` contiene 12 incidentes verificados, 20 señales en verificación y 4 señales no verificadas (36 entradas en total), con fuentes públicas y sin datos personales filtrados. Las fichas de señales no verificadas se muestran solo en la sección pública separada «En verificación» y quedan excluidas del registro verificado, del RSS, de los casos graves y de `/estadisticas/`. Las gráficas de portada las cuentan por separado, con color y etiqueta distintos, y las incluyen en el total combinado de fichas y señales. No hay estadísticas ni organizaciones afectadas inventadas. Si el arreglo queda vacío, `incidents` es `[]` y la UI muestra un estado vacío profesional. Los ejemplos de las pruebas usan organizaciones y fuentes ficticias (`example.org`) y nunca personas reales.
+`src/data/incidents.json` contiene 12 incidentes verificados, 20 señales en verificación y 4 señales no verificadas (36 entradas en total), con fuentes públicas y sin datos personales filtrados. Las fichas de señales no verificadas se muestran solo en la sección pública separada «En verificación» y quedan excluidas del registro verificado, de los casos graves y de `/estadisticas/`. Las gráficas de portada las cuentan por separado, con color y etiqueta distintos, y las incluyen en el total combinado de fichas y señales. No hay estadísticas ni organizaciones afectadas inventadas. Si el arreglo queda vacío, `incidents` es `[]` y la UI muestra un estado vacío profesional. Los ejemplos de las pruebas usan organizaciones y fuentes ficticias (`example.org`) y nunca personas reales.
 
 No publiques datos personales filtrados ni enlaces de descarga a bases de datos comprometidas (S7): las fuentes deben apuntar a reportes, avisos o comunicados legítimos.
 
@@ -40,6 +40,7 @@ No publiques datos personales filtrados ni enlaces de descarga a bases de datos 
 | `sector` | `string` | Sí | Texto no vacío, sin espacios alrededor (por ejemplo `Salud`, `Educación`, `Gobierno`). |
 | `type` | `string` | Sí | Texto no vacío, sin espacios alrededor (por ejemplo `Phishing`, `Ransomware`). |
 | `status` | `IncidentStatus` | Sí | `verificado`, `en-verificacion` o `no-verificado`. |
+| `publicAlertId` | `string` | Para `en-verificacion` y `no-verificado` | UUIDv4 en minúsculas, único en el catálogo. Los registros verificados no lo necesitan. |
 | `affectedPeople` | `number` | No | Entero no negativo (incluye `0`). Si no se conoce, se omite la clave. |
 | `compromisedData` | `string[]` | Sí | Arreglo no vacío de textos no vacíos, sin espacios alrededor y sin duplicados. |
 | `sources` | `{ label: string; url: string }[]` | Sí | Arreglo no vacío. `label` es texto no vacío sin espacios alrededor; `url` es una URL absoluta `http` o `https`. |
@@ -83,7 +84,20 @@ Las fechas `from`/`to` inválidas lanzan `Error("Invalid filter date: ...")`. Un
 
 Agrega objetos que cumplan el esquema en `src/data/incidents.json` solo cuando existan fuentes verificables. `incidents` se valida al importar el módulo: un JSON inválido hace fallar la carga y el build.
 
-`organizationKind` (`empresa` or `institucion`) and `risk` (`bajo`, `medio`, `alto`, `muy-alto`) are optional. Do not infer missing classifications; an absent risk is not evaluated. Las fichas de señales en verificación o no verificadas se publican únicamente en la sección separada «En verificación», con su estado visible y sin entrar al catálogo verificado, RSS, casos graves ni `/estadisticas/`. Su inclusión en los recuentos de portada no las convierte en fichas verificadas.
+`organizationKind` (`empresa` or `institucion`) and `risk` (`bajo`, `medio`, `alto`, `muy-alto`) are optional. Do not infer missing classifications; an absent risk is not evaluated. Las fichas de señales en verificación o no verificadas se publican únicamente en la sección separada «En verificación», con su estado visible y sin entrar al catálogo verificado, casos graves ni `/estadisticas/`. Su inclusión en los recuentos de portada no las convierte en fichas verificadas.
+
+## Avisos sin verificar
+
+Si se autoriza difundir un aviso sin verificar, genera un UUIDv4 aleatorio una sola vez
+(por ejemplo, `node -p "crypto.randomUUID()"`) y guarda el valor en `publicAlertId`
+en `src/data/incidents.json`. No lo derives del slug, el título ni de otros datos del
+incidente. No lo cambies al editar o reordenar el aviso, ni lo reutilices en otro registro.
+La validación del catálogo rechaza los ID ausentes cuando son obligatorios, mal formados o duplicados.
+
+El RSS usa `brechasrd:aviso:<publicAlertId>` como GUID opaco del aviso, etiqueta el título con su
+estado y enlaza a `https://brechasrd.com/#registro`. No difunde la ficha, su slug, sus fechas
+ni sus fuentes; el registro general solo enumera fichas verificadas. Los avisos verificados
+conservan la URL de su ficha como GUID. Este campo no cambia los requisitos de aprobación de ingesta.
 
 ## Flujo de fuentes aprobadas y publicación (capa preparada, inactiva)
 

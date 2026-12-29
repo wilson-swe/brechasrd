@@ -5,6 +5,65 @@
 html[data-theme=light]{color-scheme:light;--paper:#fcfaf7;--ink:#171d27;--muted:#4d5666;--line:#a5abb5}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}a{color:inherit}button{cursor:pointer}button,input,select{font:inherit}:focus-visible{outline:2px solid #5d9deb;outline-offset:3px}[hidden]{display:none!important}.skip{position:fixed;top:8px;left:8px;z-index:5;padding:12px;background:var(--paper);transform:translateY(-150%)}.skip:focus{transform:none}.mobile-bar{display:none}.menu-scrim{display:none}.site-header{position:fixed;inset:0 auto 0 0;overflow:auto;width:var(--rail);padding:24px 20px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:24px;background:var(--paper)}.brand{display:flex;align-items:center;gap:6px;font:25px Georgia,serif;letter-spacing:-.045em}.brand span{margin-left:-6px}.site-header nav p{font-size:.8rem;color:var(--muted);margin:.8rem 0 .3rem}.site-header nav a{display:block;padding:10px 12px;min-height:44px;border-left:3px solid transparent}.site-header nav a[aria-current]{border-color:var(--red);background:color-mix(in srgb,var(--blue) 29%,var(--paper));font-weight:650}.site-header button,.mobile-bar button{border:1px solid var(--line);border-radius:4px;padding:7px 12px;min-height:44px}.site-header button{align-self:start}.site-header .theme-toggle{margin-top:auto}.shell{width:calc(100% - var(--rail));max-width:1064px;margin-inline:max(var(--rail),calc((100% + var(--rail) - 1064px)/2)) 0;padding:0 32px}.prose-page{padding-block:52px;max-width:64ch}.prose-page h1{font:clamp(2.6rem,6vw,4.8rem)/1 Georgia,serif}.prose-page h2{font:1.55rem Georgia,serif}.prose-page>*+*{margin-top:1rem}.prose-page a{text-decoration:underline}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
+.alert-subscription {
+  display: grid;
+  gap: 0.65rem;
+  border-block: 1px solid var(--line);
+  padding-block: 1rem;
+}
+
+.alert-subscription h2 {
+  scroll-margin-block-start: calc(var(--mobile-bar, 0px) + 8px);
+}
+
+.alert-subscription form {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.alert-subscription-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.alert-subscription-controls input,
+.alert-subscription-controls button {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+}
+
+.alert-subscription-controls input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  background: var(--paper);
+}
+
+.alert-subscription-controls button {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 650;
+}
+
+.alert-subscription-controls button:hover {
+  background: var(--muted);
+}
+
+.alert-subscription-controls :focus-visible {
+  outline-color: var(--ink);
+}
+
+.alert-subscription form p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alert-subscription-controls button { transition: background-color 160ms ease; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @supports (mask: url('/huella.svg') center / contain no-repeat) {
     #fingerprint-intro:not([hidden]) {
