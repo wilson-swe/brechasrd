@@ -287,43 +287,34 @@ export function filterRegistryIncidents<T extends RegistrySearchable>(
   });
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const RISK_RANK: Record<RiskLevel, number> = {
-  bajo: 1,
-  medio: 2,
-  alto: 3,
-  "muy-alto": 4,
-};
+const FEATURED_LIMIT = 4;
 
-export function recentSevereIncidents<T extends RegistrySearchable>(
+export function featuredIncidents<T extends Incident>(
   items: readonly T[],
-  now: Date = new Date(),
-): T[] {
-  const today = Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate(),
-  );
-  const cutoff = today - 30 * DAY_MS;
+): { kind: "severe" | "latest"; incidents: T[] } | undefined {
+  const verified = items.filter((incident) => incident.status === "verificado");
+  if (!verified.length) return undefined;
 
-  return items
+  const severe = verified
     .filter((incident) => {
-      if (incident.status !== "verificado") return false;
       const risk = getRisk(incident);
-      if (risk !== "alto" && risk !== "muy-alto") return false;
-      if (!isValidIsoDate(incident.incidentDate)) return false;
-      const incidentTime = Date.parse(`${incident.incidentDate}T00:00:00.000Z`);
-      return incidentTime >= cutoff && incidentTime <= today;
+      return risk === "alto" || risk === "muy-alto";
     })
-    .sort((a, b) => {
-      const riskA = getRisk(a);
-      const riskB = getRisk(b);
-      const rankA = riskA ? RISK_RANK[riskA] : 0;
-      const rankB = riskB ? RISK_RANK[riskB] : 0;
-      return (
-        rankB - rankA ||
+    .sort(
+      (a, b) =>
+        Number(getRisk(b) === "muy-alto") - Number(getRisk(a) === "muy-alto") ||
         b.incidentDate.localeCompare(a.incidentDate) ||
-        a.slug.localeCompare(b.slug)
-      );
-    });
+        a.slug.localeCompare(b.slug),
+    );
+  if (severe.length) {
+    return { kind: "severe", incidents: severe.slice(0, FEATURED_LIMIT) };
+  }
+
+  const latest = verified.sort(
+    (a, b) =>
+      b.incidentDate.localeCompare(a.incidentDate) ||
+      b.publishedDate.localeCompare(a.publishedDate) ||
+      a.slug.localeCompare(b.slug),
+  );
+  return { kind: "latest", incidents: latest.slice(0, FEATURED_LIMIT) };
 }

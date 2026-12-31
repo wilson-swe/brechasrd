@@ -42,7 +42,7 @@ El canal de reportes es por correo a aviso@brechasrd.com y no es anónimo ni cif
 | Área | Qué ofrece |
 | --- | --- |
 | **Registro** | Portada con pestañas Brechas, Empresas e Instituciones, búsqueda y filtros por fecha, sector, tipo de incidente y estado de verificación. |
-| **Situación reciente** | Bloque de las brechas más graves de los últimos 30 días, alimentado solo por registros reales. |
+| **Incidentes destacados** | La portada destaca hasta cuatro incidentes verificados de riesgo alto o muy alto, sin límite de 30 días. Si no hay ninguno de ese nivel, muestra hasta cuatro de los últimos incidentes verificados con otro título. Si no hay fichas verificadas, omite el bloque. Las señales sin confirmar se muestran por separado. |
 | **Fichas** | Página individual por incidente con metadatos, datos afectados y referencias públicas cuando existan registros publicados. |
 | **Alertas** | Suscripción opcional en [`/alertas/`](https://brechasrd.com/alertas/) para recibir por correo avisos verificados y no verificados, identificados por estado. Follow.it recibe la dirección de correo y gestiona el envío y las bajas. |
 | **Estadísticas** | La portada distingue por color y etiqueta las fichas verificadas de las señales en verificación o no verificadas y muestra el total de fichas y señales. La página `/estadisticas/` solo cuenta fichas verificadas. |

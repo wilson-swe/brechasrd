@@ -28,24 +28,29 @@ const CardHeading = preview ? "h3" : "h2";
       {pending.map((incident) => (
         <li>
           <article class="pending-card" aria-labelledby={`pending-title-${incident.slug}`}>
-            <div class="pending-top">
-              <span class="pending-status" data-status={incident.status}>{STATUS_LABELS[incident.status]}</span>
-              <time datetime={incident.incidentDate}>{formatIncidentDate(incident.incidentDate)}</time>
-            </div>
+            <dl class="pending-top">
+              <div>
+                <dt>Estado de la señal:</dt>
+                <dd><span class="pending-status" data-status={incident.status}>{STATUS_LABELS[incident.status]}</span></dd>
+              </div>
+              <div>
+                <dt>Fecha de referencia:</dt>
+                <dd><time datetime={incident.incidentDate}>{formatIncidentDate(incident.incidentDate)}</time></dd>
+              </div>
+            </dl>
             <CardHeading id={`pending-title-${incident.slug}`}>{incident.title}</CardHeading>
             <p class="pending-org">{incident.organization}</p>
             <p class="pending-meta">{incident.sector} · {incident.type}</p>
             <p class="pending-summary">{incident.summary}</p>
             <p class="pending-data"><strong>Datos señalados:</strong> {incident.compromisedData.join(", ")}</p>
-            <p class="pending-sources">
-              <strong>Fuentes públicas:</strong>{" "}
-              {incident.sources.map((source, index) => (
-                <>
-                  {index > 0 && " · "}
-                  <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
-                </>
-              ))}
-            </p>
+            <footer class="pending-sources">
+              <strong id={`pending-sources-${incident.slug}`}>Fuentes públicas:</strong>
+              <ul role="list" aria-labelledby={`pending-sources-${incident.slug}`}>
+                {incident.sources.map((source) => (
+                  <li><a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a></li>
+                ))}
+              </ul>
+            </footer>
           </article>
         </li>
       ))}

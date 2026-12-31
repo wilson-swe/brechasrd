@@ -1,59 +1,45 @@
 ---
+import { STATUS_LABELS } from "../lib/incidents";
 import type { RegistryIncident } from "./RegistryModel";
 import { formatIncidentDate, getRisk, riskLabel } from "./RegistryModel";
+import SectorIcon from "./SectorIcon.astro";
 
 interface Props {
   incidents: readonly RegistryIncident[];
-  latest?: RegistryIncident;
+  heading: string;
 }
 
-const { incidents, latest } = Astro.props;
+const { incidents, heading } = Astro.props;
 ---
-<section class="highlight" aria-labelledby="graves">
-  <h2 id="graves">Incidentes verificados de mayor riesgo en los últimos 30 días</h2>
-  {
-    incidents.length > 0 ? (
-      <ul class="severe-list" aria-label="Incidentes graves verificados recientes">
-        {incidents.map((incident) => {
-          const risk = getRisk(incident);
-          return (
-            <li>
-              <article class="severe-card">
-                <div class="severe-top">
-                  <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
-                    {riskLabel(risk)}
-                  </span>
-                  <time datetime={incident.incidentDate}>
-                    {formatIncidentDate(incident.incidentDate)}
-                  </time>
-                </div>
-                <h3>
-                  <a href={`/brechas/${incident.slug}/`}>{incident.title}</a>
-                </h3>
-                <p class="severe-org">{incident.organization}</p>
-                <p class="severe-data muted">
-                  {incident.compromisedData.join(", ")}
-                </p>
-              </article>
-            </li>
-          );
-        })}
-      </ul>
-    ) : (
-      <div class="empty-highlight">
-        <strong><span class="redact">Sin casos graves verificados</span></strong>
-        <span class="muted">
-          No hay casos verificados de riesgo alto o muy alto en este período.{" "}
-          <a class="underline" href="#registro">Consulta el registro completo</a>.
-        </span>
-      </div>
-    )
-  }
-  {incidents.length === 0 && latest && (
-    <p class="muted">
-      Último incidente verificado, independientemente de su nivel de riesgo:{" "}
-      <a href={`/brechas/${latest.slug}/`}>{latest.title}</a>{" · "}
-      <time datetime={latest.incidentDate}>{formatIncidentDate(latest.incidentDate)}</time>.
-    </p>
-  )}
+<section class="featured" aria-labelledby="incidentes-destacados">
+  <h2 id="incidentes-destacados">{heading}</h2>
+  <ul class="featured-list" role="list">
+    {incidents.map((incident) => {
+      const risk = getRisk(incident);
+      return (
+        <li>
+          <article class="featured-card">
+            <div class="featured-sector">
+              <SectorIcon sector={incident.sector} />
+              <div>
+                <p>{incident.organization}</p>
+                <p class="muted">{incident.sector}</p>
+              </div>
+            </div>
+            <h3><a href={`/brechas/${incident.slug}/`}>{incident.title}</a></h3>
+            {incident.compromisedData.length > 0 && (
+              <p class="featured-data muted">Datos afectados: {incident.compromisedData.join(", ")}</p>
+            )}
+            <footer class="featured-meta">
+              <time datetime={incident.incidentDate}>{formatIncidentDate(incident.incidentDate)}</time>
+              <span class="registry-status">{STATUS_LABELS[incident.status]}</span>
+              <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
+                Riesgo: {riskLabel(risk)}
+              </span>
+            </footer>
+          </article>
+        </li>
+      );
+    })}
+  </ul>
 </section>

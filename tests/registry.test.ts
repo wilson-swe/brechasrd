@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { incidents } from "../src/lib/incidents.ts";
 import type { Incident } from "../src/lib/incidents.ts";
 import {
+  featuredIncidents,
   filterRegistryIncidents,
   formatIncidentDate,
   getOrganizationKind,
   getRisk,
   organizationKindLabel,
-  recentSevereIncidents,
   riskLabel,
   toClientRecords,
   toPublicIncidents,
@@ -235,72 +235,55 @@ test("buscador y filtros de fecha, sector, tipo y verificación (S4)", () => {
   );
 });
 
-test("sección de graves recientes: solo verificados alto/muy alto de últimos 30 días", () => {
-  const now = new Date("2026-12-24T12:00:00.000Z");
-  const all = toPublicIncidents([
-    registryFixture({
-      slug: "ficticio-muy-alto-reciente",
-      incidentDate: "2026-12-20",
-      publishedDate: "2026-12-21",
-      risk: "muy-alto",
-    }),
-    registryFixture({
-      slug: "ficticio-alto-reciente",
-      incidentDate: "2026-12-21",
-      publishedDate: "2026-12-22",
-      risk: "alto",
-    }),
-    registryFixture({
-      slug: "ficticio-alto-limite",
-      incidentDate: "2026-11-24",
-      publishedDate: "2026-11-25",
-      risk: "alto",
-    }),
-    registryFixture({
-      slug: "ficticio-alto-expirado",
-      incidentDate: "2026-11-23",
-      publishedDate: "2026-11-24",
-      risk: "alto",
-    }),
-    registryFixture({
-      slug: "ficticio-medio-reciente",
-      incidentDate: "2026-12-23",
-      publishedDate: "2026-12-23",
-      risk: "medio",
-    }),
-    registryFixture({
-      slug: "ficticio-sin-riesgo",
-      incidentDate: "2026-12-23",
-      publishedDate: "2026-12-23",
-    }),
-    registryFixture({
-      slug: "ficticio-alto-borrador",
-      incidentDate: "2026-12-22",
-      publishedDate: "2026-12-22",
-      risk: "alto",
-      status: "en-verificacion",
-    }),
-    registryFixture({
-      slug: "ficticio-alto-futuro",
-      incidentDate: "2026-12-25",
-      publishedDate: "2026-12-25",
-      risk: "alto",
-    }),
-  ]);
+test("destacados: hasta cuatro verificados de riesgo alto o muy alto sin corte de 30 días (S1, S5)", () => {
+  const older = registryFixture({ slug: "alto-antiguo", incidentDate: "2021-01-01", risk: "alto" });
+  const veryHigh = registryFixture({ slug: "muy-alto-antiguo", incidentDate: "2020-01-01", risk: "muy-alto" });
+  const highA = registryFixture({ slug: "alto-a", risk: "alto" });
+  const highB = registryFixture({ slug: "alto-b", risk: "alto" });
+  const highC = registryFixture({ slug: "alto-c", risk: "alto" });
+  const medium = registryFixture({ slug: "medio", risk: "medio" });
+  const all = [
+    older,
+    highC,
+    medium,
+    highB,
+    registryFixture({ slug: "pendiente", risk: "muy-alto", status: "en-verificacion" }),
+    registryFixture({ slug: "no-verificado", risk: "muy-alto", status: "no-verificado" }),
+    registryFixture({ slug: "no-evaluado" }),
+    highA,
+    veryHigh,
+  ];
+  const snapshot = structuredClone(all);
 
-  const severe = recentSevereIncidents(all, now);
-  assert.deepEqual(
-    severe.map((incident) => incident.slug),
-    [
-      "ficticio-muy-alto-reciente",
-      "ficticio-alto-reciente",
-      "ficticio-alto-limite",
-    ],
-  );
-  assert.equal(
-    severe.some((incident) => incident.status !== "verificado"),
-    false,
-  );
+  assert.deepEqual(featuredIncidents(all), { kind: "severe", incidents: [veryHigh, highA, highB, highC] });
+  assert.deepEqual(featuredIncidents([medium, older]), { kind: "severe", incidents: [older] });
+  assert.deepEqual(all, snapshot);
+});
+
+test("destacados: usa los últimos verificados sin inventarles riesgo o alcance (S5)", () => {
+  const older = registryFixture({ slug: "antiguo", incidentDate: "2021-01-01", risk: "medio" });
+  const newer = registryFixture({ slug: "reciente", incidentDate: "2026-12-21", publishedDate: "2026-12-22", compromisedData: [] });
+  const sameDateEarlier = registryFixture({ slug: "misma-fecha-anterior", publishedDate: "2026-12-20" });
+  const sameDateLater = registryFixture({ slug: "misma-fecha-posterior", publishedDate: "2026-12-21", risk: "bajo" });
+  const oldest = registryFixture({ slug: "mas-antiguo", incidentDate: "2020-01-01" });
+  const pending = registryFixture({ slug: "pendiente", risk: "muy-alto", status: "en-verificacion" });
+
+  const all = [older, sameDateEarlier, pending, newer, oldest, sameDateLater];
+  const snapshot = structuredClone(all);
+
+  assert.deepEqual(featuredIncidents(all), {
+    kind: "latest",
+    incidents: [newer, sameDateLater, sameDateEarlier, older],
+  });
+  assert.deepEqual(all, snapshot);
+});
+
+test("destacados: no hay bloque sin fichas verificadas (S5)", () => {
+  assert.equal(featuredIncidents([]), undefined);
+  assert.equal(featuredIncidents([
+    registryFixture({ risk: "alto", status: "en-verificacion" }),
+    registryFixture({ risk: "muy-alto", status: "no-verificado" }),
+  ]), undefined);
 });
 
 test("formato de fecha en español y helper puro no muta la lista", () => {
