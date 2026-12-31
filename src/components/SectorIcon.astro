@@ -1,0 +1,24 @@
+---
+interface Props {
+  sector: string;
+}
+
+const { sector } = Astro.props;
+---
+<svg class="sector-icon" width="24" height="24" viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+  aria-hidden="true" focusable="false">
+  {sector === "Gobierno" ? (
+    <path d="M3 9h18L12 4 3 9Zm2 10h14M7 11.5v5m5-5v5m5-5v5" />
+  ) : sector === "Telecomunicaciones" ? (
+    <path d="M12 11v9m-3 0h6M8.5 13a5 5 0 0 1 0-7m7 0a5 5 0 0 1 0 7M5.5 15.5a8.6 8.6 0 0 1 0-12m13 0a8.6 8.6 0 0 1 0 12M12 8.5h.01" />
+  ) : sector === "Servicios financieros" ? (
+    <path d="M4 20h16M6 16v-4m4 4v-6m4 6v-4m4 4V8M5 8l5-4 4 3 5-4" />
+  ) : sector === "Salud" ? (
+    <path d="M4 6h16v12H4zM6.5 12h2l1.5-3 3 6 1.5-3h3" />
+  ) : sector === "Energía" ? (
+    <path d="M13.5 3 6 13h5l-.5 8L18 11h-5l.5-8Z" />
+  ) : (
+    <path d="M3 20h18M5 20V5h9v15m0-11h5v11M8 8h3m-3 4h3m-3 4h3m5-4h1m-1 4h1" />
+  )}
+</svg>

@@ -136,81 +136,101 @@ html[data-light] .registry {
   }
 }
 
-.registry .highlight {
-  margin-bottom: 46px;
+.registry .featured {
+  margin-bottom: clamp(22px, 4vw, 46px);
 }
 
-.registry .highlight h2 {
-  font-size: 1rem;
+.registry .featured h2 {
   margin: 0;
-  font-weight: 650;
+  font: 400 clamp(1.4rem, 3vw, 1.8rem) / 1.2 Georgia, "Times New Roman", serif;
 }
 
-.registry .empty-highlight {
-  border-block: 1px solid var(--reg-line);
-  min-height: 132px;
-  margin-top: 17px;
-  display: grid;
-  align-content: center;
-  gap: 5px;
-  padding: 14px 0;
-}
-
-.registry .empty-highlight strong {
-  font: 1.55rem Georgia, "Times New Roman", serif;
-}
-
-.registry .severe-list {
+.registry .featured-list {
   list-style: none;
-  margin: 17px 0 0;
-  padding: 0 0 12px;
+  margin: 1rem 0 0;
+  padding: 0;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(16rem, 21rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 1rem;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
 }
 
-.registry .severe-list > li {
-  scroll-snap-align: start;
-}
-
-.registry .severe-card {
-  border: 1px solid var(--reg-line);
-  border-radius: 6px;
-  padding: 1rem;
-  display: grid;
-  gap: 0.55rem;
+.registry .featured-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
   height: 100%;
-  background: rgba(0, 45, 98, 0.18);
-  background: color-mix(in srgb, var(--reg-blue) 18%, transparent);
+  padding: 1rem;
+  border: 1px solid var(--reg-line);
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--reg-paper) 96%, var(--reg-ink));
+  overflow-wrap: anywhere;
+  transition: border-color 160ms ease;
 }
 
-.registry .severe-top {
+.registry .featured-card:hover,
+.registry .featured-card:focus-within {
+  border-color: var(--reg-focus);
+}
+
+.registry .featured-sector {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  color: var(--reg-mute);
+  gap: 0.65rem;
   font-size: 0.85rem;
 }
 
-.registry .severe-card h3 {
+.registry .featured-sector p,
+.registry .featured-data {
   margin: 0;
-  font: 400 1.3rem / 1.2 Georgia, "Times New Roman", serif;
 }
 
-.registry .severe-org,
-.registry .severe-data {
+.registry .featured-sector p:first-child {
+  font-weight: 650;
+}
+
+.registry .featured-sector .sector-icon {
+  flex: none;
+  box-sizing: content-box;
+  padding: 0.5rem;
+  border: 1px solid var(--reg-line);
+  border-radius: 6px;
+  background: var(--reg-paper);
+}
+
+.registry .featured-card h3 {
   margin: 0;
+  font: 400 1.25rem / 1.2 Georgia, "Times New Roman", serif;
+}
+
+.registry .featured-card h3 a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.registry .featured-data {
   font-size: 0.9rem;
 }
 
-.registry .severe-org {
-  font-weight: 600;
+.registry .featured-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--reg-line);
+  font-size: 0.8rem;
 }
 
+.registry .featured-meta time {
+  flex-basis: 100%;
+  color: var(--reg-mute);
+}
+
+.registry .registry-status,
 .registry .registry-risk {
   display: inline-flex;
   align-items: center;
@@ -221,6 +241,15 @@ html[data-light] .registry {
   font-weight: 650;
   letter-spacing: 0.02em;
   white-space: nowrap;
+}
+
+.registry .registry-status {
+  border-color: color-mix(in srgb, var(--reg-focus) 60%, var(--reg-line));
+  background-color: color-mix(in srgb, var(--reg-focus) 14%, transparent);
+}
+
+.registry .registry-risk[data-risk="no-evaluado"] {
+  color: var(--reg-mute);
 }
 
 .registry .registry-risk[data-risk="alto"],
@@ -459,6 +488,10 @@ html[data-light] .registry {
   vertical-align: top;
 }
 
+.registry .registry-register thead {
+  background: color-mix(in srgb, var(--reg-paper) 96%, var(--reg-ink));
+}
+
 .registry th {
   font-weight: 500;
   color: var(--reg-mute);
@@ -505,23 +538,15 @@ html[data-light] .registry {
   margin: 0.5rem 0;
 }
 
-.registry .incident-eyebrow {
+.registry .incident-evidence {
   display: flex;
-  gap: 0.8rem;
-  align-items: center;
   flex-wrap: wrap;
-  font-size: 0.85rem;
-  color: var(--reg-mute);
-}
-
-.registry .registry-status {
+  gap: 0.9rem 1.5rem;
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem;
   border: 1px solid var(--reg-line);
-  border-radius: 999px;
-  padding: 0.2rem 0.65rem;
-  background: rgba(0, 45, 98, 0.25);
-  background: color-mix(in srgb, var(--reg-blue) 25%, transparent);
-  font-weight: 650;
-  font-size: 0.8rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--reg-paper) 96%, var(--reg-ink));
 }
 
 .registry .incident-org {
@@ -540,6 +565,7 @@ html[data-light] .registry {
   padding: 1.25rem 0;
 }
 
+.registry .incident-evidence dt,
 .registry .incident-meta dt {
   color: var(--reg-mute);
   font-size: 0.78rem;
@@ -547,6 +573,7 @@ html[data-light] .registry {
   letter-spacing: 0.06em;
 }
 
+.registry .incident-evidence dd,
 .registry .incident-meta dd {
   margin: 0.25rem 0 0;
 }
@@ -602,14 +629,6 @@ html[data-light] .registry {
     height: 45px;
   }
 
-  .registry .highlight {
-    margin-bottom: 22px;
-  }
-
-  .registry .empty-highlight {
-    min-height: 108px;
-  }
-
   .registry .toolbar {
     flex-direction: column;
     align-items: stretch;
@@ -625,6 +644,7 @@ html[data-light] .registry {
   }
 
   .registry .tabs {
+    flex-wrap: wrap;
     justify-content: space-between;
   }
 
@@ -671,13 +691,13 @@ html[data-light] .registry {
     font-size: 0.8rem;
     font-weight: 500;
   }
-
-  .registry .severe-list {
-    grid-auto-columns: minmax(80vw, 17rem);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .registry .featured-card {
+    transition: none;
+  }
+
   .registry .mark svg g path,
   .registry .redact::after {
     animation: none;

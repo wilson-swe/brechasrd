@@ -5,18 +5,59 @@ const verified = incidents.filter(({ status }) => status === 'verificado');
 const signals = incidents.filter(({ status }) => status !== 'verificado');
 const verifiedPaths = verified.map(({ slug }) => `/brechas/${slug}/`);
 
-test('la portada destaca solo fichas verificadas, incluso cuando no hay casos graves recientes', async ({ page }) => {
+test('la portada destaca hasta cuatro fichas verificadas con iconos de sector y enlaces accesibles (S1, S2, S5)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const recent = page.getByRole('region', { name: /verificados.*últimos 30 días/i });
-  await expect(recent.getByRole('heading', { level: 2 })).toBeVisible();
-  const links = await recent.getByRole('article').getByRole('link').all();
-  for (const link of links) expect(verifiedPaths).toContain(await link.getAttribute('href'));
-  if (!links.length && verified.length) {
-    await expect(recent.getByText('Sin casos graves verificados')).toBeVisible();
-    await expect(recent.getByRole('link', { name: verified[0].title })).toHaveAttribute('href', verifiedPaths[0]);
-    await expect(recent.locator('time')).toHaveAttribute('datetime', verified[0].incidentDate);
+  await expect(page.getByRole('heading', { name: /últimos 30 días/i })).toHaveCount(0);
+  const severe = (['muy-alto', 'alto'] as const).flatMap(risk => verified
+    .filter(incident => incident.risk === risk)
+    .sort((a, b) => b.incidentDate.localeCompare(a.incidentDate) || a.slug.localeCompare(b.slug)));
+  const expected = (severe.length ? severe : verified).slice(0, 4);
+  const recent = page.getByRole('region', { name: /^(Incidentes verificados de mayor riesgo|Últimos incidentes verificados)$/ });
+  if (!expected.length) {
+    await expect(recent).toHaveCount(0);
+    return;
   }
 
+  await expect(recent).toHaveAccessibleName(severe.length ? 'Incidentes verificados de mayor riesgo' : 'Últimos incidentes verificados');
+  const cards = recent.getByRole('list').getByRole('article');
+  await expect(cards).toHaveCount(expected.length);
+  const icons = new Map<string, string>();
+  for (const [index, incident] of expected.entries()) {
+    const card = cards.nth(index);
+    const link = card.getByRole('heading', { level: 3 }).getByRole('link', { name: incident.title });
+    await expect(link).toHaveAttribute('href', `/brechas/${incident.slug}/`);
+    await expect(card.getByText(incident.sector, { exact: true })).toBeVisible();
+    await expect(card.getByText('Verificado', { exact: true })).toBeVisible();
+    const riskLabels = { bajo: 'Bajo', medio: 'Medio', alto: 'Alto', 'muy-alto': 'Muy alto' };
+    await expect(card.getByText(`Riesgo: ${incident.risk ? riskLabels[incident.risk] : 'No evaluado'}`, { exact: true })).toBeVisible();
+    await expect(card.locator('time')).toHaveAttribute('datetime', incident.incidentDate);
+    if (incident.compromisedData.length) {
+      await expect(card.getByText(`Datos afectados: ${incident.compromisedData.join(', ')}`, { exact: true })).toBeVisible();
+    } else {
+      await expect(card.getByText(/^Datos afectados:/)).toHaveCount(0);
+    }
+    const icon = card.locator('svg');
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    await expect(icon.locator('image, use')).toHaveCount(0);
+    if (['Gobierno', 'Telecomunicaciones'].includes(incident.sector)) {
+      const drawing = await icon.innerHTML();
+      if (icons.has(incident.sector)) expect(drawing).toBe(icons.get(incident.sector));
+      icons.set(incident.sector, drawing);
+    }
+  }
+  expect(new Set(icons.values()).size).toBe(icons.size);
+  expect(await recent.evaluate(region => region.scrollWidth <= region.clientWidth)).toBe(true);
+  const firstLink = cards.first().getByRole('link');
+  await page.keyboard.press('Tab');
+  await firstLink.focus();
+  await expect(firstLink).toBeFocused();
+  await expect(firstLink).toHaveCSS('outline-style', 'solid');
+  await expect(cards.first()).toHaveCSS('transition-property', 'none');
+});
+
+test('el registro principal conserva todas las fichas verificadas en orden', async ({ page }) => {
+  await page.goto('/');
   const registry = page.getByRole('region', { name: 'Registro de incidentes', exact: true });
   await expect(registry.getByRole('heading', { name: 'Registro de incidentes verificados' })).toBeVisible();
   const entries = registry.getByRole('table').getByRole('link');

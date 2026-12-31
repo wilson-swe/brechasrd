@@ -42,7 +42,7 @@
 .pending-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 16px;
+  gap: clamp(12px, 2vw, 16px);
   margin: 20px 0 0;
   padding: 0;
   list-style: none;
@@ -50,38 +50,40 @@
 
 .pending-card {
   height: 100%;
-  padding: 16px;
+  padding: clamp(12px, 2vw, 18px);
   border: 1px solid var(--reg-line);
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--reg-paper);
+  overflow-wrap: anywhere;
 }
 
 .pending-top {
   display: flex;
-  align-items: center;
+  align-items: start;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px 12px;
-  margin-block-end: 10px;
+  margin: 0 0 12px;
   color: var(--reg-mute);
-  font-size: .85rem;
+  font-size: .8rem;
+}
+
+.pending-top dd {
+  margin: 4px 0 0;
+  color: var(--reg-ink);
 }
 
 .pending-status {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid #c98a1b;
+  display: inline-block;
+  border: 1px solid var(--reg-line);
   border-radius: 999px;
-  padding: .15rem .55rem;
-  color: var(--reg-ink);
-  font-size: .78rem;
+  padding: .1rem .5rem;
   font-weight: 650;
-  letter-spacing: .02em;
 }
 
-.pending-status[data-status="no-verificado"] {
-  border-color: var(--reg-mute);
-  color: var(--reg-mute);
+.pending-status[data-status="en-verificacion"] {
+  border-color: #c98a1b;
+  background: color-mix(in srgb, #c98a1b 12%, var(--reg-paper));
 }
 
 .pending-card h2,
@@ -113,12 +115,32 @@
   font-size: .9rem;
 }
 
+.pending-sources {
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--reg-line);
+}
+
+.pending-sources ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pending-sources li {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
 .pending-sources a {
+  display: inline-grid;
+  align-items: center;
   min-block-size: 24px;
   text-decoration: underline;
   text-decoration-color: var(--reg-mute);
   text-underline-offset: 3px;
-  overflow-wrap: anywhere;
 }
 
 .pending-sources a:hover,

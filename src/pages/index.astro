@@ -7,13 +7,13 @@ import RegistryRecent from "../components/RegistryRecent.astro";
 import RegistryStatistics from "../components/RegistryStatistics.astro";
 import RegistryTable from "../components/RegistryTable.astro";
 import { publicIncidents } from "../components/RegistryData";
-import { recentSevereIncidents } from "../components/RegistryModel";
+import { featuredIncidents } from "../components/RegistryModel";
 import "../styles/registry.css";
 import "../styles/risk-bars.css";
 import "../styles/home-stats.css";
 import "../styles/home-atmosphere.css";
 
-const severe = recentSevereIncidents(publicIncidents);
+const featured = featuredIncidents(publicIncidents);
 ---
 <Base
   title="Brechas de datos en República Dominicana"
@@ -22,7 +22,14 @@ const severe = recentSevereIncidents(publicIncidents);
   <div class="registry">
     <RegistryAtmosphere />
     <RegistryMasthead />
-    <RegistryRecent incidents={severe} latest={publicIncidents[0]} />
+    {featured && (
+      <RegistryRecent
+        incidents={featured.incidents}
+        heading={featured.kind === "severe"
+          ? "Incidentes verificados de mayor riesgo"
+          : "Últimos incidentes verificados"}
+      />
+    )}
     <p class="registry-alerts"><a href="/alertas/#alert-subscription-heading">Recibir alertas por correo</a></p>
     <RegistryTable incidents={publicIncidents} />
     <section class="incident-section" aria-labelledby="sobre-brechasrd" itemscope itemtype="https://schema.org/WebSite">

@@ -28,7 +28,7 @@ const clientPayload = JSON.stringify(toClientRecords(incidents))
   .replace(/>/g, "\\u003e")
   .replace(/&/g, "\\u0026");
 const empty = EMPTY_STATE_BY_VIEW.brechas;
-const columnLabels = ["Fecha", "Organización", "Datos afectados", "Riesgo"] as const;
+const columnLabels = ["Fecha", "Organización", "Datos afectados", "Estado", "Riesgo"] as const;
 const counts = {
   brechas: incidents.length,
   empresas: new Set(incidents.filter((item) => item.organizationKind === 'empresa').map((item) => item.organization)).size,
@@ -145,6 +145,10 @@ const counts = {
                   </td>
                   <td role="cell">
                     <span class="registry-cell-label" aria-hidden="true">{columnLabels[3]}</span>
+                    <span class="registry-status">{STATUS_LABELS[incident.status]}</span>
+                  </td>
+                  <td role="cell">
+                    <span class="registry-cell-label" aria-hidden="true">{columnLabels[4]}</span>
                     <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
                       <span class="risk-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{riskLabel(risk)}
                     </span>
@@ -154,7 +158,7 @@ const counts = {
             })
           ) : (
             <tr role="row">
-              <td role="cell" colspan="4">
+              <td role="cell" colspan={columnLabels.length}>
                 <strong>{empty.title}</strong>
                 <br />
                 <span class="muted">{empty.detail}</span>
@@ -175,10 +179,7 @@ const counts = {
     EMPTY_STATE_BY_VIEW,
     REGISTRY_VIEWS,
     filterRegistryIncidents,
-    formatIncidentDate,
-    getRisk,
     isValidIsoDate,
-    riskLabel,
   } from "./RegistryModel";
 
   const root = document.querySelector<HTMLElement>("[data-registry]");
@@ -192,9 +193,11 @@ const counts = {
     }
 
     const rows = root.querySelector<HTMLTableSectionElement>("[data-registry-rows]");
-    const columnLabels = Array.from(
-      root.querySelectorAll("[data-registry-column]"),
-      (label) => label.textContent,
+    const columnCount = root.querySelectorAll("[data-registry-column]").length;
+    // Keep one rendering of each row for both the static and filtered views.
+    const incidentRows = new Map(
+      Array.from(rows?.querySelectorAll<HTMLTableRowElement>("tr[data-slug]") ?? [],
+        (row) => [row.dataset.slug, row] as const),
     );
     const status = root.querySelector<HTMLElement>("[data-registry-status]");
     const searchForm = root.querySelector<HTMLFormElement>("[data-registry-search]");
@@ -252,7 +255,7 @@ const counts = {
       tr.setAttribute("role", "row");
       const td = document.createElement("td");
       td.setAttribute("role", "cell");
-      td.colSpan = 4;
+      td.colSpan = columnCount;
       const strong = document.createElement("strong");
       strong.textContent = title;
       const span = document.createElement("span");
@@ -260,56 +263,6 @@ const counts = {
       span.textContent = detail;
       td.append(strong, document.createElement("br"), span);
       tr.append(td);
-      return tr;
-    };
-
-    const recordCell = (column: number) => {
-      const td = document.createElement("td");
-      td.setAttribute("role", "cell");
-      const label = document.createElement("span");
-      label.className = "registry-cell-label";
-      label.setAttribute("aria-hidden", "true");
-      label.textContent = columnLabels[column];
-      td.append(label);
-      return td;
-    };
-
-    const recordRow = (record: PublicIncidentRecord) => {
-      const tr = document.createElement("tr");
-      tr.setAttribute("role", "row");
-      tr.dataset.slug = record.slug;
-
-      const dateCell = recordCell(0);
-      const time = document.createElement("time");
-      time.dateTime = record.incidentDate;
-      time.textContent = formatIncidentDate(record.incidentDate);
-      dateCell.append(time);
-
-      const orgCell = recordCell(1);
-      const link = document.createElement("a");
-      link.href = `/brechas/${encodeURIComponent(record.slug)}/`;
-      link.textContent = record.organization;
-      const title = document.createElement("span");
-      title.className = "row-title";
-      title.textContent = record.title;
-      orgCell.append(link, title);
-
-      const dataCell = recordCell(2);
-      dataCell.append(record.compromisedData.join(", "));
-
-      const riskCell = recordCell(3);
-      const risk = getRisk(record);
-      const badge = document.createElement("span");
-      badge.className = "registry-risk";
-      badge.dataset.risk = risk ?? "no-evaluado";
-      const bars = document.createElement('span');
-      bars.className = 'risk-bars';
-      bars.setAttribute('aria-hidden', 'true');
-      for (let i = 0; i < 4; i++) bars.append(document.createElement('i'));
-      badge.append(bars, document.createTextNode(riskLabel(risk)));
-      riskCell.append(badge);
-
-      tr.append(dateCell, orgCell, dataCell, riskCell);
       return tr;
     };
 
@@ -351,7 +304,10 @@ const counts = {
         );
       } else {
         const fragment = document.createDocumentFragment();
-        for (const record of filtered) fragment.append(recordRow(record));
+        for (const { slug } of filtered) {
+          const row = incidentRows.get(slug);
+          if (row) fragment.append(row);
+        }
         rows.append(fragment);
       }
 

@@ -5,7 +5,7 @@ test('public registry is responsive, dark by default, and supports reduced motio
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'brechasrd.com', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /últimos 30 días/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Incidentes verificados de mayor riesgo', exact: true })).toBeVisible();
   await expect(page.getByRole('table')).toBeVisible();
   await expect(page.getByRole('columnheader', { name: /organización/i })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: /riesgo/i })).toBeVisible();
@@ -18,7 +18,7 @@ test('public registry is responsive, dark by default, and supports reduced motio
 
 async function expectRegistryRowsToFit(region: Locator, isMobile: boolean) {
   const table = region.getByRole('table', { name: 'Incidentes publicados' });
-  const labels = ['Fecha', 'Organización', 'Datos afectados', 'Riesgo'];
+  const labels = ['Fecha', 'Organización', 'Datos afectados', 'Estado', 'Riesgo'];
   const headers = table.getByRole('columnheader');
   await expect(headers).toHaveCount(labels.length);
   for (const [index, label] of labels.entries()) {
@@ -122,7 +122,10 @@ test('registry search submits with Enter and reveals filters from the toolbar', 
   await expect(search).toHaveCSS('outline-style', 'none');
   await search.fill('no existe en el registro');
   await search.press('Enter');
-  await expect(page.getByText('Sin resultados', { exact: true }).first()).toBeVisible();
+  const empty = page.getByRole('table').getByRole('cell', { name: /^Sin resultados/ });
+  await expect(empty).toBeVisible();
+  const columns = await page.getByRole('table').getByRole('columnheader').count();
+  await expect(empty).toHaveAttribute('colspan', String(columns));
 });
 
 test('search icon focuses the registry search input on click', async ({ page }) => {
@@ -144,6 +147,81 @@ test('registry tabs show catalog totals and rows show risk bars', async ({ page 
   const risk = page.locator('tbody .registry-risk').first();
   await expect(risk.locator('.risk-bars')).toHaveAttribute('aria-hidden', 'true');
   await expect(risk.locator('.risk-bars i')).toHaveCount(4);
+});
+
+test('registry tabs fit and work at 320px', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The 320px viewport is tested in the mobile project');
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/');
+  const tabs = page.getByRole('navigation', { name: 'Vista del registro' });
+  const breaches = tabs.getByRole('link', { name: /^Brechas \d+$/ });
+  const companies = tabs.getByRole('link', { name: /^Empresas \d+$/ });
+  const institutions = tabs.getByRole('link', { name: /^Instituciones \d+$/ });
+  await expect(breaches).toHaveAttribute('aria-current', 'true');
+  for (const tab of [breaches, companies, institutions]) await expect(tab).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  for (const tab of [breaches, companies, institutions]) {
+    expect(await tab.evaluate(link => {
+      const { left, right } = link.getBoundingClientRect();
+      return left >= 0 && right <= document.documentElement.clientWidth;
+    })).toBe(true);
+  }
+
+  await breaches.focus();
+  await page.keyboard.press('Tab');
+  await expect(companies).toBeFocused();
+  await expect(companies).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(companies).toHaveAttribute('aria-current', 'true');
+  await expect(page).toHaveURL(/\?vista=empresas#registro$/);
+  await page.keyboard.press('Tab');
+  await expect(institutions).toBeFocused();
+  await institutions.tap();
+  await expect(institutions).toHaveAttribute('aria-current', 'true');
+  await expect(companies).not.toHaveAttribute('aria-current', 'true');
+  await expect(page).toHaveURL(/\?vista=instituciones#registro$/);
+});
+
+test('registry keeps verification separate from risk when filtered', async ({ page }) => {
+  await page.goto('/');
+  const table = page.getByRole('table', { name: 'Incidentes publicados' });
+  const search = page.getByRole('searchbox', { name: 'Buscar en el registro' });
+  await expect(table.getByRole('columnheader', { name: 'Estado', exact: true })).toBeVisible();
+  await expect(table.getByRole('columnheader', { name: 'Riesgo', exact: true })).toBeVisible();
+
+  for (const [org, risk] of [['Altice Dominicana', 'No evaluado'], ['Bankingly', 'Alto']]) {
+    await search.fill(org);
+    const row = table.getByRole('row').filter({ has: page.getByRole('link', { name: org, exact: true }) });
+    await expect(table.getByRole('row')).toHaveCount(2);
+    await expect(row.getByRole('cell', { name: 'Verificado', exact: true })).toBeVisible();
+    await expect(row.getByRole('cell', { name: risk, exact: true })).toBeVisible();
+    await expect(row.getByText('Alcance por confirmar', { exact: true })).toHaveCount(0);
+  }
+});
+
+test('incident detail keeps verification separate from risk and preserves evidence', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [slug, risk] of [
+    ['altice-exposicion-parcial-2026', 'No evaluado'],
+    ['bankingly-exposicion-datos-2024', 'Alto'],
+  ]) {
+    await page.goto(`/brechas/${slug}/`);
+    const article = page.getByRole('article');
+    const header = article.locator('header');
+    await expect(header.getByText('Estado de verificación', { exact: true }).locator('..').getByText('Verificado', { exact: true })).toBeVisible();
+    await expect(header.getByText('Nivel de riesgo', { exact: true }).locator('..').getByText(risk, { exact: true })).toBeVisible();
+    await expect(article.getByText('Alcance por confirmar', { exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+
+  await page.goto('/brechas/altice-exposicion-parcial-2026/');
+  const data = page.getByRole('region', { name: 'Datos afectados', exact: true });
+  await expect(data.getByRole('listitem')).toHaveText('datos parciales de clientes (no detallados)');
+  const sources = page.getByRole('region', { name: 'Fuentes', exact: true });
+  await expect(sources.getByRole('link', { name: 'El Nuevo Diario (19 dic 2026)', exact: true })).toHaveAttribute(
+    'href', 'https://elnuevodiario.com.do/altice-anuncia-un-reforzamiento-de-la-seguridad-de-sus-sistemas-tras-exposicion-parcial-de-datos/',
+  );
 });
 
 test('theme control shows sun and moon and switches themes', async ({ page }) => {
@@ -650,12 +728,16 @@ test('footer fingerprint stays behind the content in both themes and stops movin
   expect(report.violations.map(({ id, nodes }) => ({ id, targets: nodes.map(node => node.target) }))).toEqual([]);
 });
 
-test('static registry remains readable without exposing inactive controls', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false });
+test('static registry remains readable without exposing inactive controls', async ({ browser, viewport, isMobile }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport, isMobile });
   try {
     const page = await context.newPage();
     await page.goto('http://127.0.0.1:46182/');
-    await expect(page.getByRole('table')).toBeVisible();
+    const table = page.getByRole('table', { name: 'Incidentes publicados' });
+    await expect(table).toBeVisible();
+    const row = table.getByRole('row').filter({ has: page.getByRole('link', { name: 'Altice Dominicana', exact: true }) });
+    await expect(row.getByRole('cell', { name: 'Verificado', exact: true })).toBeVisible();
+    await expect(row.getByRole('cell', { name: 'No evaluado', exact: true })).toBeVisible();
     await expect(page.getByText('Activa JavaScript para buscar y filtrar.')).toBeVisible();
     await expect(page.getByRole('searchbox')).toHaveCount(0);
   } finally { await context.close(); }
@@ -715,42 +797,21 @@ test('keyboard theme control updates aria-pressed, applies the color scheme, and
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light');
 });
 
-test('normal motion animates present registry elements and reduced motion removes those animations', async ({ page }) => {
-  const readMotion = () => page.evaluate(() => {
-    const path = document.querySelector('.registry .mark svg g path');
-    const redact = document.querySelector('.registry .empty-highlight .redact');
-    if (!(path instanceof SVGPathElement)) throw new Error('Registry mark path is missing');
-    if (!(redact instanceof HTMLElement)) throw new Error('Empty-state redact element is missing');
-    const pathStyle = getComputedStyle(path);
-    const redactAfter = getComputedStyle(redact, '::after');
-    return {
-      pathAnimationName: pathStyle.animationName,
-      pathAnimationDuration: pathStyle.animationDuration,
-      redactAnimationName: redactAfter.animationName,
-      redactAnimationDuration: redactAfter.animationDuration,
-      redactDisplay: redactAfter.display,
-    };
-  });
-
+test('registry mark and featured cards respect reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  await expect(page.getByText('Sin casos graves verificados', { exact: true })).toBeVisible();
-  expect(await readMotion()).toEqual({
-    pathAnimationName: 'registry-draw',
-    pathAnimationDuration: '0.85s',
-    redactAnimationName: 'registry-reveal',
-    redactAnimationDuration: '0.6s',
-    redactDisplay: 'block',
-  });
+  const path = page.locator('.registry .mark svg g path').first();
+  const card = page.locator('.registry .featured-card').first();
+  await expect(path).toHaveCSS('animation-name', 'registry-draw');
+  await expect(path).toHaveCSS('animation-duration', '0.85s');
+  await expect(card).toHaveCSS('transition-property', 'border-color');
+  await expect(card).toHaveCSS('transition-duration', '0.16s');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await readMotion()).toEqual({
-    pathAnimationName: 'none',
-    pathAnimationDuration: '0s',
-    redactAnimationName: 'none',
-    redactAnimationDuration: '0s',
-    redactDisplay: 'none',
-  });
+  await expect(path).toHaveCSS('animation-name', 'none');
+  await expect(path).toHaveCSS('animation-duration', '0s');
+  await expect(card).toHaveCSS('transition-property', 'none');
+  await expect(card.getByRole('link')).toBeVisible();
 });
 
 

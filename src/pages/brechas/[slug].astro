@@ -30,14 +30,22 @@ const kind = getOrganizationKind(incident);
     </nav>
     <article class="incident" itemscope itemtype="https://schema.org/Article">
       <header class="incident-header">
-        <div class="incident-eyebrow">
-          <span class="registry-status">{statusLabel}</span>
-          <time datetime={incident.incidentDate}>
-            {formatIncidentDate(incident.incidentDate)}
-          </time>
-        </div>
         <h1 itemprop="headline"><span class="redact">{incident.title}</span></h1>
         <p class="incident-org">{incident.organization}</p>
+        <dl class="incident-evidence">
+          <div>
+            <dt>Estado de verificación</dt>
+            <dd><span class="registry-status">{statusLabel}</span></dd>
+          </div>
+          <div>
+            <dt>Nivel de riesgo</dt>
+            <dd>
+              <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
+                {riskLabel(risk)}
+              </span>
+            </dd>
+          </div>
+        </dl>
       </header>
 
       <dl class="incident-meta">
@@ -61,15 +69,6 @@ const kind = getOrganizationKind(incident);
         </div>
         <div><dt>Sector</dt><dd>{incident.sector}</dd></div>
         <div><dt>Tipo de incidente</dt><dd>{incident.type}</dd></div>
-        <div>
-          <dt>Nivel de riesgo</dt>
-          <dd>
-            <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
-              {riskLabel(risk)}
-            </span>
-          </dd>
-        </div>
-        <div><dt>Estado de verificación</dt><dd>{statusLabel}</dd></div>
         {
           incident.affectedPeople !== undefined && (
             <div>
