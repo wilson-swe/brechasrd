@@ -16,26 +16,29 @@ const { incidents, heading } = Astro.props;
   <ul class="featured-list" role="list">
     {incidents.map((incident) => {
       const risk = getRisk(incident);
+      const visibleData = incident.compromisedData.slice(0, 2).join(", ");
+      const remaining = incident.compromisedData.length - 2;
       return (
         <li>
           <article class="featured-card">
             <div class="featured-sector">
               <SectorIcon sector={incident.sector} />
               <div>
-                <p>{incident.organization}</p>
+                <h3><a href={`/brechas/${incident.slug}/`}>{incident.organization}</a></h3>
                 <p class="muted">{incident.sector}</p>
               </div>
             </div>
-            <h3><a href={`/brechas/${incident.slug}/`}>{incident.title}</a></h3>
-            {incident.compromisedData.length > 0 && (
-              <p class="featured-data muted">Datos afectados: {incident.compromisedData.join(", ")}</p>
+            {visibleData && (
+              <p class="featured-data">{visibleData}{remaining > 0 && ` y ${remaining} más`}</p>
             )}
             <footer class="featured-meta">
-              <time datetime={incident.incidentDate}>{formatIncidentDate(incident.incidentDate)}</time>
               <span class="registry-status">{STATUS_LABELS[incident.status]}</span>
-              <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
-                Riesgo: {riskLabel(risk)}
-              </span>
+              <div class="featured-risk-date">
+                <span class="registry-risk" data-risk={risk ?? "no-evaluado"}>
+                  Riesgo: {riskLabel(risk)}
+                </span>
+                <time datetime={incident.incidentDate}>{formatIncidentDate(incident.incidentDate)}</time>
+              </div>
             </footer>
           </article>
         </li>

@@ -150,8 +150,20 @@ html[data-light] .registry {
   margin: 1rem 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+
+@media (min-width: 600px) {
+  .registry .featured-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .registry .featured-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .registry .featured-card {
@@ -161,8 +173,8 @@ html[data-light] .registry {
   height: 100%;
   padding: 1rem;
   border: 1px solid var(--reg-line);
-  border-radius: 8px;
-  background-color: color-mix(in srgb, var(--reg-paper) 96%, var(--reg-ink));
+  border-radius: 1rem;
+  background-color: color-mix(in srgb, var(--reg-paper) 97%, var(--reg-ink));
   overflow-wrap: anywhere;
   transition: border-color 160ms ease;
 }
@@ -184,50 +196,64 @@ html[data-light] .registry {
   margin: 0;
 }
 
-.registry .featured-sector p:first-child {
-  font-weight: 650;
-}
-
 .registry .featured-sector .sector-icon {
   flex: none;
   box-sizing: content-box;
   padding: 0.5rem;
   border: 1px solid var(--reg-line);
-  border-radius: 6px;
+  border-radius: 0.75rem;
   background: var(--reg-paper);
 }
 
 .registry .featured-card h3 {
   margin: 0;
-  font: 400 1.25rem / 1.2 Georgia, "Times New Roman", serif;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.25;
 }
 
 .registry .featured-card h3 a {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   min-height: 44px;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 0.15em;
 }
 
+.registry .featured-card h3 a:hover,
+.registry .featured-card h3 a:focus-visible {
+  text-decoration: underline;
+}
+
 .registry .featured-data {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
 }
 
 .registry .featured-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.55rem;
   margin-top: auto;
-  padding-top: 0.65rem;
-  border-top: 1px solid var(--reg-line);
+  padding-top: 0.25rem;
   font-size: 0.8rem;
 }
 
+.registry .featured-risk-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.5rem;
+  width: 100%;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--reg-line);
+}
+
 .registry .featured-meta time {
-  flex-basis: 100%;
   color: var(--reg-mute);
+  white-space: nowrap;
 }
 
 .registry .registry-status,
@@ -504,6 +530,19 @@ html[data-light] .registry {
 
 .registry .registry-cell-label {
   display: none;
+}
+
+.registry .registry-organization {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.registry .registry-organization > .sector-icon {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  color: var(--reg-mute);
 }
 
 .registry .row-title {
