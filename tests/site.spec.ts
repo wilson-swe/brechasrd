@@ -248,6 +248,178 @@ async function watchTransitions(target: Locator) {
   });
 }
 
+test('sidebar shows the published counts and marks the current route', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const verified = await page.getByRole('table', { name: 'Incidentes publicados' })
+    .getByRole('row').filter({ has: page.getByRole('cell', { name: 'Verificado', exact: true }) }).count();
+  expect(verified).toBeGreaterThan(0);
+  const sidebar = page.getByRole('navigation', { name: 'Principal' });
+  const menu = page.getByRole('button', { name: 'Menú' });
+  if (isMobile) await menu.press('Enter');
+  const breaches = sidebar.getByRole('link', { name: 'Brechas', exact: true });
+  const pending = sidebar.getByRole('link', { name: 'En verificación', exact: true });
+  await expect(breaches).toHaveAttribute('href', '/');
+  await expect(breaches.getByText(String(verified), { exact: true })).toBeVisible();
+  await expect(breaches).toHaveAttribute('aria-current', 'page');
+  await expect(breaches).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(pending).toHaveAttribute('href', '/en-verificacion/');
+  if (!isMobile) {
+    const panel = page.getByRole('complementary').filter({ has: sidebar });
+    const bounds = await panel.boundingBox();
+    expect(bounds!.x).toBeGreaterThan(0);
+    expect(bounds!.y).toBeGreaterThan(0);
+    await expect(panel).not.toHaveCSS('border-radius', '0px');
+  }
+  await pending.press('Enter');
+  await expect(page).toHaveURL(/\/en-verificacion\/$/);
+  const pendingTotal = await page.getByRole('main').getByRole('article').count();
+  expect(pendingTotal).toBeGreaterThan(0);
+  if (isMobile) await menu.press('Enter');
+  await expect(pending.getByText(String(pendingTotal), { exact: true })).toBeVisible();
+  await expect(pending).toHaveAttribute('aria-current', 'page');
+  await expect(breaches).not.toHaveAttribute('aria-current');
+});
+
+test('sidebar disclosures are keyboard operable and respect motion preferences', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  if (isMobile) await page.getByRole('button', { name: 'Menú' }).press('Enter');
+  const sidebar = page.getByRole('navigation', { name: 'Principal' });
+  const registry = sidebar.locator('summary').filter({ hasText: /^Registro$/ });
+  const active = sidebar.getByRole('link', { name: 'Brechas', exact: true });
+  const project = sidebar.locator('summary').filter({ hasText: /^Proyecto$/ });
+  const projectLink = sidebar.getByRole('link', { name: 'Metodología', exact: true });
+  await expect(active).toBeVisible();
+  await expect(projectLink).toBeVisible();
+  await expect(sidebar.locator('summary')).toHaveText(['Registro', 'Seguridad digital', 'Proyecto']);
+  if (isMobile) {
+    for (const target of [registry, active, project]) expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  const disclosure = project.locator('..');
+  const duration = () => disclosure.evaluate(el => getComputedStyle(el, '::details-content').transitionDuration);
+  expect(await duration()).not.toBe('0s');
+  await project.press('Enter');
+  await expect(projectLink).toBeHidden();
+  await expect(project).toBeFocused();
+  await expect(active).toBeVisible();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await duration()).toBe('0s');
+  await project.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(projectLink).toBeFocused();
+});
+
+test('desktop sidebar collapses and expands with motion, keeping rail links usable', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop sidebar control');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const panel = page.getByRole('complementary').filter({ has: page.getByRole('navigation', { name: 'Principal' }) });
+  const main = page.getByRole('main');
+  const toggle = panel.getByRole('button', { name: 'Plegar panel' });
+  const expand = panel.getByRole('button', { name: 'Expandir panel' });
+  const nav = panel.getByRole('navigation', { name: 'Principal' });
+  const methodology = nav.getByRole('link', { name: 'Metodología', exact: true });
+  const search = nav.getByRole('link', { name: 'Buscar', exact: true });
+  const searchLabel = search.getByText('Buscar', { exact: true });
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toHaveAttribute('aria-controls', 'navigation');
+  await expect(page.getByRole('button', { name: 'Menú' })).toHaveCount(0);
+  await nav.locator('summary').filter({ hasText: /^Proyecto$/ }).press('Enter');
+  await expect(methodology).toHaveCount(0);
+  const expandedPanel = (await panel.boundingBox())!;
+  const expandedMain = (await main.boundingBox())!;
+  const transitions = await watchTransitions(panel);
+
+  await toggle.press('Enter');
+  await expect(expand).toHaveAttribute('aria-expanded', 'false');
+  await expect(expand).toBeFocused();
+  await expect.poll(() => transitions.evaluate(properties => properties.filter(p => p === 'width').length)).toBe(1);
+  await expect.poll(async () => (await panel.boundingBox())!.width).toBeLessThan(expandedPanel.width / 2);
+  await expect.poll(async () => (await main.boundingBox())!.x).toBeLessThan(expandedMain.x);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await expect(main.getByRole('table')).toBeVisible();
+  await expect(methodology).toBeVisible();
+  await expect(search.locator('svg')).toBeVisible();
+  await expect(searchLabel).toHaveCSS('opacity', '0');
+  await page.keyboard.press('Tab');
+  await expect(panel.getByRole('link', { name: 'BrechasRD, inicio' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(search).toBeFocused();
+  const labelOnScreen = (label: Locator) => label.evaluate(el => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    return document.elementFromPoint(x + width / 2, y + height / 2) === el;
+  });
+  await expect.poll(() => labelOnScreen(searchLabel)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(searchLabel).toHaveCSS('opacity', '0');
+  await expect(search).toBeFocused();
+  await methodology.hover();
+  const methodologyLabel = methodology.getByText('Metodología', { exact: true });
+  await expect.poll(() => labelOnScreen(methodologyLabel)).toBe(true);
+  await search.click();
+  await expect(page).toHaveURL(/#registro$/);
+
+  await expand.press('Space');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toBeFocused();
+  await expect.poll(() => transitions.evaluate(properties => properties.filter(p => p === 'width').length)).toBe(2);
+  await expect.poll(async () => (await panel.boundingBox())!.width).toBe(expandedPanel.width);
+  await expect.poll(async () => (await main.boundingBox())!.x).toBe(expandedMain.x);
+  await expect(methodology).toHaveCount(0);
+  await expect(searchLabel).toBeVisible();
+});
+
+test('desktop sidebar changes layout without motion when reduced motion is requested', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Desktop sidebar control');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const panel = page.getByRole('complementary').filter({ has: page.getByRole('navigation', { name: 'Principal' }) });
+  const main = page.getByRole('main');
+  const toggle = panel.getByRole('button', { name: 'Plegar panel' });
+  const expand = panel.getByRole('button', { name: 'Expandir panel' });
+  await expect(toggle).toBeVisible();
+  const initial = (await panel.boundingBox())!.width;
+  await toggle.click();
+  await expect(expand).toHaveAttribute('aria-expanded', 'false');
+  await expect(expand).toBeFocused();
+  await expect(panel).toHaveCSS('transition-duration', '0s');
+  await expect(main).toHaveCSS('transition-duration', '0s');
+  expect((await panel.boundingBox())!.width).toBeLessThan(initial / 2);
+  await expand.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toBeFocused();
+  expect((await panel.boundingBox())!.width).toBe(initial);
+});
+
+test('sidebar Buscar uses the existing registry search', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?q=Altice');
+  const registry = page.getByRole('region', { name: 'Registro de incidentes' });
+  const sidebar = page.getByRole('navigation', { name: 'Principal' });
+  const menu = page.getByRole('button', { name: 'Menú' });
+  if (isMobile) await menu.press('Enter');
+  const link = sidebar.getByRole('link', { name: 'Buscar', exact: true });
+  const search = page.getByRole('searchbox', { name: 'Buscar en el registro' });
+  await expect(link).toHaveAttribute('href', '#registro');
+  if (isMobile) expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await link.press('Enter');
+  await expect(page).toHaveURL(/\/\?q=Altice#registro$/);
+  await expect(registry).toBeFocused();
+  await expect(search).toHaveValue('Altice');
+  await expect(page.getByRole('searchbox')).toHaveCount(1);
+  if (isMobile) await expect(menu).toHaveAttribute('aria-expanded', 'false');
+
+  await page.goto('/alertas/');
+  if (isMobile) await menu.press('Enter');
+  await expect(link).toHaveAttribute('href', '/#registro');
+  await link.press('Enter');
+  await expect(page).toHaveURL(/\/#registro$/);
+  await expect(registry).toBeFocused();
+  await expect(search).toBeVisible();
+});
+
 test('mobile menu animates opening and closing and Escape restores focus', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile', 'The desktop navigation is always visible');
   await page.goto('/');
@@ -259,7 +431,7 @@ test('mobile menu animates opening and closing and Escape restores focus', async
   await menu.press('Enter');
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await page.keyboard.press('Tab');
-  await expect(firstLink).toBeFocused();
+  await expect(panel.getByRole('link', { name: 'Buscar', exact: true })).toBeFocused();
   await expect.poll(() => transitions.evaluate(properties => properties.filter(p => p === 'opacity').length), { timeout: 1500 }).toBe(1);
   await panel.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
   await page.keyboard.press('Escape');
@@ -344,7 +516,10 @@ test('navigation boundary and focus reset', async ({ page }, info) => {
   await page.goto('/');
   const menu = page.locator('#menu');
   const panel = page.locator('#navigation');
+  const desktopControls = page.getByRole('button', { name: /^(Plegar|Expandir) panel$/ });
+  await expect(menu).toBeVisible();
   await menu.press('Enter');
+  await expect(desktopControls).toHaveCount(0);
   await page.locator('#theme').press('Enter');
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await page.locator('#theme').focus();
@@ -358,6 +533,10 @@ test('navigation boundary and focus reset', async ({ page }, info) => {
   await expect(panel).not.toHaveAttribute('data-open', '');
   await expect(page.locator('html')).not.toHaveClass(/menu-open/);
   await expect(panel).toBeVisible();
+  await expect(menu).toBeHidden();
+  await expect(desktopControls).toHaveCount(1);
+  await expect(desktopControls).toHaveAccessibleName('Plegar panel');
+  await expect(desktopControls).toBeVisible();
 });
 
 test('navigation accepts focus as soon as its viewport becomes desktop', async ({ page }, info) => {
@@ -485,7 +664,7 @@ test('shared fingerprint stays transparent in light and dark across pages', asyn
     for (const path of ['/', '/metodologia/']) {
       await page.goto(path);
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-      await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/huella.svg');
+      await expect(page.locator('link[rel="icon"][type="image/png"]')).toHaveAttribute('href', '/icon-192.png');
       for (const logo of await page.locator('.brand img').all()) {
         await expect(logo).toHaveAttribute('src', '/huella.svg');
         expect(await logo.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
@@ -494,6 +673,22 @@ test('shared fingerprint stays transparent in light and dark across pages', asyn
       await expect(page.locator('.site-header .brand img')).toHaveCount(1);
     }
   }
+});
+
+test('the homepage advertises a square favicon and serves the conventional fallback', async ({ page, request }) => {
+  await page.goto('/');
+  const favicon = page.locator('head link[rel="icon"][type="image/png"]');
+  await expect(favicon).toHaveAttribute('sizes', '192x192');
+  const png = await request.get('/icon-192.png');
+  expect(png.ok()).toBe(true);
+  expect(png.headers()['content-type']).toContain('image/png');
+  const image = await png.body();
+  expect(image.readUInt32BE(16)).toBe(192);
+  expect(image.readUInt32BE(20)).toBe(192);
+  const fallback = await request.get('/favicon.ico');
+  expect(fallback.ok()).toBe(true);
+  expect(fallback.headers()['content-type']).toMatch(/^image\//);
+  expect((await fallback.body()).subarray(0, 6)).toEqual(Buffer.from([0, 0, 1, 0, 1, 0]));
 });
 
 const fingerprintIntro = '#fingerprint-intro';

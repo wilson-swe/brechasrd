@@ -3,13 +3,28 @@ import '../styles/site.css';
 import '../styles/theme-toggle.css';
 import BrandMark from '../components/BrandMark.astro';
 import InstallApp from '../components/InstallApp.astro';
+import { pendingIncidents, publicIncidents } from '../components/RegistryData';
+import { repository } from '../lib/public-links';
 interface Props { title: string; description?: string; }
 const { title, description = 'Registro público de brechas de datos e incidentes de ciberseguridad en República Dominicana.' } = Astro.props;
 const pageTitle = title === 'brechasrd.com' ? title : `${title} | brechasrd.com`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL('/huella-social.png', Astro.site);
 const links = [['/', 'Brechas'], ['/alertas/', 'Alertas'], ['/estadisticas/', 'Estadísticas'], ['/reportar/', 'Reportar'], ['/metodologia/', 'Metodología']];
-import { repository } from '../lib/public-links';
+const groups = [
+  { title: 'Registro', entries: [
+    { link: links[0], icon: 'M4 5h16v14H4z M8 9h8 M8 13h8', count: publicIncidents.length, unit: 'verificadas' },
+    { link: ['/en-verificacion/', 'En verificación'], icon: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M12 7v5l3 2', count: pendingIncidents.length, unit: 'pendientes' },
+    { link: links[2], icon: 'M4 4v16h16 M8 15v-3 M13 15V8 M18 15V5' },
+  ] },
+  { title: 'Seguridad digital', entries: [
+    { link: links[1], icon: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4' },
+  ] },
+  { title: 'Proyecto', entries: [
+    { link: links[4], icon: 'M12 4l8 3v5c0 4-3 7-8 9-5-2-8-5-8-9V7z M9 12l2 2 4-4' },
+    { link: links[3], icon: 'M4 5h16v11H9l-5 4z M8 9h8 M8 12h5' },
+  ] },
+];
 ---
 <!doctype html>
 <html lang="es-DO" data-theme="dark">
@@ -18,7 +33,7 @@ import { repository } from '../lib/public-links';
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/huella.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
@@ -57,13 +72,41 @@ import { repository } from '../lib/public-links';
     <a class="skip" href="#contenido">Saltar al contenido</a>
     <header class="mobile-bar"><a class="brand" href="/" aria-label="BrechasRD, inicio"><BrandMark /> brechasrd.com</a><button id="menu" type="button" aria-expanded="false" aria-controls="navigation" hidden><span class="sr-only">Menú</span><span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span></button></header>
     <aside class="site-header" id="navigation">
-      <a class="brand" href="/" aria-label="BrechasRD, inicio"><BrandMark /> brechasrd<span>.com</span></a>
+      <button class="sidebar-toggle" type="button" aria-label="Plegar panel" title="Plegar panel" aria-expanded="true" aria-controls="navigation" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M9 4v16 m7-11-3 3 3 3" /></svg>
+      </button>
+      <a class="brand" href="/" aria-label="BrechasRD, inicio"><BrandMark /><b class="sidebar-label">brechasrd.com</b></a>
       <nav aria-label="Principal">
-        {[['Registro', [links[0], links[2]]], ['Seguridad digital', [links[1]]], ['Proyecto', [links[4], links[3]]]].map(([title, entries]) => <section><p>{title}</p>{(entries as string[][]).map(([href, label]) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>)}</section>)}
-        {repository && <a href={repository}>GitHub ↗</a>}
+        <a class="sidebar-row sidebar-search" href={Astro.url.pathname === '/' ? '#registro' : '/#registro'}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" /><path d="m16 16 4 4" /></svg>
+          <span class="sidebar-label">Buscar</span>
+        </a>
+        {groups.map(({ title, entries }, groupIndex) => (
+          <details open>
+            <summary class="sidebar-row">
+              {title}
+              <svg class="sidebar-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4 4 4-4" /></svg>
+            </summary>
+            <ul class="sidebar-links">
+              {entries.map(({ link: [href, label], icon, count, unit }, index) => {
+                const countId = count === undefined ? undefined : `sidebar-count-${groupIndex}-${index}`;
+                return (
+                  <li>
+                    <a class="sidebar-row" href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined} aria-describedby={countId}>
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+                      <span class="sidebar-label">{label}</span>
+                      {countId && <span class="sidebar-count" id={countId} aria-hidden="true"><span>{count}</span><span class="sr-only"> fichas {unit}</span></span>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        ))}
+        {repository && <a class="sidebar-row sidebar-repository" href={repository}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-8 8m8 1v5H5V5h5" /></svg><span class="sidebar-label">GitHub ↗</span></a>}
       </nav>
       <InstallApp />
-      <button id="theme" class="theme-toggle" type="button" hidden aria-pressed="false" aria-label="Modo oscuro"><span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">☾</span></button>
+      <button id="theme" class="theme-toggle" type="button" hidden aria-pressed="false" aria-label="Modo oscuro"><span class="theme-sun" aria-hidden="true">☀</span><span class="theme-moon" aria-hidden="true">☾</span><b class="sidebar-label theme-label" aria-hidden="true">Modo oscuro</b></button>
     </aside>
     <div class="menu-scrim" aria-hidden="true"></div>
     <main class="shell" id="contenido" tabindex="-1"><slot /></main>
@@ -159,5 +202,6 @@ import { repository } from '../lib/public-links';
         });
       }
     </script>
+    <script is:inline src="/sidebar-toggle.js" defer></script>
   </body>
 </html>
