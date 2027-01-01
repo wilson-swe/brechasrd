@@ -281,6 +281,22 @@ test('sidebar shows the published counts and marks the current route', async ({ 
   await expect(breaches).not.toHaveAttribute('aria-current');
 });
 
+test('sidebar links to the RSS feed and source code', async ({ page, isMobile, request }) => {
+  await page.goto('/');
+  if (isMobile) await page.getByRole('button', { name: 'Menú' }).press('Enter');
+  const sidebar = page.getByRole('navigation', { name: 'Principal' });
+  const rss = sidebar.getByRole('link', { name: 'Canal RSS', exact: true });
+  const source = sidebar.getByRole('link', { name: 'Código fuente', exact: true });
+  await expect(rss).toBeVisible();
+  await expect(rss).toHaveAttribute('href', '/rss.xml');
+  await expect(source).toBeVisible();
+  await expect(source).toHaveAttribute('href', 'https://github.com/wilson-swe/brechasrd');
+  const feed = await request.get('/rss.xml');
+  expect(feed.ok()).toBe(true);
+  expect(feed.headers()['content-type']).toMatch(/(?:rss|xml)/);
+  expect(await feed.text()).toContain('<rss');
+});
+
 test('sidebar disclosures are keyboard operable and respect motion preferences', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
@@ -679,6 +695,12 @@ test('the homepage advertises a square favicon and serves the conventional fallb
   await page.goto('/');
   const favicon = page.locator('head link[rel="icon"][type="image/png"]');
   await expect(favicon).toHaveAttribute('sizes', '192x192');
+  const browserIcon = page.locator('head link[rel="icon"]').last();
+  await expect(browserIcon).toHaveAttribute('type', 'image/svg+xml');
+  await expect(browserIcon).toHaveAttribute('href', '/favicon.svg');
+  const svg = await request.get('/favicon.svg');
+  expect(svg.ok()).toBe(true);
+  expect(await svg.text()).not.toMatch(/<rect\b/);
   const png = await request.get('/icon-192.png');
   expect(png.ok()).toBe(true);
   expect(png.headers()['content-type']).toContain('image/png');
@@ -856,6 +878,13 @@ test('footer country links follow the site directory in a horizontal row that wr
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(link.locator('svg[aria-hidden=true]')).toBeVisible();
+  }
+  for (const flag of await countries.locator('span.flag').all()) {
+    await expect(flag).toHaveCSS('display', 'flex');
+    await expect(flag).toHaveCSS('outline-style', 'none');
+    const flagBox = await flag.boundingBox();
+    const linkBox = await flag.locator('..').boundingBox();
+    expect(Math.abs(flagBox!.y + flagBox!.height / 2 - linkBox!.y - linkBox!.height / 2)).toBeLessThan(1);
   }
   const directory = await footer.getByRole('navigation', { name: 'Información legal' }).boundingBox();
   const countrySection = await countries.boundingBox();
