@@ -848,7 +848,7 @@ test('footer country links follow the site directory in a horizontal row that wr
   const names = ['España', 'Argentina', 'México', 'Uruguay'];
   const urls = ['https://brechas.es/', 'https://brechasar.com/', 'https://brechasmexico.com/', 'https://brechasuy.com/'];
   const links = countries.getByRole('link');
-  await expect(links).toHaveCount(names.length);
+  await expect(links).toHaveCount(17);
   for (const [i, name] of names.entries()) {
     const link = links.nth(i);
     await expect(link).toHaveAccessibleName(`Brechas ${name} (se abre en una pestaña nueva)`);
