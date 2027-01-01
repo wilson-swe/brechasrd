@@ -123,7 +123,7 @@ test('la suscripción por teclado envía solo el correo a Follow.it con la CSP a
   await expect(email).toBeVisible();
   await expect(email).toHaveAttribute('autocomplete', 'email');
   await expect(email).toHaveAccessibleDescription(/Follow\.it/);
-  await expect(page.getByRole('link', { name: 'RSS' })).toHaveAttribute('href', '/rss.xml');
+  await expect(page.getByRole('link', { name: 'RSS', exact: true })).toHaveAttribute('href', '/rss.xml');
   await expect(page.getByRole('link', { name: 'Follow.it' })).toHaveAttribute('href', 'https://follow.it/');
   await expect(submit).toHaveCSS('transition-duration', '0s');
   await submit.press('Enter');

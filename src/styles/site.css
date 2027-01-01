@@ -341,7 +341,17 @@ html[data-theme=light] .site-footer a:focus-visible { outline-color: #1a5fb4; }
   flex-wrap: wrap;
   gap: 0 20px;
 }
-.site-footer .countries a { gap: 8px; }
+.site-footer .countries a { gap: 8px; text-decoration: none; }
+.site-footer .countries a > span:not(.flag) {
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 4px;
+}
+.site-footer .countries a:hover > span:not(.flag),
+.site-footer .countries a:focus-visible > span:not(.flag) {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
 .footer-credits { margin: 16px 0 0; color: var(--muted); font-size: .875rem; }
 .site-footer .footer-credits a { display: inline; min-height: 0; color: var(--ink); }
 .site-footer .flag {
@@ -351,6 +361,14 @@ html[data-theme=light] .site-footer a:focus-visible { outline-color: #1a5fb4; }
   border-radius: 2px;
   outline: 1px solid var(--line);
   outline-offset: -1px;
+}
+.site-footer span.flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  font-size: 18px;
+  line-height: 1;
 }
 @media (max-width: 900px) {
   .footer-directory { grid-template-columns: minmax(0, 1fr); }
