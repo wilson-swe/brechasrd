@@ -241,10 +241,9 @@ búsqueda editorial, no un archivo histórico.
 1. **Revisión editorial de pistas reales** en `.ingest/leads.json` siguiendo
    `docs/legal-research.md`. Ya están implementados el modo unipersonal con
    doble comprobación de 5 puntos (`reviewMode: "solo"` + `selfCheck`) en
-   `src/lib/ingestion.ts` y el panel local privado `npm run review`, que valida
-   y actualiza `src/data/incidents.json` sin ejecutar build ni despliegue.
-2. **Commit y despliegue manuales**: tras publicar una ficha con el panel, el
-   mantenedor revisa el cambio, ejecuta `npm run build`, commitea y despliega.
+   `src/lib/ingestion.ts`. Guardar una pista no modifica `src/data/incidents.json`.
+2. **Commit y despliegue manuales**: el mantenedor revisa los cambios en el
+   registro, ejecuta `npm run build` y sigue el proceso habitual de publicación.
 3. **Infraestructura privada** de ejecución y retención cuando se decida
    programar el ingest en un servidor separado de producción.
 4. `src/data/incidents.json` contiene 9 casos verificados (2022–2026) publicados
