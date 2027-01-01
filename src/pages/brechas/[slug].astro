@@ -1,5 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
+import SectorIcon from "../../components/SectorIcon.astro";
 import { publicIncidents } from "../../components/RegistryData";
 import {
   formatIncidentDate,
@@ -31,7 +32,7 @@ const kind = getOrganizationKind(incident);
     <article class="incident" itemscope itemtype="https://schema.org/Article">
       <header class="incident-header">
         <h1 itemprop="headline"><span class="redact">{incident.title}</span></h1>
-        <p class="incident-org">{incident.organization}</p>
+        <p class="incident-org registry-organization"><SectorIcon sector={incident.sector} /> <span>{incident.organization}</span></p>
         <dl class="incident-evidence">
           <div>
             <dt>Estado de verificación</dt>

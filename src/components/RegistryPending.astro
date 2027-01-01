@@ -2,6 +2,7 @@
 import { STATUS_LABELS } from "../lib/incidents";
 import { pendingIncidents } from "./RegistryData";
 import { formatIncidentDate } from "./RegistryModel";
+import SectorIcon from "./SectorIcon.astro";
 import "../styles/pending.css";
 
 interface Props {
@@ -39,7 +40,10 @@ const CardHeading = preview ? "h3" : "h2";
               </div>
             </dl>
             <CardHeading id={`pending-title-${incident.slug}`}>{incident.title}</CardHeading>
-            <p class="pending-org">{incident.organization}</p>
+            <p class="pending-org registry-organization">
+              <SectorIcon sector={incident.sector} />
+              {incident.organization}
+            </p>
             <p class="pending-meta">{incident.sector} · {incident.type}</p>
             <p class="pending-summary">{incident.summary}</p>
             <p class="pending-data"><strong>Datos señalados:</strong> {incident.compromisedData.join(", ")}</p>

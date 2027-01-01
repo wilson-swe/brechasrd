@@ -25,7 +25,8 @@ test('la portada destaca hasta cuatro fichas verificadas con iconos de sector y 
   const icons = new Map<string, string>();
   for (const [index, incident] of expected.entries()) {
     const card = cards.nth(index);
-    const link = card.getByRole('heading', { level: 3 }).getByRole('link', { name: incident.title });
+    const link = card.getByRole('heading', { level: 3 }).getByRole('link', { name: incident.organization, exact: true });
+    await expect(card.getByText(incident.title, { exact: true })).toHaveCount(0);
     await expect(link).toHaveAttribute('href', `/brechas/${incident.slug}/`);
     await expect(card.getByText(incident.sector, { exact: true })).toBeVisible();
     await expect(card.getByText('Verificado', { exact: true })).toBeVisible();
@@ -33,7 +34,9 @@ test('la portada destaca hasta cuatro fichas verificadas con iconos de sector y 
     await expect(card.getByText(`Riesgo: ${incident.risk ? riskLabels[incident.risk] : 'No evaluado'}`, { exact: true })).toBeVisible();
     await expect(card.locator('time')).toHaveAttribute('datetime', incident.incidentDate);
     if (incident.compromisedData.length) {
-      await expect(card.getByText(`Datos afectados: ${incident.compromisedData.join(', ')}`, { exact: true })).toBeVisible();
+      const [first, second, ...rest] = incident.compromisedData;
+      const summary = [first, second].filter(Boolean).join(', ') + (rest.length ? ` y ${rest.length} más` : '');
+      await expect(card.getByText(summary, { exact: true })).toBeVisible();
     } else {
       await expect(card.getByText(/^Datos afectados:/)).toHaveCount(0);
     }
@@ -48,6 +51,17 @@ test('la portada destaca hasta cuatro fichas verificadas con iconos de sector y 
   }
   expect(new Set(icons.values()).size).toBe(icons.size);
   expect(await recent.evaluate(region => region.scrollWidth <= region.clientWidth)).toBe(true);
+  const alignment = await cards.evaluateAll(items => items.map(card => {
+    const { top, bottom } = card.getBoundingClientRect();
+    return { top, bottom, footer: card.querySelector('footer')!.getBoundingClientRect().bottom };
+  }));
+  if (page.viewportSize()!.width >= 1100) {
+    expect(new Set(alignment.map(card => card.top)).size).toBe(1);
+    expect(new Set(alignment.map(card => card.bottom)).size).toBe(1);
+    expect(new Set(alignment.map(card => card.footer)).size).toBe(1);
+  } else {
+    expect(new Set(alignment.map(card => card.top)).size).toBe(expected.length);
+  }
   const firstLink = cards.first().getByRole('link');
   await page.keyboard.press('Tab');
   await firstLink.focus();

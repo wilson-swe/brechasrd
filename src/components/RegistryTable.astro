@@ -11,6 +11,7 @@ import {
   riskLabel,
   toClientRecords,
 } from "./RegistryModel";
+import SectorIcon from "./SectorIcon.astro";
 
 interface Props {
   incidents: readonly RegistryIncident[];
@@ -136,7 +137,10 @@ const counts = {
                   </td>
                   <td role="cell">
                     <span class="registry-cell-label" aria-hidden="true">{columnLabels[1]}</span>
-                    <a href={`/brechas/${incident.slug}/`}>{incident.organization}</a>
+                    <span class="registry-organization">
+                      <SectorIcon sector={incident.sector} />
+                      <a href={`/brechas/${incident.slug}/`}>{incident.organization}</a>
+                    </span>
                     <span class="row-title">{incident.title}</span>
                   </td>
                   <td role="cell">
